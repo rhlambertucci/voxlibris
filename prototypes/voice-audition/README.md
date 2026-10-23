@@ -24,7 +24,7 @@ Os 1.753 vocábulos aproximados, por contagem de espaços, foram organizados em 
 
 O método mantém o Kokoro FP32, frontend `pt-br`, quatro threads de CPU e 250 ms de pausa adicional após cada trecho. Ganho uniforme por arquivo para alvo RMS -23 dBFS, limitado por pico -1 dBFS; WAV mono/PCM16 e MP3 96 kb/s em 24 kHz. Os hashes dos modelos são os mesmos do experimento inicial. `long-manifest.json` registra corpus, configurações, durações e hashes dos áudios. Reprodução da geração no mesmo ambiente: `python prototypes/voice-audition/long_reading.py`. Os trechos intermediários ficam em cache local para permitir retomada.
 
-Resultados técnicos: Alex 549,074 s; Santa 559,747 s; Dora 539,359 s. Os hashes dos três pares WAV/MP3 e do corpus foram conferidos; WAVs mono de 24 kHz finitos e sem clipping; os três MP3s decodificaram sem erro e carregaram integralmente no navegador, com reprodução em 1×. O player foi inspecionado em 1280 e 390 pixels, sem transbordamento horizontal na largura menor. São áudios previamente gerados no computador: aprovação auditiva não comprova fila em tempo real, memória, bateria, aquecimento ou funcionamento no Android. Conforto de cerca de dez minutos também não comprova ausência de cansaço após uma hora. O parecer da audição contínua está pendente.
+Resultados técnicos: Alex 549,074 s; Santa 559,747 s; Dora 539,359 s. Os hashes dos três pares WAV/MP3 e do corpus foram conferidos; WAVs mono de 24 kHz finitos e sem clipping; os três MP3s decodificaram sem erro e carregaram integralmente no navegador, com reprodução em 1×. O player foi inspecionado em 1280 e 390 pixels, sem transbordamento horizontal na largura menor. Em resposta à pergunta sobre conforto na escuta prolongada de Alex, o leitor confirmou: **“Continua agradável”**. Não houve parecer separado de conforto prolongado para Santa e Dora. São áudios previamente gerados no computador: aprovação auditiva não comprova fila em tempo real, memória, bateria, aquecimento ou funcionamento no Android. Conforto nesta audição também não comprova ausência de cansaço após uma hora.
 
 ## Comparação dos pontos de robotização relatados
 
@@ -52,7 +52,7 @@ A documentação de [PlaybackParameters do Android Media3](https://developer.and
 
 ## Pergunta e limites
 
-Após os trechos completos, o leitor escolheu **A/Alex como principal, D/Santa como secundária e C/Dora como alternativa feminina**, todas Kokoro 82M. B/Piper Cadu não foi aceita nesta rodada. A preferência de velocidade inicial é **1,15**, com **ajuste até 2×** disponível para outras preferências. Estas decisões foram registradas nos comentários do ticket, que continuam sendo a fonte canônica do parecer humano. Ainda falta a audição contínua para investigar cansaço inicial.
+Após os trechos completos, o leitor escolheu **A/Alex como principal, D/Santa como secundária e C/Dora como alternativa feminina**, todas Kokoro 82M. B/Piper Cadu não foi aceita nesta rodada. A preferência de velocidade inicial é **1,15**, com **ajuste até 2×** disponível para outras preferências. O leitor confirmou que Alex continua agradável na escuta prolongada e que os dois pontos de voz estranha ficaram bem melhores com o texto agrupado. Os comentários do ticket continuam sendo a fonte canônica do parecer humano; a resolução consolidada aguarda autorização de encerramento.
 
 Quais combinações de voz, motor e velocidade nominal o leitor considera agradáveis o suficiente para testar no celular? O ensaio seleciona candidatos; não adota uma arquitetura.
 

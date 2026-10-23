@@ -1,0 +1,87 @@
+{
+  "engine": "Android PdfRenderer",
+  "sdk": 36,
+  "model": "SM-S721B",
+  "execution": "app_process / UID shell; not an installed application",
+  "pages": [
+    {
+      "page": 1,
+      "width": 600,
+      "height": 800,
+      "items": [
+        {
+          "index": 0,
+          "text": "CAPÍTULO I\r\nA menina abriu a janela. A chuva tinha acabado.\r\n- Você voltou? - perguntou Joana.\r\n- Voltei. O coração ficou em São Paulo.",
+          "bounds": []
+        }
+      ],
+      "text": "CAPÍTULO I\r\nA menina abriu a janela. A chuva tinha acabado.\r\n- Você voltou? - perguntou Joana.\r\n- Voltei. O coração ficou em São Paulo.\n"
+    },
+    {
+      "page": 2,
+      "width": 600,
+      "height": 800,
+      "items": [
+        {
+          "index": 0,
+          "text": "CADERNO DO VIAJANTE\r\nA lembrança era extraor-\r\ndinária. Ele guardou o guarda-chuva.\r\nO velho esperou em silêncio. [1] Depois saiu.\r\n[1] Silêncio: ausência de resposta.\r\n2",
+          "bounds": []
+        }
+      ],
+      "text": "CADERNO DO VIAJANTE\r\nA lembrança era extraor-\r\ndinária. Ele guardou o guarda-chuva.\r\nO velho esperou em silêncio. [1] Depois saiu.\r\n[1] Silêncio: ausência de resposta.\r\n2\n"
+    },
+    {
+      "page": 3,
+      "width": 600,
+      "height": 800,
+      "items": [
+        {
+          "index": 0,
+          "text": "CADERNO DO VIAJANTE\r\nESQUERDA: Maria chegou. DIREITA: Paulo esperou.\r\nEla abriu a porta. Ele acendeu a luz.\r\nE encontrou uma carta. E leu ate o fim.\r\n3",
+          "bounds": []
+        }
+      ],
+      "text": "CADERNO DO VIAJANTE\r\nESQUERDA: Maria chegou. DIREITA: Paulo esperou.\r\nEla abriu a porta. Ele acendeu a luz.\r\nE encontrou uma carta. E leu ate o fim.\r\n3\n"
+    },
+    {
+      "page": 4,
+      "width": 600,
+      "height": 800,
+      "items": [
+        {
+          "index": 0,
+          "text": "CADERNO DO VIAJANTE\r\nTerceiro: a carta foi lida.\r\nSegundo: a porta foi aberta.\r\nPrimeiro: Maria chegou.\r\n4",
+          "bounds": []
+        }
+      ],
+      "text": "CADERNO DO VIAJANTE\r\nTerceiro: a carta foi lida.\r\nSegundo: a porta foi aberta.\r\nPrimeiro: Maria chegou.\r\n4\n"
+    },
+    {
+      "page": 5,
+      "width": 600,
+      "height": 800,
+      "items": [
+        {
+          "index": 0,
+          "text": "",
+          "bounds": []
+        }
+      ],
+      "text": "\n"
+    },
+    {
+      "page": 6,
+      "width": 600,
+      "height": 800,
+      "items": [
+        {
+          "index": 0,
+          "text": "O guarda-\r\nchuva ficou ali.",
+          "bounds": []
+        }
+      ],
+      "text": "O guarda-\r\nchuva ficou ali.\n"
+    }
+  ],
+  "elapsedMs": 57.138516
+}

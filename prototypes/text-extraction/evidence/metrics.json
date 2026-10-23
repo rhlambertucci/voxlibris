@@ -1,0 +1,19 @@
+{
+  "pdfPages": 177,
+  "pagesIdenticalAfterWhitespaceNormalization": 177,
+  "differentPages": [],
+  "native": {
+    "engine": "Android PdfRenderer",
+    "sdk": 36,
+    "model": "SM-S721B",
+    "execution": "app_process / UID shell; not an installed application",
+    "elapsedMs": 191.44418
+  },
+  "pdfjs": {
+    "version": "6.4.299",
+    "elapsedMs": 429.05230000000006
+  },
+  "epubSpineItems": 13,
+  "epubBlocks": 1788,
+  "caution": "Igualdade entre extratores não é referência independente nem prova de fidelidade integral. Tempos de escopos diferentes, sem ranking de desempenho."
+}

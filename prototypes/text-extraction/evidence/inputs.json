@@ -1,0 +1,22 @@
+{
+  "casos-controlados.pdf": {
+    "bytes": 4219,
+    "sha256": "cfcab1f4aa890b1a86ce5418fdc0dc150188ee3ddaa7a6b89ea903d621e74004",
+    "origin": "Corpus autoral do experimento"
+  },
+  "casos-controlados.epub": {
+    "bytes": 1294,
+    "sha256": "9393360dbeda6f062061feb7cd332c6eba957e1e3dd4b52f1d72cc35118a9db1",
+    "origin": "Corpus autoral do experimento"
+  },
+  "dom-casmurro.pdf": {
+    "bytes": 682286,
+    "sha256": "775c71da29da503f415687e4e68de03218b3d3955ed4c7ded5948b32b5a98d9c",
+    "origin": "Arquivo local disponibilizado no projeto; original não publicado"
+  },
+  "dom-casmurro.epub": {
+    "bytes": 643331,
+    "sha256": "8b62a3766ca35d903e02c5ad67f9ac0f253f70c9ff885459df2c01621642b9ee",
+    "origin": "Arquivo local disponibilizado no projeto; original não publicado"
+  }
+}

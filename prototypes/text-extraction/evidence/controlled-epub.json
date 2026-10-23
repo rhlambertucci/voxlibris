@@ -1,0 +1,44 @@
+{
+  "sha256": "9393360dbeda6f062061feb7cd332c6eba957e1e3dd4b52f1d72cc35118a9db1",
+  "chapters": [
+    {
+      "spine": 0,
+      "href": "a.xhtml",
+      "linear": "yes",
+      "blocks": [
+        {
+          "ordinal": 0,
+          "id": null,
+          "text": "Capítulo I"
+        },
+        {
+          "ordinal": 1,
+          "id": "a1",
+          "text": "— Você voltou? A lembrança era extraordinária."
+        },
+        {
+          "ordinal": 2,
+          "id": "a2",
+          "text": "Ela guardou o guarda-chuva."
+        }
+      ]
+    },
+    {
+      "spine": 1,
+      "href": "b.xhtml",
+      "linear": "yes",
+      "blocks": [
+        {
+          "ordinal": 0,
+          "id": null,
+          "text": "Capítulo II"
+        },
+        {
+          "ordinal": 1,
+          "id": "b1",
+          "text": "Depois, Joana voltou para São Paulo."
+        }
+      ]
+    }
+  ]
+}

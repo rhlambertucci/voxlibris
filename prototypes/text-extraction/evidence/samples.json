@@ -1,0 +1,1111 @@
+[
+  {
+    "title": "PDF · simples",
+    "kind": "pdf",
+    "reference": "CAPÍTULO I A menina abriu a janela. A chuva tinha acabado. - Você voltou? - perguntou Joana. - Voltei. O coração ficou em São Paulo.",
+    "native": "CAPÍTULO I\r\nA menina abriu a janela. A chuva tinha acabado.\r\n- Você voltou? - perguntou Joana.\r\n- Voltei. O coração ficou em São Paulo.\n",
+    "pdfjs": {
+      "page": 1,
+      "width": 600,
+      "height": 800,
+      "items": [
+        {
+          "index": 0,
+          "text": "CAPÍTULO I",
+          "x": 55,
+          "y": 700,
+          "width": 66.684,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 1,
+          "text": "A menina abriu a janela. A chuva tinha acabado.",
+          "x": 55,
+          "y": 670,
+          "width": 258.144,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 2,
+          "text": "- Você voltou? - perguntou Joana.",
+          "x": 55,
+          "y": 645,
+          "width": 180.768,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 3,
+          "text": "- Voltei. O coração ficou em São Paulo.",
+          "x": 55,
+          "y": 620,
+          "width": 210.096,
+          "height": 12,
+          "eol": false
+        }
+      ],
+      "text": "CAPÍTULO I\nA menina abriu a janela. A chuva tinha acabado.\n- Você voltou? - perguntou Joana.\n- Voltei. O coração ficou em São Paulo. "
+    },
+    "note": "Referência de ordem editorial; cabeçalho e número de página excluídos, nota mantida no fim.",
+    "sha": "cfcab1f4aa890b1a86ce5418fdc0dc150188ee3ddaa7a6b89ea903d621e74004"
+  },
+  {
+    "title": "PDF · hifens-nota",
+    "kind": "pdf",
+    "reference": "A lembrança era extraordinária. Ele guardou o guarda-chuva. O velho esperou em silêncio. [1] Depois saiu. [1] Silêncio: ausência de resposta.",
+    "native": "CADERNO DO VIAJANTE\r\nA lembrança era extraor-\r\ndinária. Ele guardou o guarda-chuva.\r\nO velho esperou em silêncio. [1] Depois saiu.\r\n[1] Silêncio: ausência de resposta.\r\n2\n",
+    "pdfjs": {
+      "page": 2,
+      "width": 600,
+      "height": 800,
+      "items": [
+        {
+          "index": 0,
+          "text": "CADERNO DO VIAJANTE",
+          "x": 55,
+          "y": 770,
+          "width": 142.02,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 1,
+          "text": "A lembrança era extraor-",
+          "x": 55,
+          "y": 700,
+          "width": 132.708,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 2,
+          "text": "dinária. Ele guardou o guarda-chuva.",
+          "x": 55,
+          "y": 680,
+          "width": 197.436,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 3,
+          "text": "O velho esperou em silêncio. [1] Depois saiu.",
+          "x": 55,
+          "y": 650,
+          "width": 240.76800000000003,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 4,
+          "text": "[1] Silêncio: ausência de resposta.",
+          "x": 55,
+          "y": 90,
+          "width": 182.76000000000002,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 5,
+          "text": "2",
+          "x": 290,
+          "y": 30,
+          "width": 6.672,
+          "height": 12,
+          "eol": false
+        }
+      ],
+      "text": "CADERNO DO VIAJANTE\nA lembrança era extraor-\ndinária. Ele guardou o guarda-chuva.\nO velho esperou em silêncio. [1] Depois saiu.\n[1] Silêncio: ausência de resposta.\n2 "
+    },
+    "note": "Referência de ordem editorial; cabeçalho e número de página excluídos, nota mantida no fim.",
+    "sha": "cfcab1f4aa890b1a86ce5418fdc0dc150188ee3ddaa7a6b89ea903d621e74004"
+  },
+  {
+    "title": "PDF · colunas-intercaladas",
+    "kind": "pdf",
+    "reference": "ESQUERDA: Maria chegou. Ela abriu a porta. E encontrou uma carta. DIREITA: Paulo esperou. Ele acendeu a luz. E leu ate o fim.",
+    "native": "CADERNO DO VIAJANTE\r\nESQUERDA: Maria chegou. DIREITA: Paulo esperou.\r\nEla abriu a porta. Ele acendeu a luz.\r\nE encontrou uma carta. E leu ate o fim.\r\n3\n",
+    "pdfjs": {
+      "page": 3,
+      "width": 600,
+      "height": 800,
+      "items": [
+        {
+          "index": 0,
+          "text": "CADERNO DO VIAJANTE",
+          "x": 55,
+          "y": 770,
+          "width": 142.02,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 1,
+          "text": "ESQUERDA: Maria chegou.",
+          "x": 55,
+          "y": 700,
+          "width": 150.04800000000003,
+          "height": 12,
+          "eol": false
+        },
+        {
+          "index": 2,
+          "text": " ",
+          "x": 205.04800000000003,
+          "y": 700,
+          "width": 119.95199999999997,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 3,
+          "text": "DIREITA: Paulo esperou.",
+          "x": 325,
+          "y": 700,
+          "width": 134.72400000000002,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 4,
+          "text": "Ela abriu a porta.",
+          "x": 55,
+          "y": 680,
+          "width": 91.37999999999998,
+          "height": 12,
+          "eol": false
+        },
+        {
+          "index": 5,
+          "text": " ",
+          "x": 146.38,
+          "y": 680,
+          "width": 178.62,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 6,
+          "text": "Ele acendeu a luz.",
+          "x": 325,
+          "y": 680,
+          "width": 98.72400000000002,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 7,
+          "text": "E encontrou uma carta.",
+          "x": 55,
+          "y": 660,
+          "width": 124.72799999999998,
+          "height": 12,
+          "eol": false
+        },
+        {
+          "index": 8,
+          "text": " ",
+          "x": 179.72800000000004,
+          "y": 660,
+          "width": 145.27199999999996,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 9,
+          "text": "E leu ate o fim.",
+          "x": 325,
+          "y": 660,
+          "width": 80.04000000000003,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 10,
+          "text": "3",
+          "x": 290,
+          "y": 30,
+          "width": 6.672,
+          "height": 12,
+          "eol": false
+        }
+      ],
+      "text": "CADERNO DO VIAJANTE\nESQUERDA: Maria chegou.   DIREITA: Paulo esperou.\nEla abriu a porta.   Ele acendeu a luz.\nE encontrou uma carta.   E leu ate o fim.\n3 "
+    },
+    "note": "Referência de ordem editorial; cabeçalho e número de página excluídos, nota mantida no fim.",
+    "sha": "cfcab1f4aa890b1a86ce5418fdc0dc150188ee3ddaa7a6b89ea903d621e74004"
+  },
+  {
+    "title": "PDF · ordem-invertida",
+    "kind": "pdf",
+    "reference": "Primeiro: Maria chegou. Segundo: a porta foi aberta. Terceiro: a carta foi lida.",
+    "native": "CADERNO DO VIAJANTE\r\nTerceiro: a carta foi lida.\r\nSegundo: a porta foi aberta.\r\nPrimeiro: Maria chegou.\r\n4\n",
+    "pdfjs": {
+      "page": 4,
+      "width": 600,
+      "height": 800,
+      "items": [
+        {
+          "index": 0,
+          "text": "CADERNO DO VIAJANTE",
+          "x": 55,
+          "y": 770,
+          "width": 142.02,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 1,
+          "text": "Terceiro: a carta foi lida.",
+          "x": 55,
+          "y": 660,
+          "width": 128.71200000000002,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 2,
+          "text": "Segundo: a porta foi aberta.",
+          "x": 55,
+          "y": 680,
+          "width": 148.764,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 3,
+          "text": "Primeiro: Maria chegou.",
+          "x": 55,
+          "y": 700,
+          "width": 127.368,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 4,
+          "text": "4",
+          "x": 290,
+          "y": 30,
+          "width": 6.672,
+          "height": 12,
+          "eol": false
+        }
+      ],
+      "text": "CADERNO DO VIAJANTE\nTerceiro: a carta foi lida.\nSegundo: a porta foi aberta.\nPrimeiro: Maria chegou.\n4 "
+    },
+    "note": "Referência de ordem editorial; cabeçalho e número de página excluídos, nota mantida no fim.",
+    "sha": "cfcab1f4aa890b1a86ce5418fdc0dc150188ee3ddaa7a6b89ea903d621e74004"
+  },
+  {
+    "title": "PDF · pagina-sem-texto",
+    "kind": "pdf",
+    "reference": "",
+    "native": "\n",
+    "pdfjs": {
+      "page": 5,
+      "width": 600,
+      "height": 800,
+      "items": [],
+      "text": ""
+    },
+    "note": "Referência de ordem editorial; cabeçalho e número de página excluídos, nota mantida no fim.",
+    "sha": "cfcab1f4aa890b1a86ce5418fdc0dc150188ee3ddaa7a6b89ea903d621e74004"
+  },
+  {
+    "title": "PDF · hifen-ambiguo",
+    "kind": "pdf",
+    "reference": "O guarda-chuva ficou ali.",
+    "native": "O guarda-\r\nchuva ficou ali.\n",
+    "pdfjs": {
+      "page": 6,
+      "width": 600,
+      "height": 800,
+      "items": [
+        {
+          "index": 0,
+          "text": "O guarda-",
+          "x": 55,
+          "y": 700,
+          "width": 54.023999999999994,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 1,
+          "text": "chuva ficou ali.",
+          "x": 55,
+          "y": 680,
+          "width": 79.36799999999998,
+          "height": 12,
+          "eol": false
+        }
+      ],
+      "text": "O guarda-\nchuva ficou ali. "
+    },
+    "note": "Referência de ordem editorial; cabeçalho e número de página excluídos, nota mantida no fim.",
+    "sha": "cfcab1f4aa890b1a86ce5418fdc0dc150188ee3ddaa7a6b89ea903d621e74004"
+  },
+  {
+    "title": "Dom Casmurro · PDF, página 2",
+    "kind": "pdf",
+    "reference": "CAPÍTULO II / DO LIVRO Agora que expliquei o título, passo a escrever o livro. Antes disso, porém, digamos os motivos que me põem a pena na mão.",
+    "native": "CAPÍTULO II / DO LIVRO \r\nAgora que expliquei o título, passo a escrever o livro. Antes disso, porém, digamos os motivos que me põem \r\na pena na mão. \r\nVivo só, com um criado. A casa em que moro é própria; fi-la construir de propósito, levado de um desejo tão \r\nparticular que me vexa imprimi-lo, mas vá lá. Um dia. há bastantes anos, lembrou-me reproduzir no Engenho \r\nNovo a casa em que me criei na antiga Rua de Mata-cavalos, dando-lhe o mesmo aspecto e economia \r\ndaquela outra, que desapareceu. Construtor e pintor entenderam bem as indicações que lhes fiz: é o mesmo \r\nprédio assobradado, três janelas de frente, varanda ao fundo, as mesmas alcovas e salas. Na principal destas, \r\na pintura do tecto e das paredes é mais ou menos igual, umas grinaldas de flores miúdas e grandes pássaros \r\nque as tomam nos blocos, de espaço a espaço. Nos quatro cantos do tecto as figuras das estações, e ao centro \r\ndas paredes os medalhões de César, Augusto, Nero e Massinissa, com os nomes por baixo... Não alcanço a \r\nrazão de tais personagens. Quando fomos para a casa de Mata-cavalos, já ela estava assim decorada; vinha \r\ndo decênio anterior. Naturalmente era gosto do tempo meter sabor clássico e figuras antigas em pinturas \r\namericanas. O mais é também análogo e parecido. Tenho chacarinha, flores, legume, uma casuarina, um \r\npoço e lavadouro. Uso louça velha e mobília velha. Enfim, agora, como outrora, há aqui o mesmo contraste \r\nda vida interior, que é pacata, com a exterior, que é ruidosa. \r\nO meu fim evidente era atar as duas pontas da vida, e restaurar na velhice a adolescência. Pois, senhor, não \r\nconsegui recompor o que foi nem o que fui. Em tudo, se o rosto é igual, a fisionomia é diferente. Se só me \r\nfaltassem os outros, vá um homem consola-se mais ou menos das pessoas que perde; mais falto eu mesmo, e \r\nesta lacuna é tudo. O que aqui está é, mal comparando, semelhante à pintura que se põe na barba e nos \r\ncabelos, e que apenas conserva o hábito externo, como se diz nas autópsias; o interno não agüenta tinta. Uma \r\ncertidão que me desse vinte anos de idade poderia enganar os estranhos, como todos os documentos falsos, \r\nmas não a mim. Os amigos que me restam são de data recente; todos os antigos foram estudar a geologia dos \r\ncampos-santos. Quanto às amigas, algumas datam de quinze anos, outras de menos, e quase todas crêem na \r\nmocidade. Duas ou três fariam crer nela aos outros, mas a língua que falam obriga muita vez a consultar os \r\ndicionários, e tal freqüência é cansativa. \r\nEntretanto, vida diferente não quer dizer vida pior, é outra cousa a certos respeitos, aquela vida antiga \r\naparece-me despida de muitos encantos que lhe achei; mas é também exato que perdeu muito espinho que a \r\nfez molesta, e, de memória, conservo alguma recordação doce e feiticeira. Em verdade, pouco apareço e \r\nmenos falo. Distrações raras. O mais do tempo é gasto em hortar, jardinar e ler; como bem e não durmo mal. \r\nOra, como tudo cansa, esta monotonia acabou por exaurir-me também. Quis variar, e lembrou-me escrever \r\num livro. Jurisprudência. filosofia e política acudiram-me, mas não me acudiram as forças necessárias. \r\nDepois, pensei em fazer uma \"História dos Subúrbios\" menos seca que as memórias do Padre Luís \r\nGonçalves dos Santos relativas à cidade; era obra modesta, mas exigia documentos e datas como \r\npreliminares, tudo árido e longo. Foi então que os bustos pintados nas paredes entraram a falar-me e a dizer-\r\nme que, uma vez que eles não alcançavam reconstituir-me os tempos idos, pegasse da pena e contasse \r\nalguns. Talvez a narração me desse a ilusão, e as sombras viessem perpassar ligeiras, como ao poeta, não o \r\ndo trem, mas o do Fausto: Aí vindes outra vez, inquietas sombras?... \r\nFiquei tão alegre com esta idéia, que ainda agora me treme a pena na mão. Sim, Nero, Augusto, Massinissa, \r\ne tu, grande César, que me incitas a fazer os meus comentários, agradeço-vos o conselho, e vou deitar ao \r\npapel as reminiscências que me vierem vindo. Deste modo, viverei o que vivi, e assentarei a mão para \r\nalguma obra de maior tomo. Eia, comecemos a evocação por uma célebre tarde de novembro, que nunca me \r\nesqueceu. Tive outras muitas, melhores, e piores, mas aquela nunca se me apagou do espírito. É o que vais \r\nentender, lendo. \r\n2\n",
+    "pdfjs": {
+      "page": 2,
+      "width": 595.22,
+      "height": 842,
+      "items": [
+        {
+          "index": 0,
+          "text": "CAPÍTULO II / DO LIVRO",
+          "x": 235.08,
+          "y": 756.5009,
+          "width": 125.20274400000041,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 1,
+          "text": "",
+          "x": 56.7,
+          "y": 737.8415,
+          "width": 0,
+          "height": 0,
+          "eol": true
+        },
+        {
+          "index": 2,
+          "text": "Agora que expliquei o título, passo a escrever o livro. Antes disso, porém, digamos os motivos que me põem",
+          "x": 56.7,
+          "y": 737.8415,
+          "width": 481.946238000001,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 3,
+          "text": "a pena na mão.",
+          "x": 56.69999999999999,
+          "y": 725.24744,
+          "width": 66.024936,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 4,
+          "text": "",
+          "x": 56.7,
+          "y": 706.5814,
+          "width": 0,
+          "height": 0,
+          "eol": true
+        },
+        {
+          "index": 5,
+          "text": "Vivo só, com um criado. A casa em que moro é própria; fi-la construir de propósito, levado de um desejo tão",
+          "x": 56.7,
+          "y": 706.5814,
+          "width": 482.0977619999991,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 6,
+          "text": "particular que me vexa imprimi-lo, mas vá lá. Um dia. há bastantes anos, lembrou-me reproduzir no Engenho",
+          "x": 56.69999999999999,
+          "y": 693.92146,
+          "width": 482.18670000000117,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 7,
+          "text": "Novo a casa em que me criei na antiga Rua de Mata-cavalos, dando-lhe o mesmo aspecto e economia",
+          "x": 56.710980000000006,
+          "y": 681.26152,
+          "width": 482.09666399999935,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 8,
+          "text": "daquela outra, que desapareceu. Construtor e pintor entenderam bem as indicações que lhes fiz: é o mesmo",
+          "x": 56.71097999999998,
+          "y": 668.60158,
+          "width": 481.9089059999994,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 9,
+          "text": "prédio assobradado, três janelas de frente, varanda ao fundo, as mesmas alcovas e salas. Na principal destas,",
+          "x": 56.710980000000006,
+          "y": 655.94164,
+          "width": 482.0670180000002,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 10,
+          "text": "a pintura do tecto e das paredes é mais ou menos igual, umas grinaldas de flores miúdas e grandes pássaros",
+          "x": 56.710980000000006,
+          "y": 643.34758,
+          "width": 481.98796199999924,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 11,
+          "text": "que as tomam nos blocos, de espaço a espaço. Nos quatro cantos do tecto as figuras das estações, e ao centro",
+          "x": 56.710980000000006,
+          "y": 630.68764,
+          "width": 482.1076440000001,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 12,
+          "text": "das paredes os medalhões de César, Augusto, Nero e Massinissa, com os nomes por baixo... Não alcanço a",
+          "x": 56.710980000000035,
+          "y": 618.0277,
+          "width": 482.0351760000005,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 13,
+          "text": "razão de tais personagens. Quando fomos para a casa de Mata-cavalos, já ela estava assim decorada; vinha",
+          "x": 56.710980000000006,
+          "y": 605.36776,
+          "width": 482.0867820000012,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 14,
+          "text": "do decênio anterior. Naturalmente era gosto do tempo meter sabor clássico e figuras antigas em pinturas",
+          "x": 56.710980000000006,
+          "y": 592.70782,
+          "width": 481.98686399999985,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 15,
+          "text": "americanas. O mais é também análogo e parecido. Tenho chacarinha, flores, legume, uma casuarina, um",
+          "x": 56.71097999999998,
+          "y": 580.11376,
+          "width": 482.21964000000025,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 16,
+          "text": "poço e lavadouro. Uso louça velha e mobília velha. Enfim, agora, como outrora, há aqui o mesmo contraste",
+          "x": 56.71097999999998,
+          "y": 567.45382,
+          "width": 482.09995799999996,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 17,
+          "text": "da vida interior, que é pacata, com a exterior, que é ruidosa.",
+          "x": 56.71097999999995,
+          "y": 554.79388,
+          "width": 263.0193120000004,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 18,
+          "text": "",
+          "x": 56.7,
+          "y": 536.1224,
+          "width": 0,
+          "height": 0,
+          "eol": true
+        },
+        {
+          "index": 19,
+          "text": "O meu fim evidente era atar as duas pontas da vida, e restaurar na velhice a adolescência. Pois, senhor, não",
+          "x": 56.7,
+          "y": 536.1224,
+          "width": 481.97478600000005,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 20,
+          "text": "consegui recompor o que foi nem o que fui. Em tudo, se o rosto é igual, a fisionomia é diferente. Se só me",
+          "x": 56.70000000000002,
+          "y": 523.46246,
+          "width": 482.0549400000004,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 21,
+          "text": "faltassem os outros, vá um homem consola-se mais ou menos das pessoas que perde; mais falto eu mesmo, e",
+          "x": 56.69999999999999,
+          "y": 510.86839999999995,
+          "width": 482.026392,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 22,
+          "text": "esta lacuna é tudo. O que aqui está é, mal comparando, semelhante à pintura que se põe na barba e nos",
+          "x": 56.69999999999996,
+          "y": 498.20845999999995,
+          "width": 481.9231800000002,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 23,
+          "text": "cabelos, e que apenas conserva o hábito externo, como se diz nas autópsias; o interno não agüenta tinta. Uma",
+          "x": 56.69999999999993,
+          "y": 485.54851999999994,
+          "width": 482.0834879999988,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 24,
+          "text": "certidão que me desse vinte anos de idade poderia enganar os estranhos, como todos os documentos falsos,",
+          "x": 56.69999999999993,
+          "y": 472.88857999999993,
+          "width": 482.09117399999917,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 25,
+          "text": "mas não a mim. Os amigos que me restam são de data recente; todos os antigos foram estudar a geologia dos",
+          "x": 56.69999999999993,
+          "y": 460.2286399999999,
+          "width": 481.9363560000007,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 26,
+          "text": "campos-santos. Quanto às amigas, algumas datam de quinze anos, outras de menos, e quase todas crêem na",
+          "x": 56.69999999999993,
+          "y": 447.5686999999999,
+          "width": 482.0516459999988,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 27,
+          "text": "mocidade. Duas ou três fariam crer nela aos outros, mas a língua que falam obriga muita vez a consultar os",
+          "x": 56.6999999999999,
+          "y": 434.9746399999999,
+          "width": 481.97368799999884,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 28,
+          "text": "dicionários, e tal freqüência é cansativa.",
+          "x": 56.6999999999999,
+          "y": 422.3146999999999,
+          "width": 176.24656799999974,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 29,
+          "text": "",
+          "x": 56.7,
+          "y": 403.6432,
+          "width": 0,
+          "height": 0,
+          "eol": true
+        },
+        {
+          "index": 30,
+          "text": "Entretanto, vida diferente não quer dizer vida pior, é outra cousa a certos respeitos, aquela vida antiga",
+          "x": 56.7,
+          "y": 403.6432,
+          "width": 481.9725900000001,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 31,
+          "text": "aparece-me despida de muitos encantos que lhe achei; mas é também exato que perdeu muito espinho que a",
+          "x": 56.70000000000002,
+          "y": 390.98326,
+          "width": 482.0856840000003,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 32,
+          "text": "fez molesta, e, de memória, conservo alguma recordação doce e feiticeira. Em verdade, pouco apareço e",
+          "x": 56.69999999999999,
+          "y": 378.32331999999997,
+          "width": 482.1372899999988,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 33,
+          "text": "menos falo. Distrações raras. O mais do tempo é gasto em hortar, jardinar e ler; como bem e não durmo mal.",
+          "x": 56.69999999999999,
+          "y": 365.72925999999995,
+          "width": 477.7837200000009,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 34,
+          "text": "",
+          "x": 56.7,
+          "y": 347.0633,
+          "width": 0,
+          "height": 0,
+          "eol": true
+        },
+        {
+          "index": 35,
+          "text": "Ora, como tudo cansa, esta monotonia acabou por exaurir-me também. Quis variar, e lembrou-me escrever",
+          "x": 56.7,
+          "y": 347.0633,
+          "width": 481.949531999999,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 36,
+          "text": "um livro. Jurisprudência. filosofia e política acudiram-me, mas não me acudiram as forças necessárias.",
+          "x": 56.7,
+          "y": 334.40336,
+          "width": 482.07250799999935,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 37,
+          "text": "Depois, pensei em fazer uma \"História dos Subúrbios\" menos seca que as memórias do Padre Luís",
+          "x": 56.70000000000002,
+          "y": 321.74342,
+          "width": 481.89133799999934,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 38,
+          "text": "Gonçalves",
+          "x": 56.70000000000002,
+          "y": 309.08348,
+          "width": 46.36414799999999,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 39,
+          "text": " ",
+          "x": 103.06414799999997,
+          "y": 309.08348,
+          "width": 0.6177000000000004,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 40,
+          "text": "dos",
+          "x": 109.84649399999998,
+          "y": 309.08348,
+          "width": 15.365412000000003,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 41,
+          "text": " ",
+          "x": 125.21190599999997,
+          "y": 309.08348,
+          "width": 0.617699999999999,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 42,
+          "text": "Santos",
+          "x": 131.99425199999996,
+          "y": 309.08348,
+          "width": 29.294639999999994,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 43,
+          "text": " ",
+          "x": 161.28889199999998,
+          "y": 309.08348,
+          "width": 0.617699999999999,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 44,
+          "text": "relativas",
+          "x": 168.07123799999997,
+          "y": 309.08348,
+          "width": 37.261728000000005,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 45,
+          "text": " ",
+          "x": 205.33296599999997,
+          "y": 309.08348,
+          "width": 0.617699999999999,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 46,
+          "text": "à",
+          "x": 212.11531199999996,
+          "y": 309.08348,
+          "width": 4.87512,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 47,
+          "text": " ",
+          "x": 216.99043199999997,
+          "y": 309.08348,
+          "width": 0.6226999999999994,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 48,
+          "text": "cidade;",
+          "x": 223.82767799999996,
+          "y": 309.08348,
+          "width": 31.72341599999999,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 49,
+          "text": " ",
+          "x": 255.55109399999998,
+          "y": 309.08348,
+          "width": 0.6177000000000016,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 50,
+          "text": "era",
+          "x": 262.33344,
+          "y": 309.08348,
+          "width": 13.410972000000054,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 51,
+          "text": " ",
+          "x": 275.744412,
+          "y": 309.08348,
+          "width": 0.6177000000000016,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 52,
+          "text": "obra",
+          "x": 282.52675800000003,
+          "y": 309.08348,
+          "width": 19.58392800000007,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 53,
+          "text": " ",
+          "x": 302.1106860000001,
+          "y": 309.08348,
+          "width": 0.6272999999999975,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 54,
+          "text": "modesta,",
+          "x": 308.9984400000001,
+          "y": 309.08348,
+          "width": 39.27216600000008,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 55,
+          "text": " ",
+          "x": 348.27060600000016,
+          "y": 309.08348,
+          "width": 0.623000000000003,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 56,
+          "text": "mas",
+          "x": 355.1111460000002,
+          "y": 309.08348,
+          "width": 17.690976000000028,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 57,
+          "text": " ",
+          "x": 372.8021220000002,
+          "y": 309.08348,
+          "width": 0.623000000000003,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 58,
+          "text": "exigia",
+          "x": 379.64266200000026,
+          "y": 309.08348,
+          "width": 26.840610000000066,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 59,
+          "text": " ",
+          "x": 406.4832720000003,
+          "y": 309.08348,
+          "width": 0.623000000000003,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 60,
+          "text": "documentos",
+          "x": 413.3238120000003,
+          "y": 309.08348,
+          "width": 52.99936200000011,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 61,
+          "text": " ",
+          "x": 466.32317400000045,
+          "y": 309.08348,
+          "width": 0.623000000000003,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 62,
+          "text": "e",
+          "x": 473.1637140000005,
+          "y": 309.08348,
+          "width": 4.87512,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 63,
+          "text": " ",
+          "x": 478.03883400000046,
+          "y": 309.08348,
+          "width": 0.618,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 64,
+          "text": "datas",
+          "x": 484.82447400000046,
+          "y": 309.08348,
+          "width": 22.568292000000056,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 65,
+          "text": " ",
+          "x": 507.3927660000005,
+          "y": 309.08348,
+          "width": 0.623000000000003,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 66,
+          "text": "como",
+          "x": 514.2333060000005,
+          "y": 309.08348,
+          "width": 24.4886939999999,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 67,
+          "text": "preliminares, tudo árido e longo. Foi então que os bustos pintados nas paredes entraram a falar-me e a dizer-",
+          "x": 56.700000000000045,
+          "y": 296.42354,
+          "width": 481.927572,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 68,
+          "text": "me que, uma vez que eles não alcançavam reconstituir-me os tempos idos, pegasse da pena e contasse",
+          "x": 56.700000000000045,
+          "y": 283.82948,
+          "width": 481.9813739999997,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 69,
+          "text": "alguns. Talvez a narração me desse a ilusão, e as sombras viessem perpassar ligeiras, como ao poeta, não o",
+          "x": 56.700000000000045,
+          "y": 271.16954,
+          "width": 482.06811600000015,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 70,
+          "text": "do trem, mas o do Fausto: Aí vindes outra vez, inquietas sombras?...",
+          "x": 56.700000000000045,
+          "y": 258.5096,
+          "width": 300.6521640000002,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 71,
+          "text": "",
+          "x": 56.7,
+          "y": 239.8436,
+          "width": 0,
+          "height": 0,
+          "eol": true
+        },
+        {
+          "index": 72,
+          "text": "Fiquei tão alegre com esta idéia, que ainda agora me treme a pena na mão. Sim, Nero, Augusto, Massinissa,",
+          "x": 56.7,
+          "y": 239.8436,
+          "width": 481.96490400000005,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 73,
+          "text": "e tu, grande César, que me incitas a fazer os meus comentários, agradeço-vos o conselho, e vou deitar ao",
+          "x": 56.69999999999999,
+          "y": 227.18366,
+          "width": 482.0373719999986,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 74,
+          "text": "papel as reminiscências que me vierem vindo. Deste modo, viverei o que vivi, e assentarei a mão para",
+          "x": 56.69999999999999,
+          "y": 214.5896,
+          "width": 482.1866999999993,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 75,
+          "text": "alguma obra de maior tomo. Eia, comecemos a evocação por uma célebre tarde de novembro, que nunca me",
+          "x": 56.69999999999999,
+          "y": 201.92965999999998,
+          "width": 482.04725399999984,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 76,
+          "text": "esqueceu. Tive outras muitas, melhores, e piores, mas aquela nunca se me apagou do espírito. É o que vais",
+          "x": 56.69999999999999,
+          "y": 189.26971999999998,
+          "width": 482.0439599999987,
+          "height": 10.98,
+          "eol": true
+        },
+        {
+          "index": 77,
+          "text": "entender, lendo.",
+          "x": 56.69999999999999,
+          "y": 176.60977999999997,
+          "width": 70.62116400000004,
+          "height": 10.98,
+          "eol": false
+        },
+        {
+          "index": 78,
+          "text": "",
+          "x": 295.19604,
+          "y": 38.00018,
+          "width": 0,
+          "height": 0,
+          "eol": true
+        },
+        {
+          "index": 79,
+          "text": "2",
+          "x": 295.19604,
+          "y": 38.00018,
+          "width": 5.01,
+          "height": 10.02,
+          "eol": false
+        }
+      ],
+      "text": "CAPÍTULO II / DO LIVRO \nAgora que expliquei o título, passo a escrever o livro. Antes disso, porém, digamos os motivos que me põem\na pena na mão. \nVivo só, com um criado. A casa em que moro é própria; fi-la construir de propósito, levado de um desejo tão\nparticular que me vexa imprimi-lo, mas vá lá. Um dia. há bastantes anos, lembrou-me reproduzir no Engenho\nNovo a casa em que me criei na antiga Rua de Mata-cavalos, dando-lhe o mesmo aspecto e economia\ndaquela outra, que desapareceu. Construtor e pintor entenderam bem as indicações que lhes fiz: é o mesmo\nprédio assobradado, três janelas de frente, varanda ao fundo, as mesmas alcovas e salas. Na principal destas,\na pintura do tecto e das paredes é mais ou menos igual, umas grinaldas de flores miúdas e grandes pássaros\nque as tomam nos blocos, de espaço a espaço. Nos quatro cantos do tecto as figuras das estações, e ao centro\ndas paredes os medalhões de César, Augusto, Nero e Massinissa, com os nomes por baixo... Não alcanço a\nrazão de tais personagens. Quando fomos para a casa de Mata-cavalos, já ela estava assim decorada; vinha\ndo decênio anterior. Naturalmente era gosto do tempo meter sabor clássico e figuras antigas em pinturas\namericanas. O mais é também análogo e parecido. Tenho chacarinha, flores, legume, uma casuarina, um\npoço e lavadouro. Uso louça velha e mobília velha. Enfim, agora, como outrora, há aqui o mesmo contraste\nda vida interior, que é pacata, com a exterior, que é ruidosa. \nO meu fim evidente era atar as duas pontas da vida, e restaurar na velhice a adolescência. Pois, senhor, não\nconsegui recompor o que foi nem o que fui. Em tudo, se o rosto é igual, a fisionomia é diferente. Se só me\nfaltassem os outros, vá um homem consola-se mais ou menos das pessoas que perde; mais falto eu mesmo, e\nesta lacuna é tudo. O que aqui está é, mal comparando, semelhante à pintura que se põe na barba e nos\ncabelos, e que apenas conserva o hábito externo, como se diz nas autópsias; o interno não agüenta tinta. Uma\ncertidão que me desse vinte anos de idade poderia enganar os estranhos, como todos os documentos falsos,\nmas não a mim. Os amigos que me restam são de data recente; todos os antigos foram estudar a geologia dos\ncampos-santos. Quanto às amigas, algumas datam de quinze anos, outras de menos, e quase todas crêem na\nmocidade. Duas ou três fariam crer nela aos outros, mas a língua que falam obriga muita vez a consultar os\ndicionários, e tal freqüência é cansativa. \nEntretanto, vida diferente não quer dizer vida pior, é outra cousa a certos respeitos, aquela vida antiga\naparece-me despida de muitos encantos que lhe achei; mas é também exato que perdeu muito espinho que a\nfez molesta, e, de memória, conservo alguma recordação doce e feiticeira. Em verdade, pouco apareço e\nmenos falo. Distrações raras. O mais do tempo é gasto em hortar, jardinar e ler; como bem e não durmo mal. \nOra, como tudo cansa, esta monotonia acabou por exaurir-me também. Quis variar, e lembrou-me escrever\num livro. Jurisprudência. filosofia e política acudiram-me, mas não me acudiram as forças necessárias.\nDepois, pensei em fazer uma \"História dos Subúrbios\" menos seca que as memórias do Padre Luís\nGonçalves   dos   Santos   relativas   à   cidade;   era   obra   modesta,   mas   exigia   documentos   e   datas   como\npreliminares, tudo árido e longo. Foi então que os bustos pintados nas paredes entraram a falar-me e a dizer-\nme que, uma vez que eles não alcançavam reconstituir-me os tempos idos, pegasse da pena e contasse\nalguns. Talvez a narração me desse a ilusão, e as sombras viessem perpassar ligeiras, como ao poeta, não o\ndo trem, mas o do Fausto: Aí vindes outra vez, inquietas sombras?... \nFiquei tão alegre com esta idéia, que ainda agora me treme a pena na mão. Sim, Nero, Augusto, Massinissa,\ne tu, grande César, que me incitas a fazer os meus comentários, agradeço-vos o conselho, e vou deitar ao\npapel as reminiscências que me vierem vindo. Deste modo, viverei o que vivi, e assentarei a mão para\nalguma obra de maior tomo. Eia, comecemos a evocação por uma célebre tarde de novembro, que nunca me\nesqueceu. Tive outras muitas, melhores, e piores, mas aquela nunca se me apagou do espírito. É o que vais\nentender, lendo. \n2 "
+    },
+    "note": "Referência independente somente do título e primeiro parágrafo, conferida na página renderizada. O restante é exibido para inspeção; a referência não representa a página inteira.",
+    "sha": "775c71da29da503f415687e4e68de03218b3d3955ed4c7ded5948b32b5a98d9c"
+  },
+  {
+    "title": "Dom Casmurro · EPUB, começo da narrativa",
+    "kind": "epub",
+    "reference": "CAPÍTULO I — Do título (conferir o primeiro parágrafo abaixo)",
+    "text": "CAPÍTULO IDo título\n\nUma noite destas, vindo da cidade para o Engenho Novo, encontrei no trem da Central um rapaz aqui do bairro, que eu conheço de vista e de chapéu. Cumprimentou-me, sentou-se ao pé de mim, falou da lua e dos ministros, e acabou recitando-me versos. A viagem era curta, e os versos pode ser que não fossem inteiramente maus. Sucedeu, porém, que, como eu estava cansado, fechei os olhos três ou quatro vezes; tanto bastou para que ele interrompesse a leitura e metesse os versos no bolso.\n\n— Continue, disse eu acordando.\n\n— Já acabei, murmurou ele.\n\n— São muito bonitos.",
+    "locator": {
+      "fileSha256": "8b62a3766ca35d903e02c5ad67f9ac0f253f70c9ff885459df2c01621642b9ee",
+      "spine": 6,
+      "href": "OEBPS/Dom_Casmurro_Miolo-5.xhtml",
+      "block": 1,
+      "offset": 0
+    },
+    "note": "Antes da narrativa há créditos e sumário. Nenhum item foi apagado. Este ensaio ZIP/XHTML em Python não executa Readium nem comprova sua extração no Android."
+  },
+  {
+    "title": "EPUB · ordem dos capítulos e palavra em span",
+    "kind": "epub",
+    "reference": "Capítulo I\n— Você voltou? A lembrança era extraordinária.\nEla guardou o guarda-chuva.\nCapítulo II\nDepois, Joana voltou para São Paulo.",
+    "text": "Capítulo I\n— Você voltou? A lembrança era extraordinária.\nEla guardou o guarda-chuva.\nCapítulo II\nDepois, Joana voltou para São Paulo.",
+    "locator": {
+      "href": "a.xhtml",
+      "block": 1,
+      "offset": 0
+    },
+    "note": "O ZIP guarda b.xhtml antes de a.xhtml; o spine determina a ordem correta. O span divide extraordinária no código, sem criar espaço no texto."
+  }
+]

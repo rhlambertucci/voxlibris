@@ -1,0 +1,306 @@
+{
+  "engine": "PDF.js",
+  "version": "6.4.299",
+  "elapsedMs": 29.465499999999963,
+  "pages": [
+    {
+      "page": 1,
+      "width": 600,
+      "height": 800,
+      "items": [
+        {
+          "index": 0,
+          "text": "CAPÍTULO I",
+          "x": 55,
+          "y": 700,
+          "width": 66.684,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 1,
+          "text": "A menina abriu a janela. A chuva tinha acabado.",
+          "x": 55,
+          "y": 670,
+          "width": 258.144,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 2,
+          "text": "- Você voltou? - perguntou Joana.",
+          "x": 55,
+          "y": 645,
+          "width": 180.768,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 3,
+          "text": "- Voltei. O coração ficou em São Paulo.",
+          "x": 55,
+          "y": 620,
+          "width": 210.096,
+          "height": 12,
+          "eol": false
+        }
+      ],
+      "text": "CAPÍTULO I\nA menina abriu a janela. A chuva tinha acabado.\n- Você voltou? - perguntou Joana.\n- Voltei. O coração ficou em São Paulo. "
+    },
+    {
+      "page": 2,
+      "width": 600,
+      "height": 800,
+      "items": [
+        {
+          "index": 0,
+          "text": "CADERNO DO VIAJANTE",
+          "x": 55,
+          "y": 770,
+          "width": 142.02,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 1,
+          "text": "A lembrança era extraor-",
+          "x": 55,
+          "y": 700,
+          "width": 132.708,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 2,
+          "text": "dinária. Ele guardou o guarda-chuva.",
+          "x": 55,
+          "y": 680,
+          "width": 197.436,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 3,
+          "text": "O velho esperou em silêncio. [1] Depois saiu.",
+          "x": 55,
+          "y": 650,
+          "width": 240.76800000000003,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 4,
+          "text": "[1] Silêncio: ausência de resposta.",
+          "x": 55,
+          "y": 90,
+          "width": 182.76000000000002,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 5,
+          "text": "2",
+          "x": 290,
+          "y": 30,
+          "width": 6.672,
+          "height": 12,
+          "eol": false
+        }
+      ],
+      "text": "CADERNO DO VIAJANTE\nA lembrança era extraor-\ndinária. Ele guardou o guarda-chuva.\nO velho esperou em silêncio. [1] Depois saiu.\n[1] Silêncio: ausência de resposta.\n2 "
+    },
+    {
+      "page": 3,
+      "width": 600,
+      "height": 800,
+      "items": [
+        {
+          "index": 0,
+          "text": "CADERNO DO VIAJANTE",
+          "x": 55,
+          "y": 770,
+          "width": 142.02,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 1,
+          "text": "ESQUERDA: Maria chegou.",
+          "x": 55,
+          "y": 700,
+          "width": 150.04800000000003,
+          "height": 12,
+          "eol": false
+        },
+        {
+          "index": 2,
+          "text": " ",
+          "x": 205.04800000000003,
+          "y": 700,
+          "width": 119.95199999999997,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 3,
+          "text": "DIREITA: Paulo esperou.",
+          "x": 325,
+          "y": 700,
+          "width": 134.72400000000002,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 4,
+          "text": "Ela abriu a porta.",
+          "x": 55,
+          "y": 680,
+          "width": 91.37999999999998,
+          "height": 12,
+          "eol": false
+        },
+        {
+          "index": 5,
+          "text": " ",
+          "x": 146.38,
+          "y": 680,
+          "width": 178.62,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 6,
+          "text": "Ele acendeu a luz.",
+          "x": 325,
+          "y": 680,
+          "width": 98.72400000000002,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 7,
+          "text": "E encontrou uma carta.",
+          "x": 55,
+          "y": 660,
+          "width": 124.72799999999998,
+          "height": 12,
+          "eol": false
+        },
+        {
+          "index": 8,
+          "text": " ",
+          "x": 179.72800000000004,
+          "y": 660,
+          "width": 145.27199999999996,
+          "height": 0,
+          "eol": false
+        },
+        {
+          "index": 9,
+          "text": "E leu ate o fim.",
+          "x": 325,
+          "y": 660,
+          "width": 80.04000000000003,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 10,
+          "text": "3",
+          "x": 290,
+          "y": 30,
+          "width": 6.672,
+          "height": 12,
+          "eol": false
+        }
+      ],
+      "text": "CADERNO DO VIAJANTE\nESQUERDA: Maria chegou.   DIREITA: Paulo esperou.\nEla abriu a porta.   Ele acendeu a luz.\nE encontrou uma carta.   E leu ate o fim.\n3 "
+    },
+    {
+      "page": 4,
+      "width": 600,
+      "height": 800,
+      "items": [
+        {
+          "index": 0,
+          "text": "CADERNO DO VIAJANTE",
+          "x": 55,
+          "y": 770,
+          "width": 142.02,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 1,
+          "text": "Terceiro: a carta foi lida.",
+          "x": 55,
+          "y": 660,
+          "width": 128.71200000000002,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 2,
+          "text": "Segundo: a porta foi aberta.",
+          "x": 55,
+          "y": 680,
+          "width": 148.764,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 3,
+          "text": "Primeiro: Maria chegou.",
+          "x": 55,
+          "y": 700,
+          "width": 127.368,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 4,
+          "text": "4",
+          "x": 290,
+          "y": 30,
+          "width": 6.672,
+          "height": 12,
+          "eol": false
+        }
+      ],
+      "text": "CADERNO DO VIAJANTE\nTerceiro: a carta foi lida.\nSegundo: a porta foi aberta.\nPrimeiro: Maria chegou.\n4 "
+    },
+    {
+      "page": 5,
+      "width": 600,
+      "height": 800,
+      "items": [],
+      "text": ""
+    },
+    {
+      "page": 6,
+      "width": 600,
+      "height": 800,
+      "items": [
+        {
+          "index": 0,
+          "text": "O guarda-",
+          "x": 55,
+          "y": 700,
+          "width": 54.023999999999994,
+          "height": 12,
+          "eol": true
+        },
+        {
+          "index": 1,
+          "text": "chuva ficou ali.",
+          "x": 55,
+          "y": 680,
+          "width": 79.36799999999998,
+          "height": 12,
+          "eol": false
+        }
+      ],
+      "text": "O guarda-\nchuva ficou ali. "
+    }
+  ]
+}

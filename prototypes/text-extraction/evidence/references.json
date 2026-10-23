@@ -1,0 +1,38 @@
+[
+  {
+    "page": 1,
+    "case": "simples",
+    "expected": "CAPÍTULO I A menina abriu a janela. A chuva tinha acabado. - Você voltou? - perguntou Joana. - Voltei. O coração ficou em São Paulo.",
+    "note": "Referência de ordem editorial; cabeçalho e número de página excluídos, nota mantida no fim."
+  },
+  {
+    "page": 2,
+    "case": "hifens-nota",
+    "expected": "A lembrança era extraordinária. Ele guardou o guarda-chuva. O velho esperou em silêncio. [1] Depois saiu. [1] Silêncio: ausência de resposta.",
+    "note": "Referência de ordem editorial; cabeçalho e número de página excluídos, nota mantida no fim."
+  },
+  {
+    "page": 3,
+    "case": "colunas-intercaladas",
+    "expected": "ESQUERDA: Maria chegou. Ela abriu a porta. E encontrou uma carta. DIREITA: Paulo esperou. Ele acendeu a luz. E leu ate o fim.",
+    "note": "Referência de ordem editorial; cabeçalho e número de página excluídos, nota mantida no fim."
+  },
+  {
+    "page": 4,
+    "case": "ordem-invertida",
+    "expected": "Primeiro: Maria chegou. Segundo: a porta foi aberta. Terceiro: a carta foi lida.",
+    "note": "Referência de ordem editorial; cabeçalho e número de página excluídos, nota mantida no fim."
+  },
+  {
+    "page": 5,
+    "case": "pagina-sem-texto",
+    "expected": "",
+    "note": "Referência de ordem editorial; cabeçalho e número de página excluídos, nota mantida no fim."
+  },
+  {
+    "page": 6,
+    "case": "hifen-ambiguo",
+    "expected": "O guarda-chuva ficou ali.",
+    "note": "Referência de ordem editorial; cabeçalho e número de página excluídos, nota mantida no fim."
+  }
+]

@@ -1,0 +1,1 @@
+{"name":"voxlibris-extraction-discardable","private":true,"type":"module","scripts":{"pdf":"node extract-pdf.mjs"},"dependencies":{"pdfjs-dist":"6.4.299"}}

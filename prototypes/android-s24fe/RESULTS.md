@@ -65,14 +65,34 @@ Antes da parada houve **3 eventos de falta de áudio**, aproximadamente **28,68 
 
 Essa evidência reprova a continuidade em 2× da **configuração FP32/CPU com quatro threads testada**, não todas as possibilidades de Kokoro no Android nem a preferência do leitor por ter 2× como opção. Otimizações, outra precisão ou outro caminho de execução precisam de testes próprios e nova conferência auditiva. Não se adotou uma alternativa nem se reduziu silenciosamente o requisito.
 
+## Carro, desconexão e ligação
+
+O leitor realizou os cenários no carro parado e confirmou: **“Som e controles funcionaram”**, **“Tudo ocorreu como esperado”** na desconexão/reconexão e **“Funcionou como esperado”** na ligação. Quando solicitado a distinguir pausa automática de pausa manual prévia, esclareceu: **“Estava tocando e parou sozinha nos dois”**. As perguntas e respostas integrais estão em [human-observations.json](human-observations.json).
+
+A sessão coletada `1792784721358-reference-43` registra Alex, referência 1,15, saída tipo **8/A2DP**, comandos de mídia, perda de foco e retomadas. A primeira saída foi tipo **25/REMOTE_SUBMIX**, seguida de A2DP; os tipos foram conferidos na [API oficial AudioDeviceInfo](https://developer.android.com/reference/android/media/AudioDeviceInfo#TYPE_BLUETOOTH_A2DP) e no SDK local. O registro identifica as rotas vistas pelo aplicativo, sem deduzir o percurso físico completo a partir da primeira rota virtual.
+
+Os eventos não isolam a causa física de cada pausa nem distinguem todos os comandos humanos dos automáticos do carro/sistema. Portanto, a saída percebida no carro, a ausência de som indevido no telefone, a ausência de autoplay e o ponto após ligação são **confirmações do leitor**, corroboradas parcialmente pelos eventos de mídia/foco. Modelo do carro/sistema de som não informado; sem generalização a outros veículos.
+
+O agente encerrou a sessão, que estava pausada, para iniciar a verificação de recuperação. Foi uma sessão funcional parcial, não outro ensaio contínuo de 30 min.
+
+A coleta também preservou a sessão anterior `1792784401074-reference-43`, com **30,72 s** de áudio apresentado, saída tipo 2 e pausas/comandos de mídia. Ela faz parte do contexto temporal do teste e não é usada isoladamente como comprovação de Bluetooth. As duas sessões ficam no índice de evidências, sem atribuir artificialmente cada evento a uma ação física específica.
+
+## Recuperação após morte do processo
+
+`recovery_probe.py` encerrou somente o processo do protótipo e reabriu a Activity. Os valores persistidos permaneceram iguais antes do encerramento, depois dele e após reabrir: modo `reference`, Alex ID 43, trecho **1**, deslocamento **303408 frames / 12,642 s**. O PID mudou e a reabertura não criou sessão de narração; a execução começou depois do comando explícito de retomada.
+
+A sessão de recuperação `1792785312896-reference-43` registrou `restore=true`, regenerou primeiro o trecho **1** e apresentou **253992 frames**, exatamente o restante entre os **557400 frames** do trecho regenerado e o deslocamento salvo **303408**. O leitor confirmou **“Retomou do ponto esperado”**. Relatório técnico em [recovery-report.json](evidence/published/recovery-report.json).
+
+O log também registrou **uma falta de alimentação de aproximadamente 1,425 s** após os **10,583 s** restantes do primeiro trecho, antes de a tentativa ser pausada/encerrada. O ponto foi preservado; a continuidade depois de retomar no meio de um trecho ainda exige melhoria. Esta evidência fica separada do ensaio contínuo de 30 min, que teve zero evento desse tipo.
+
 ## O que continua pendente
 
 - O ensaio contínuo de 30 min foi concluído e aceito na audição pelo leitor. Um eventual requisito estrito de 30 min integralmente com tela apagada precisaria de outra execução: esta teve aproximadamente 27 min 46 s observados nesse estado.
 - Dez minutos contínuos em 2× não foram atingidos; a tentativa já falhou no critério de continuidade antes dessa duração. Investigar como sustentar o ajuste, com qualidade e recursos aceitáveis.
 - Investigar opções para diminuir a latência inicial sem perder fidelidade/contexto e sem alterar a referência auditiva silenciosamente. As metas ainda não foram atingidas.
 - Avaliar Santa e Dora no Android quando necessário, além do conforto prolongado e da compreensão em 2×.
-- Ensaiar carro/Bluetooth real, ligação/foco concorrente, desconexão sem som no alto-falante, reconexão sem autoplay e retomada por comando.
-- Conferir ponto de leitura após pausa, encerramento e morte do processo. A chamada de pausa foi registrada; preservação exata do ponto ainda não foi validada pelo leitor.
+- Os cenários do carro, ligação, desconexão/reconexão e recuperação do ponto foram realizados e confirmados pelo leitor, com os limites de telemetria descritos acima.
+- Melhorar a alimentação após retomar no meio de um trecho; o ponto correto, por si, não garante ausência de espera pelo áudio seguinte.
 - Determinar posteriormente como o requisito global de 4 GB será tratado; ele não foi comprovado nem removido do mapa.
 
 A Issue permanece aberta. Este relatório é um checkpoint de execução, **não a resolução final da decisão**.

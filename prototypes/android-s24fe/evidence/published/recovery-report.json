@@ -1,0 +1,46 @@
+{
+  "scope": "Physical Android process/persistence check, not an acoustic word alignment test",
+  "model": "SM-S721B",
+  "saved_before": {
+    "mode": "reference",
+    "offset": 303408,
+    "index": 1,
+    "sid": 43
+  },
+  "saved_after_kill": {
+    "mode": "reference",
+    "offset": 303408,
+    "index": 1,
+    "sid": 43
+  },
+  "saved_after_open": {
+    "mode": "reference",
+    "offset": 303408,
+    "index": 1,
+    "sid": 43
+  },
+  "process_stopped_observed": true,
+  "process_changed_observed": true,
+  "no_new_narration_session_on_open": true,
+  "explicit_restore_command_sent": true,
+  "restore_session": "1792785312896-reference-43",
+  "restore_flag": true,
+  "first_regenerated_index": 1,
+  "expected_source_offset_frames": 303408,
+  "expected_source_offset_seconds": 12.642,
+  "human_word_alignment": "confirmed by reader",
+  "saved_after_listening": {
+    "mode": "reference",
+    "offset": 557400,
+    "index": 1,
+    "sid": 43
+  },
+  "reader_answer_verbatim": "Retomou do ponto esperado",
+  "observed_presented_frames": 253992,
+  "regenerated_first_chunk_frames": 557400,
+  "presented_frames_equal_saved_tail": true,
+  "continuity_limit": {
+    "underrun_events": 1,
+    "observed_starvation_ms": 1424.668906
+  }
+}

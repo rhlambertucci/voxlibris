@@ -666,5 +666,383 @@
     "errors": [],
     "human_audibility_naturalness_offline_car_acceptance": "not inferred from machine logs",
     "log_sha256": "c1430a5b331c177fd3043415271292747662bda416e82e55340556a20d36ea4e"
+  },
+  {
+    "log": "1792784401074-reference-43.jsonl",
+    "session": "1792784401074-reference-43",
+    "model": "SM-S721B",
+    "app_version": "0.2-lookahead-discardable",
+    "producer_policy": "two_queued_plus_one_inflight_or_pending",
+    "mode": "reference",
+    "voice": "Alex (pm_alex)",
+    "engine_loaded_at_command": true,
+    "session_ended": true,
+    "end": {
+      "event": "session_end",
+      "session": "1792784401074-reference-43",
+      "wall_time_ms": 1792784716191,
+      "monotonic_ns": 457753508433076,
+      "reason": "reader",
+      "played_frames": 737280,
+      "listened_seconds_estimate": 30.72,
+      "first_presentation_estimate_ms": 17664.061432,
+      "underrun_events_observed": 0,
+      "starvation_observed_ms": 0,
+      "sampled_peak_pss_kb": 972176,
+      "sampled_peak_rss_kb": 1026620,
+      "synthesis_error": "",
+      "physical_audibility_verified": false
+    },
+    "requested_duration_seconds": 1800,
+    "duration_reached_in_log": false,
+    "first_presentation_estimate": {
+      "event": "first_presentation_estimate",
+      "session": "1792784401074-reference-43",
+      "wall_time_ms": 1792784418690,
+      "monotonic_ns": 457530179693349,
+      "ms": 17664.061432,
+      "method": "AudioTrack_timestamp",
+      "route_type": 2,
+      "acoustic_measurement": false
+    },
+    "sampled_peak_pss_mib": 949.390625,
+    "sampled_peak_rss_mib": 1002.55859375,
+    "max_queued_chunks": 1,
+    "max_queued_seconds": 23.825,
+    "screen_off_samples": 24,
+    "screen_off_seconds_between_adjacent_samples": 46.622161602000006,
+    "pss_first_minute_median_mib": 939.0712890625,
+    "pss_last_minute_median_mib": 923.4111328125,
+    "battery_first_sample": 38,
+    "battery_last_sample": 36,
+    "max_battery_temperature_c": 40.0,
+    "synthesized_chunks": 3,
+    "rtf_median": 0.6708389901829924,
+    "synthesized_audio_seconds": 75.7,
+    "all_generated_frames_presented_for_one_pass": null,
+    "rtf_max": 0.7510205289401889,
+    "syntheses_returning_after_session_end": 0,
+    "supply_underrun_events": [],
+    "interruptions": [
+      {
+        "event": "resumed",
+        "session": "1792784401074-reference-43",
+        "wall_time_ms": 1792784401134,
+        "monotonic_ns": 457512624437451,
+        "by": "explicit_command_or_session_start"
+      },
+      {
+        "event": "audio_route",
+        "session": "1792784401074-reference-43",
+        "wall_time_ms": 1792784401146,
+        "monotonic_ns": 457512635904677,
+        "device_type": 2
+      },
+      {
+        "event": "audio_route",
+        "session": "1792784401074-reference-43",
+        "wall_time_ms": 1792784418453,
+        "monotonic_ns": 457529943343896,
+        "device_type": 2
+      },
+      {
+        "event": "paused",
+        "session": "1792784401074-reference-43",
+        "wall_time_ms": 1792784447055,
+        "monotonic_ns": 457558545381279,
+        "reason": "media_button"
+      },
+      {
+        "event": "resumed",
+        "session": "1792784401074-reference-43",
+        "wall_time_ms": 1792784448952,
+        "monotonic_ns": 457560442537372,
+        "by": "explicit_command_or_session_start"
+      },
+      {
+        "event": "audio_route",
+        "session": "1792784401074-reference-43",
+        "wall_time_ms": 1792784448980,
+        "monotonic_ns": 457560470194482,
+        "device_type": 2
+      },
+      {
+        "event": "paused",
+        "session": "1792784401074-reference-43",
+        "wall_time_ms": 1792784450916,
+        "monotonic_ns": 457562406160888,
+        "reason": "media_button"
+      }
+    ],
+    "errors": [],
+    "human_audibility_naturalness_offline_car_acceptance": "not inferred from machine logs",
+    "log_sha256": "cad0a7e2072912744209dae4499d53d73f234ea26a37d6221eceb8b7aafa2091"
+  },
+  {
+    "log": "1792784721358-reference-43.jsonl",
+    "session": "1792784721358-reference-43",
+    "model": "SM-S721B",
+    "app_version": "0.2-lookahead-discardable",
+    "producer_policy": "two_queued_plus_one_inflight_or_pending",
+    "mode": "reference",
+    "voice": "Alex (pm_alex)",
+    "engine_loaded_at_command": true,
+    "session_ended": true,
+    "end": {
+      "event": "session_end",
+      "session": "1792784721358-reference-43",
+      "wall_time_ms": 1792785306740,
+      "monotonic_ns": 458220206573740,
+      "reason": "reader",
+      "played_frames": 991008,
+      "listened_seconds_estimate": 41.292,
+      "first_presentation_estimate_ms": 19972.123008,
+      "underrun_events_observed": 0,
+      "starvation_observed_ms": 0,
+      "sampled_peak_pss_kb": 970042,
+      "sampled_peak_rss_kb": 828856,
+      "synthesis_error": "",
+      "physical_audibility_verified": false
+    },
+    "requested_duration_seconds": 1800,
+    "duration_reached_in_log": false,
+    "first_presentation_estimate": {
+      "event": "first_presentation_estimate",
+      "session": "1792784721358-reference-43",
+      "wall_time_ms": 1792784741282,
+      "monotonic_ns": 457778598982685,
+      "ms": 19972.123008,
+      "method": "AudioTrack_timestamp",
+      "route_type": 25,
+      "acoustic_measurement": false
+    },
+    "sampled_peak_pss_mib": 947.306640625,
+    "sampled_peak_rss_mib": 809.4296875,
+    "max_queued_chunks": 2,
+    "max_queued_seconds": 54.95,
+    "screen_off_samples": 121,
+    "screen_off_seconds_between_adjacent_samples": 240.24563183600006,
+    "pss_first_minute_median_mib": 931.37890625,
+    "pss_last_minute_median_mib": 910.2216796875,
+    "battery_first_sample": 36,
+    "battery_last_sample": 34,
+    "max_battery_temperature_c": 40.0,
+    "synthesized_chunks": 5,
+    "rtf_median": 0.686711054764398,
+    "synthesized_audio_seconds": 116.25,
+    "all_generated_frames_presented_for_one_pass": null,
+    "rtf_max": 0.7576600595479009,
+    "syntheses_returning_after_session_end": 0,
+    "supply_underrun_events": [],
+    "interruptions": [
+      {
+        "event": "resumed",
+        "session": "1792784721358-reference-43",
+        "wall_time_ms": 1792784721448,
+        "monotonic_ns": 457758765266786,
+        "by": "explicit_command_or_session_start"
+      },
+      {
+        "event": "audio_route",
+        "session": "1792784721358-reference-43",
+        "wall_time_ms": 1792784721463,
+        "monotonic_ns": 457758779654482,
+        "device_type": 25
+      },
+      {
+        "event": "audio_route",
+        "session": "1792784721358-reference-43",
+        "wall_time_ms": 1792784741141,
+        "monotonic_ns": 457778457737372,
+        "device_type": 25
+      },
+      {
+        "event": "paused",
+        "session": "1792784721358-reference-43",
+        "wall_time_ms": 1792784747356,
+        "monotonic_ns": 457784673226747,
+        "reason": "media_button"
+      },
+      {
+        "event": "resumed",
+        "session": "1792784721358-reference-43",
+        "wall_time_ms": 1792784976818,
+        "monotonic_ns": 457905607730302,
+        "by": "explicit_command_or_session_start"
+      },
+      {
+        "event": "audio_route",
+        "session": "1792784721358-reference-43",
+        "wall_time_ms": 1792784976824,
+        "monotonic_ns": 457905614422568,
+        "device_type": 8
+      },
+      {
+        "event": "audio_route",
+        "session": "1792784721358-reference-43",
+        "wall_time_ms": 1792784976825,
+        "monotonic_ns": 457905614695419,
+        "device_type": 8
+      },
+      {
+        "event": "paused",
+        "session": "1792784721358-reference-43",
+        "wall_time_ms": 1792785002963,
+        "monotonic_ns": 457931753459286,
+        "reason": "reader"
+      },
+      {
+        "event": "resumed",
+        "session": "1792784721358-reference-43",
+        "wall_time_ms": 1792785007442,
+        "monotonic_ns": 457936231829013,
+        "by": "explicit_command_or_session_start"
+      },
+      {
+        "event": "audio_route",
+        "session": "1792784721358-reference-43",
+        "wall_time_ms": 1792785007468,
+        "monotonic_ns": 457936258002451,
+        "device_type": 8
+      },
+      {
+        "event": "paused",
+        "session": "1792784721358-reference-43",
+        "wall_time_ms": 1792785011314,
+        "monotonic_ns": 457940104246982,
+        "reason": "reader"
+      },
+      {
+        "event": "resumed",
+        "session": "1792784721358-reference-43",
+        "wall_time_ms": 1792785014691,
+        "monotonic_ns": 457943480663388,
+        "by": "explicit_command_or_session_start"
+      },
+      {
+        "event": "audio_route",
+        "session": "1792784721358-reference-43",
+        "wall_time_ms": 1792785014734,
+        "monotonic_ns": 457943524587724,
+        "device_type": 8
+      },
+      {
+        "event": "paused",
+        "session": "1792784721358-reference-43",
+        "wall_time_ms": 1792785019616,
+        "monotonic_ns": 457948405838115,
+        "reason": "reader"
+      }
+    ],
+    "errors": [],
+    "human_audibility_naturalness_offline_car_acceptance": "not inferred from machine logs",
+    "log_sha256": "415b4d5bb9a7e6ec639c4ed15c1a8f28d53829ec8e0b7136c6e4dc692dd641fa"
+  },
+  {
+    "log": "1792785312896-reference-43.jsonl",
+    "session": "1792785312896-reference-43",
+    "model": "SM-S721B",
+    "app_version": "0.2-lookahead-discardable",
+    "producer_policy": "two_queued_plus_one_inflight_or_pending",
+    "mode": "reference",
+    "voice": "Alex (pm_alex)",
+    "engine_loaded_at_command": false,
+    "session_ended": true,
+    "end": {
+      "event": "session_end",
+      "session": "1792785312896-reference-43",
+      "wall_time_ms": 1792785339713,
+      "monotonic_ns": 458253179511201,
+      "reason": "reader",
+      "played_frames": 253992,
+      "listened_seconds_estimate": 10.583,
+      "first_presentation_estimate_ms": 14844.181563,
+      "underrun_events_observed": 1,
+      "starvation_observed_ms": 1424.668906,
+      "sampled_peak_pss_kb": 621025,
+      "sampled_peak_rss_kb": 711192,
+      "synthesis_error": "",
+      "physical_audibility_verified": false
+    },
+    "requested_duration_seconds": 1800,
+    "duration_reached_in_log": false,
+    "first_presentation_estimate": {
+      "event": "first_presentation_estimate",
+      "session": "1792785312896-reference-43",
+      "wall_time_ms": 1792785327695,
+      "monotonic_ns": 458241161221279,
+      "ms": 14844.181563,
+      "method": "AudioTrack_timestamp",
+      "route_type": 2,
+      "acoustic_measurement": false
+    },
+    "sampled_peak_pss_mib": 606.4697265625,
+    "sampled_peak_rss_mib": 694.5234375,
+    "max_queued_chunks": 0,
+    "max_queued_seconds": 0,
+    "screen_off_samples": 13,
+    "screen_off_seconds_between_adjacent_samples": 24.308692344,
+    "pss_first_minute_median_mib": 537.337890625,
+    "pss_last_minute_median_mib": 537.337890625,
+    "battery_first_sample": 34,
+    "battery_last_sample": 34,
+    "max_battery_temperature_c": 34.1,
+    "synthesized_chunks": 1,
+    "rtf_median": 0.5539898479655543,
+    "synthesized_audio_seconds": 23.225,
+    "all_generated_frames_presented_for_one_pass": null,
+    "rtf_max": 0.5539898479655543,
+    "syntheses_returning_after_session_end": 1,
+    "supply_underrun_events": [
+      {
+        "event": "underrun",
+        "session": "1792785312896-reference-43",
+        "wall_time_ms": 1792785338275,
+        "monotonic_ns": 458251741419365,
+        "delta": 1,
+        "played_frames": 253992,
+        "written_frames": 253992
+      }
+    ],
+    "interruptions": [
+      {
+        "event": "resumed",
+        "session": "1792785312896-reference-43",
+        "wall_time_ms": 1792785314635,
+        "monotonic_ns": 458228101679911,
+        "by": "explicit_command_or_session_start"
+      },
+      {
+        "event": "audio_route",
+        "session": "1792785312896-reference-43",
+        "wall_time_ms": 1792785314640,
+        "monotonic_ns": 458228106306318,
+        "device_type": 2
+      },
+      {
+        "event": "audio_route",
+        "session": "1792785312896-reference-43",
+        "wall_time_ms": 1792785314640,
+        "monotonic_ns": 458228106682919,
+        "device_type": 2
+      },
+      {
+        "event": "audio_route",
+        "session": "1792785312896-reference-43",
+        "wall_time_ms": 1792785327555,
+        "monotonic_ns": 458241021215263,
+        "device_type": 2
+      },
+      {
+        "event": "paused",
+        "session": "1792785312896-reference-43",
+        "wall_time_ms": 1792785338503,
+        "monotonic_ns": 458251969483896,
+        "reason": "reader"
+      }
+    ],
+    "errors": [],
+    "human_audibility_naturalness_offline_car_acceptance": "not inferred from machine logs",
+    "log_sha256": "259835f3972f50661cefcaeddc8eb4f96dbeaac4ed2104a92482c1adc6e56a0c"
   }
 ]

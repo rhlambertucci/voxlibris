@@ -15,6 +15,38 @@
       "reader_answer_verbatim": "Ouvi toda e continuou confortável",
       "meaning": "O leitor confirmou audição integral e conforto durante a sessão móvel de 30 minutos.",
       "limits": "Não é aprovação das outras vozes, de 2× ou do carro/Bluetooth; não afirma auditoria palavra a palavra nem conforto de uma hora."
+    },
+    {
+      "related_sessions": ["1792784401074-reference-43", "1792784721358-reference-43"],
+      "context": "Teste informado pelo leitor no carro parado, com Alex na referência 1,15; coleta USB posterior encontrou duas sessões próximas ao ensaio, com rota A2DP na segunda, eventos de mídia e perda de foco. A atribuição de cada ação física depende do relato.",
+      "questions_and_answers": [
+        {
+          "question": "No carro parado, com Alex na sessão 30 min · referência 1,15, o som saiu pelo Bluetooth com a tela apagada? Os controles de pausar/retomar do carro funcionaram?",
+          "reader_answer_verbatim": "Som e controles funcionaram"
+        },
+        {
+          "question": "A narração pausou na desconexão Bluetooth sem sair pelo alto-falante, ficou pausada após reconectar e voltou do ponto esperado só por comando?",
+          "reader_answer_verbatim": "Tudo ocorreu como esperado"
+        },
+        {
+          "question": "Na ligação durante a narração, ela pausou e permaneceu pausada depois, retomando apenas por comando, sem perder o ponto?",
+          "reader_answer_verbatim": "Funcionou como esperado"
+        },
+        {
+          "question": "Nos testes de desconexão e ligação, a narração estava tocando e parou sozinha, sem apertar Pausar antes?",
+          "reader_answer_verbatim": "Estava tocando e parou sozinha nos dois"
+        }
+      ],
+      "meaning": "O leitor confirmou saída e controles no carro, pausa automática na desconexão e ligação, ausência percebida de som indevido, ausência de retomada automática e continuidade do ponto por comando.",
+      "limits": "Os logs corroboram rota Bluetooth e eventos de mídia/foco, mas não identificam isoladamente cada ação física nem distinguem todos os comandos humanos dos automáticos do sistema/carro. Ausência de vazamento e alinhamento perceptivo do ponto dependem do relato. Modelo do carro/sistema de som não informado."
+    },
+    {
+      "session": "1792785312896-reference-43",
+      "context": "Retomada explícita após force-stop e reabertura do processo, preservando o ponto do teste no carro; trecho 1, deslocamento salvo 303408 frames (12,642 s).",
+      "question": "O áudio curto de retomada voltou ao trecho esperado, sem salto ou repetição que incomodasse?",
+      "reader_answer_verbatim": "Retomou do ponto esperado",
+      "meaning": "O leitor confirmou a posição percebida após recuperação do processo.",
+      "limits": "Essa confirmação é sobre o ponto. O log registrou uma falta de alimentação após o restante do primeiro trecho; não é aprovação de continuidade perfeita na retomada."
     }
   ]
 }

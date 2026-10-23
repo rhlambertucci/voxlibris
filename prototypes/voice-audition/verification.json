@@ -1,0 +1,10 @@
+{
+  "samples": 20,
+  "total_audio_seconds": 863.14,
+  "all_hashes_match": true,
+  "all_mp3_decode": true,
+  "all_wav_mono_24000hz_finite_nonzero": true,
+  "max_wav_peak": 0.81689453125,
+  "human_auditory_verdict": "pending",
+  "android_test": "not performed"
+}

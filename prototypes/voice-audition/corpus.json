@@ -1,0 +1,29 @@
+[
+  {
+    "id": "narracao",
+    "title": "Narração e ritmo",
+    "segments": [
+      "Quando Beatriz chegou à estação, a chuva já havia parado. Havia água sobre os bancos e um cheiro de terra molhada que lhe trouxe de volta as tardes da infância. Joaquim esperava perto da janela, com um livro fechado no colo.",
+      "Ela reconheceu o gesto antes de reconhecer o rosto: o polegar guardando a página, os olhos acompanhando alguma coisa além dos trilhos. Durante muitos anos, imaginara aquele reencontro. Agora, diante dele, não sabia se devia sorrir ou pedir desculpas.",
+      "O trem demoraria mais vinte minutos. Beatriz sentou ao lado do irmão e deixou a mala no chão. Pela primeira vez naquela manhã, o silêncio não lhe pareceu uma distância. Do lado de fora, um pássaro sacudiu as asas e tornou a cantar."
+    ]
+  },
+  {
+    "id": "dialogo",
+    "title": "Diálogo, perguntas e emoção",
+    "segments": [
+      "— Você veio mesmo, Beatriz? — perguntou Joaquim. Ele tentou sorrir, mas a pergunta saiu quase num sussurro. — Eu disse que viria. Por que não acreditou em mim? Ela tirou o casaco devagar, procurando tempo para escolher as palavras.",
+      "— Porque foi assim da outra vez. Você prometeu voltar, e eu fiquei esperando. Beatriz baixou os olhos. — Eu sei. Não tenho uma boa desculpa. Tenho apenas esta manhã. Você aceita conversar comigo? Por um instante, ele pareceu prestes a se levantar.",
+      "Então Joaquim afastou o livro e indicou o banco vazio. — Sente aqui. Ainda temos tempo. Ela riu, aliviada, e logo depois começou a chorar. — Não chore — disse ele. — Ou chore, se precisar. O trem também pode esperar um pouco."
+    ]
+  },
+  {
+    "id": "pronuncia",
+    "title": "Nomes, acentos e números",
+    "segments": [
+      "A avó contou que o avô pôde viajar, mas hoje não pode. A menina sábia sabia ouvir o sabiá. Antes de pôr a mesa, pediu que passassem por São João del-Rei e por Pindamonhangaba. Cauã, Lívia e Gonçalves reconheceram os nomes no envelope.",
+      "No bilhete, lia-se: Sr. Joaquim, procure a Dra. Heloísa às 14h30 do dia 23/10/2026. O orçamento é de R$ 1.234,56, e o prêmio pode chegar a 1.000.000 de reais. Não confunda o capítulo XIV com a página 14.",
+      "Ela fechou o envelope. Teria entendido tudo? Repetiu o endereço e conferiu a data mais uma vez. Depois guardou o papel entre as páginas, certa de que a última frase não deveria desaparecer: amanhã, estaremos todos aqui."
+    ]
+  }
+]

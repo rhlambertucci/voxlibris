@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoxLibris · comparação de vozes</title>
+<style>
+:root{color-scheme:light dark;--bg:#faf9f6;--fg:#222b29;--muted:#52615b;--line:#cbd1cb;--accent:#175c48;--panel:#eeefe9;--field:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#171c1a;--fg:#edf0eb;--muted:#b7c3ba;--line:#506058;--accent:#9bddbc;--panel:#252f29;--field:#1c2520}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}main{max-width:920px;margin:auto;padding:28px 24px 48px}h1{font-size:1.8rem;line-height:1.2;letter-spacing:-.025em;margin:0 0 16px}h2{font-size:1.18rem;margin:28px 0 8px}p{max-width:72ch;margin:8px 0 14px}.muted,small{color:var(--muted)}.controls{display:flex;gap:16px;align-items:end;flex-wrap:wrap;padding:16px;background:var(--panel);border-radius:12px;margin:24px 0}label{display:block;font-size:.9rem;font-weight:600}select,button,textarea{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:9px 12px}select,button{min-height:44px}button{cursor:pointer;color:var(--accent);font-weight:600}button:hover{background:var(--panel)}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}::selection{color:var(--bg);background:var(--accent)}textarea{width:100%;min-height:100px;resize:vertical;caret-color:var(--accent)}.voice{display:grid;grid-template-columns:110px 1fr;column-gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}.voice h2{margin:0;font-size:1.2rem}.voice audio{display:block;width:100%;height:44px}.identity{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}.metadata{font-size:.86rem;color:var(--muted);margin:4px 0}.ratings{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.ratings select{width:100%;min-width:0;padding:7px}.ratings label{font-size:.8rem}details{margin:20px 0}summary{cursor:pointer;color:var(--accent);font-weight:600}#text p{font-family:Georgia,serif;font-size:1.08rem}.footer{margin-top:24px}#status{min-height:24px;font-size:.9rem;color:var(--muted)}a{color:var(--accent);text-underline-offset:3px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}button:disabled,select:disabled{opacity:.6;cursor:default}#stage{font-weight:600}#error{color:#b43b32}
+@media(max-width:600px){main{padding:20px 16px 32px}.voice{grid-template-columns:1fr;gap:8px}.voice h2{font-size:1.08rem}.ratings{grid-template-columns:repeat(3,1fr)}.controls{align-items:stretch;gap:12px}.controls>div{flex:1;min-width:140px}select{max-width:100%}h1{font-size:1.5rem}}
+</style>
+<main>
+<h1>Qual voz dá vontade de continuar ouvindo?</h1>
+<p>Protótipo descartável para escolher candidatos de narração. Ouça o mesmo trecho nas quatro vozes, com o mesmo fone e volume. Os nomes ficam ocultos até você pedir para revelá-los.</p>
+<p class="muted">São áudios gerados no computador. Esta audição não valida memória, bateria, velocidade de geração ou funcionamento offline no Android. Preferência inicial também não comprova conforto numa leitura longa.</p>
+<div class="controls">
+  <div><label for="passage">Trecho</label><select id="passage"></select></div>
+  <div><label for="speed">Velocidade de síntese</label><select id="speed"><option value="1">1,00 · inicial</option><option value="0.9">0,90 · mais devagar</option><option value="1.15">1,15 · mais rápido</option></select></div>
+  <button id="reveal" type="button">Revelar nomes</button>
+</div>
+<p id="stage" aria-live="polite"></p>
+<p class="muted">Player sempre em 1×. As velocidades 0,90 e 1,15 foram geradas pelo motor para “Narração e ritmo”. Valores iguais podem resultar em ritmos diferentes entre motores. Volume ajustado por ganho; sem compressor.</p>
+<div id="voices"></div>
+<p id="error" role="alert"></p>
+<details><summary>Ler o texto usado na comparação</summary><div id="text"></div></details>
+<h2>Registre sua impressão</h2>
+<p class="muted">Notas opcionais de 1 (ruim) a 5 (ótimo), por voz, trecho e velocidade. Deixe “—” no que ainda não avaliou. Elas ficam só nesta página; recarregar apaga suas respostas.</p>
+<label for="notes">Favorita, problemas de pronúncia, trechos omitidos ou repetidos e vontade de continuar ouvindo</label>
+<textarea id="notes" placeholder="Ex.: prefiro B em 1,00; A soa apressada; C pronunciou um nome de forma estranha..."></textarea>
+<div class="actions"><button id="export" type="button">Baixar minhas respostas</button><button id="copy" type="button">Copiar resumo para a conversa</button></div>
+<p id="status" role="status"></p>
+<details class="footer"><summary>Proveniência e limites do experimento</summary>
+<p>Textos originais criados para este ensaio, sem enviar arquivos do leitor a serviços externos. Síntese CPU local, com pesos FP32 e quatro threads. Trechos fixos separados por pausas adicionais de 250 ms. Arquivos do player: MP3 mono de 96 kb/s e 24 kHz; WAVs também disponíveis na pasta local.</p>
+<p>O texto com números e abreviaturas foi entregue literalmente aos motores, sem correção manual de pronúncia. Falhas devem ser registradas. Não houve transcrição nem aprovação auditiva automática. A ordem A–D é fixa, não aleatorizada.</p>
+<p>Kokoro: <a href="https://github.com/thewh1teagle/kokoro-onnx">runtime ONNX</a> e <a href="https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md">catálogo de vozes</a>. Piper: <a href="https://k2-fsa.github.io/sherpa/onnx/tts/all/Portuguese/vits-piper-pt_BR-cadu-medium.html">pacote Cadu/sherpa</a>. Licenças e hashes constam no README e no manifesto local. A comparação inicial não elimina Faber, Jeff, Edresson ou os candidatos exploratórios.</p>
+<pre id="versions" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem"></pre>
+</details>
+</main>
+<script>
+const DATA=/*DATA*/;
+const $=id=>document.getElementById(id);
+const scores={}, notes=$('notes');let revealed=false;
+const criteria={naturalidade:'Naturalidade',entonacao:'Entonação',pronuncia:'Pronúncia',ritmo:'Ritmo',conforto:'Conforto inicial'};
+for(const passage of DATA.corpus){const option=document.createElement('option');option.value=passage.id;option.textContent=passage.title;$('passage').append(option)}
+function render(){
+  document.querySelectorAll('audio').forEach(a=>a.pause());
+  const passage=DATA.corpus.find(p=>p.id===$('passage').value);
+  const narrative=passage.id==='narracao';$('speed').disabled=!narrative;if(!narrative)$('speed').value='1';
+  const speed=Number($('speed').value);$('stage').textContent=passage.title+' · síntese '+speed.toFixed(2).replace('.',',')+' · reprodução 1×';
+  $('text').replaceChildren(...passage.segments.map(s=>{const p=document.createElement('p');p.textContent=s;return p}));
+  $('voices').replaceChildren();
+  for(const label of Object.keys(DATA.manifest.voices)){
+    const sample=DATA.manifest.samples.find(s=>s.label===label&&s.passage===passage.id&&s.speed===speed);
+    if(!sample)continue;
+    const section=document.createElement('section');section.className='voice';
+    const heading=document.createElement('div');heading.innerHTML='<h2>Voz '+label+'</h2><div class="identity"></div>';
+    heading.querySelector('.identity').textContent=revealed?DATA.manifest.voices[label]:'Nome oculto';section.append(heading);
+    const body=document.createElement('div');const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';audio.src=sample.src;audio.setAttribute('aria-label','Ouvir voz '+label);
+    audio.addEventListener('play',()=>{document.querySelectorAll('audio').forEach(other=>{if(other!==audio)other.pause()});audio.playbackRate=1});
+    audio.addEventListener('ratechange',()=>{if(audio.playbackRate!==1)audio.playbackRate=1});
+    audio.addEventListener('error',()=>{$('error').textContent='O navegador não carregou um áudio. Abra index.html no Chrome ou Edge para tentar novamente.'});body.append(audio);
+    const metadata=document.createElement('p');metadata.className='metadata';metadata.textContent=Math.round(sample.duration_s)+' s · '+sample.words_per_minute+' palavras/min';body.append(metadata);
+    const ratings=document.createElement('div');ratings.className='ratings';
+    for(const [key,title] of Object.entries(criteria)){
+      const container=document.createElement('div');const id=sample.id+'-'+key;const lab=document.createElement('label');lab.htmlFor=id;lab.textContent=title;
+      const select=document.createElement('select');select.id=id;select.setAttribute('aria-label',title+' da voz '+label);
+      for(const value of ['',1,2,3,4,5]){const option=document.createElement('option');option.value=value;option.textContent=value===''?'—':String(value);select.append(option)}
+      select.value=scores[sample.id]?.[key]??'';select.addEventListener('change',()=>{scores[sample.id]??={};scores[sample.id][key]=select.value;});container.append(lab,select);ratings.append(container);
+    }
+    body.append(ratings);section.append(body);$('voices').append(section);
+  }
+}
+$('passage').addEventListener('change',render);$('speed').addEventListener('change',render);
+$('reveal').addEventListener('click',()=>{revealed=!revealed;$('reveal').textContent=revealed?'Ocultar nomes':'Revelar nomes';render()});
+function answers(){return {prototype:'VoxLibris: audição inicial no computador',date:new Date().toISOString(),scores,notes:notes.value,voices:DATA.manifest.voices,namesRevealed:revealed,androidValidated:false,longFatigueValidated:false}}
+$('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(answers(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='voxlibris-minha-audicao.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);$('status').textContent='Respostas exportadas. O arquivo fica no seu computador.'});
+$('copy').addEventListener('click',async()=>{const text=JSON.stringify(answers(),null,2);try{await navigator.clipboard.writeText(text);$('status').textContent='Resumo copiado. Cole na conversa para discutirmos os candidatos.'}catch{$('status').textContent='O navegador bloqueou a cópia. Use “Baixar minhas respostas” ou escreva suas impressões na conversa.'}});
+$('versions').textContent=JSON.stringify(DATA.manifest.packages,null,2);
+render();
+</script>
+</html>

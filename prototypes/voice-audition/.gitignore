@@ -1,0 +1,7 @@
+audio/
+raw/
+models/
+.venv/
+index.html
+manifest.json
+__pycache__/

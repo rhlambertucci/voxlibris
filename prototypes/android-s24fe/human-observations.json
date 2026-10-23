@@ -1,0 +1,12 @@
+{
+  "scope": "Parecer humano desta sessão; não substitui medições ou testes ainda pendentes.",
+  "observations": [
+    {
+      "context": "Após o primeiro ensaio curto no S24 FE físico, com Alex, Kokoro FP32, frontend sherpa/eSpeak pt-br, síntese 1,15 e reprodução 1×; dois trechos agrupados da referência.",
+      "question": "Você ouviu os dois trechos de Alex no S24 FE? A voz e o sotaque lembram a referência aprovada no computador? Relate também palavras omitidas, voz estranha ou pausas que incomodaram.",
+      "reader_answer_verbatim": "Ouvi e a voz continua aceitável",
+      "meaning": "Aceitabilidade auditiva inicial de Alex no pacote Android testado confirmada pelo leitor.",
+      "limits": "Não há relato separado que comprove ausência de toda omissão/repetição, conforto por 30 minutos, outras vozes, 2×, Bluetooth, tela apagada ou retomada."
+    }
+  ]
+}

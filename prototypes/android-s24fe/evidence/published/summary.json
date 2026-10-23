@@ -1,0 +1,225 @@
+[
+  {
+    "log": "1792779302963-short-43.jsonl",
+    "session": "1792779302963-short-43",
+    "model": "SM-S721B",
+    "mode": "short",
+    "voice": "Alex (pm_alex)",
+    "engine_loaded_at_command": false,
+    "session_ended": true,
+    "end": {
+      "event": "session_end",
+      "session": "1792779302963-short-43",
+      "wall_time_ms": 1792779350867,
+      "monotonic_ns": 452468936550224,
+      "reason": "corpus_finished",
+      "played_frames": 762600,
+      "listened_seconds_estimate": 31.775,
+      "first_presentation_estimate_ms": 16381.417825,
+      "underrun_events_observed": 0,
+      "starvation_observed_ms": 0,
+      "sampled_peak_pss_kb": 735135,
+      "sampled_peak_rss_kb": 798244,
+      "synthesis_error": "",
+      "physical_audibility_verified": false
+    },
+    "requested_duration_seconds": 0,
+    "duration_reached_in_log": false,
+    "first_presentation_estimate": {
+      "event": "first_presentation_estimate",
+      "session": "1792779302963-short-43",
+      "wall_time_ms": 1792779319289,
+      "monotonic_ns": 452437358799482,
+      "ms": 16381.417825,
+      "method": "AudioTrack_timestamp",
+      "route_type": 2,
+      "acoustic_measurement": false
+    },
+    "sampled_peak_pss_mib": 717.9052734375,
+    "sampled_peak_rss_mib": 779.53515625,
+    "max_queued_chunks": 1,
+    "max_queued_seconds": 5.2,
+    "screen_off_samples": 0,
+    "synthesized_chunks": 2,
+    "rtf_median": 0.5743199222523337,
+    "rtf_max": 0.5961368238461539,
+    "supply_underrun_events": [],
+    "interruptions": [
+      {
+        "event": "resumed",
+        "session": "1792779302963-short-43",
+        "wall_time_ms": 1792779304195,
+        "monotonic_ns": 452422265226630,
+        "by": "explicit_command_or_session_start"
+      },
+      {
+        "event": "audio_route",
+        "session": "1792779302963-short-43",
+        "wall_time_ms": 1792779304216,
+        "monotonic_ns": 452422285598388,
+        "device_type": 2
+      },
+      {
+        "event": "audio_route",
+        "session": "1792779302963-short-43",
+        "wall_time_ms": 1792779319002,
+        "monotonic_ns": 452437071495458,
+        "device_type": 2
+      }
+    ],
+    "errors": [],
+    "human_audibility_naturalness_offline_car_acceptance": "not inferred from machine logs",
+    "log_sha256": "b45bb85f5bb80ca730e94a44fa12012af3731cb28edab6231fbe8220f87588fb"
+  },
+  {
+    "log": "1792779454180-short-43.jsonl",
+    "session": "1792779454180-short-43",
+    "model": "SM-S721B",
+    "mode": "short",
+    "voice": "Alex (pm_alex)",
+    "engine_loaded_at_command": true,
+    "session_ended": true,
+    "end": {
+      "event": "session_end",
+      "session": "1792779454180-short-43",
+      "wall_time_ms": 1792779500579,
+      "monotonic_ns": 452618649154013,
+      "reason": "corpus_finished",
+      "played_frames": 762600,
+      "listened_seconds_estimate": 31.775,
+      "first_presentation_estimate_ms": 14862.943997,
+      "underrun_events_observed": 0,
+      "starvation_observed_ms": 0,
+      "sampled_peak_pss_kb": 863859,
+      "sampled_peak_rss_kb": 918776,
+      "synthesis_error": "",
+      "physical_audibility_verified": false
+    },
+    "requested_duration_seconds": 0,
+    "duration_reached_in_log": false,
+    "first_presentation_estimate": {
+      "event": "first_presentation_estimate",
+      "session": "1792779454180-short-43",
+      "wall_time_ms": 1792779468986,
+      "monotonic_ns": 452587055978427,
+      "ms": 14862.943997,
+      "method": "AudioTrack_timestamp",
+      "route_type": 2,
+      "acoustic_measurement": false
+    },
+    "sampled_peak_pss_mib": 843.6123046875,
+    "sampled_peak_rss_mib": 897.2421875,
+    "max_queued_chunks": 1,
+    "max_queued_seconds": 5.2,
+    "screen_off_samples": 0,
+    "synthesized_chunks": 2,
+    "rtf_median": 0.569764441855326,
+    "rtf_max": 0.5992157001923076,
+    "supply_underrun_events": [],
+    "interruptions": [
+      {
+        "event": "resumed",
+        "session": "1792779454180-short-43",
+        "wall_time_ms": 1792779454254,
+        "monotonic_ns": 452572323509521,
+        "by": "explicit_command_or_session_start"
+      },
+      {
+        "event": "audio_route",
+        "session": "1792779454180-short-43",
+        "wall_time_ms": 1792779454260,
+        "monotonic_ns": 452572329711591,
+        "device_type": 2
+      },
+      {
+        "event": "audio_route",
+        "session": "1792779454180-short-43",
+        "wall_time_ms": 1792779468723,
+        "monotonic_ns": 452586792554951,
+        "device_type": 2
+      }
+    ],
+    "errors": [],
+    "human_audibility_naturalness_offline_car_acceptance": "not inferred from machine logs",
+    "log_sha256": "a6ae8bc4e40ff13c8a1bf5670f27bb9bb16706b2ac08a4e9c165182893a1f30c"
+  },
+  {
+    "log": "1792779505242-reference-43.jsonl",
+    "session": "1792779505242-reference-43",
+    "model": "SM-S721B",
+    "mode": "reference",
+    "voice": "Alex (pm_alex)",
+    "engine_loaded_at_command": true,
+    "session_ended": true,
+    "end": {
+      "event": "session_end",
+      "session": "1792779505242-reference-43",
+      "wall_time_ms": 1792779669349,
+      "monotonic_ns": 452787418334482,
+      "reason": "reader",
+      "played_frames": 3498720,
+      "listened_seconds_estimate": 145.78,
+      "first_presentation_estimate_ms": 18246.073971,
+      "underrun_events_observed": 0,
+      "starvation_observed_ms": 0,
+      "sampled_peak_pss_kb": 868428,
+      "sampled_peak_rss_kb": 922220,
+      "synthesis_error": "",
+      "physical_audibility_verified": false
+    },
+    "requested_duration_seconds": 1800,
+    "duration_reached_in_log": false,
+    "first_presentation_estimate": {
+      "event": "first_presentation_estimate",
+      "session": "1792779505242-reference-43",
+      "wall_time_ms": 1792779523433,
+      "monotonic_ns": 452641502670419,
+      "ms": 18246.073971,
+      "method": "AudioTrack_timestamp",
+      "route_type": 2,
+      "acoustic_measurement": false
+    },
+    "sampled_peak_pss_mib": 848.07421875,
+    "sampled_peak_rss_mib": 900.60546875,
+    "max_queued_chunks": 2,
+    "max_queued_seconds": 40.55,
+    "screen_off_samples": 31,
+    "synthesized_chunks": 8,
+    "rtf_median": 0.6725148715650437,
+    "rtf_max": 0.7884687621772939,
+    "supply_underrun_events": [],
+    "interruptions": [
+      {
+        "event": "resumed",
+        "session": "1792779505242-reference-43",
+        "wall_time_ms": 1792779505349,
+        "monotonic_ns": 452623418953857,
+        "by": "explicit_command_or_session_start"
+      },
+      {
+        "event": "audio_route",
+        "session": "1792779505242-reference-43",
+        "wall_time_ms": 1792779505406,
+        "monotonic_ns": 452623475627099,
+        "device_type": 2
+      },
+      {
+        "event": "audio_route",
+        "session": "1792779505242-reference-43",
+        "wall_time_ms": 1792779523212,
+        "monotonic_ns": 452641281871513,
+        "device_type": 2
+      },
+      {
+        "event": "paused",
+        "session": "1792779505242-reference-43",
+        "wall_time_ms": 1792779669015,
+        "monotonic_ns": 452787084388818,
+        "reason": "reader"
+      }
+    ],
+    "errors": [],
+    "human_audibility_naturalness_offline_car_acceptance": "not inferred from machine logs",
+    "log_sha256": "834a9981fb0266d8dd20686c6ea30ba42805fe60ee5e29200dec979d5e85c48a"
+  }
+]

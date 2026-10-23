@@ -45,11 +45,30 @@ O APK **0.2-lookahead-discardable** passou a calcular o próximo trecho mesmo co
 
 Uma sequência de cinco trechos reais (`continuity-probe`: parágrafo diagnóstico agrupado e trechos 28–31 do corpus sustentado) exerceu o padrão de trechos curtos antes da inferência longa. No S24 FE, a versão 0.2 apresentou **87,825 s**, terminou por `corpus_finished` e registrou **zero evento de falta de áudio**. PSS amostrado máximo: **691,4 MiB**. O primeiro áudio continuou lento, estimado em **18,22 s** com carga do motor; a meta de início não foi considerada atendida.
 
-Uma nova sessão completa de 30 min foi iniciada com a versão 0.2. Seu resultado ainda está em coleta; o sucesso da sequência curta não foi extrapolado para essa duração.
+## Sessão completa de 30 min — versão 0.2
+
+A execução `1792782357462-reference-43` terminou automaticamente por **duration_reached**, com **43.200.000 frames / 1.800 s de apresentação estimada de áudio**, **zero evento de falta de áudio**, **zero tempo de alimentação esgotada observado** e nenhum erro registrado. A fila amostrada não excedeu dois trechos. O primeiro áudio foi estimado em **16,85 s** com motor já carregado, ainda acima da meta de 2 s.
+
+Wi-Fi e dados móveis estavam desligados nos registros do aparelho antes/depois; o APK não tem permissão INTERNET. Foram observados aproximadamente **1.666,54 s (27 min 46 s)** de tela não interativa entre amostras adjacentes. Houve períodos com tela acesa, inclusive no fim: o resultado comprova 30 min totais de narração e operação prolongada com tela apagada, não 30 min integralmente com tela apagada.
+
+Pico de PSS amostrado: **966,4 MiB**; RSS: **1.032,1 MiB**. Mediana de PSS no primeiro minuto: **849,4 MiB**; no último minuto: **951,2 MiB**. A medição registra crescimento entre início e fim; não se declara ausência de crescimento ilimitado ou estabilidade em sessões de horas. RTF mediano dos trechos: **0,817**; máximo **0,941**. O controle de fila evitou o evento de esgotamento observado na versão anterior nesta repetição de 30 min, mas isso não garante todos os textos possíveis.
+
+A bateria variou de aproximadamente **47% para 39% com USB conectado**, condição que não mede consumo autônomo normal. Temperatura de bateria e alimentação estão nos logs; não são medições diretas de temperatura da CPU nem de energia.
+
+Após a sessão, o leitor confirmou: **“Ouvi toda e continuou confortável”**. Esse parecer confirma audição integral e conforto de Alex durante os 30 min no S24 FE; não aprova outras vozes, o ajuste 2×, todos os livros nem conforto de uma hora. O registro canônico está em [human-observations.json](human-observations.json).
+
+## Tentativa em 2× — não sustentou continuidade
+
+A sessão `1792784207713-fast-43`, com a mesma versão 0.2 e Alex, usou **síntese 1,00 e reprodução 2×**. Não multiplicou 2× pela síntese 1,15. Estava configurada para dez minutos, mas foi encerrada pelo agente após violar o critério de ausência de falta de áudio.
+
+Antes da parada houve **3 eventos de falta de áudio**, aproximadamente **28,68 s de alimentação esgotada observada** e **48,03 s de apresentação efetiva estimada de áudio**. Não completou os dez minutos. O primeiro áudio foi estimado em **20,22 s**; PSS amostrado máximo **943,7 MiB**. Os quatro trechos concluídos antes da parada tiveram RTF mediano **0,824** e máximo **0,841**, enquanto reprodução 2× exigiria geração sustentada abaixo de 0,5 com margem. Não foi registrado erro/crash: o problema observado foi geração insuficiente para o consumo acelerado, nesta configuração.
+
+Essa evidência reprova a continuidade em 2× da **configuração FP32/CPU com quatro threads testada**, não todas as possibilidades de Kokoro no Android nem a preferência do leitor por ter 2× como opção. Otimizações, outra precisão ou outro caminho de execução precisam de testes próprios e nova conferência auditiva. Não se adotou uma alternativa nem se reduziu silenciosamente o requisito.
 
 ## O que continua pendente
 
-- Reiniciar uma sessão contínua completa de 30 min após carregar o aparelho, com condições registradas e tela apagada; depois executar os 10 min em 2×.
+- O ensaio contínuo de 30 min foi concluído e aceito na audição pelo leitor. Um eventual requisito estrito de 30 min integralmente com tela apagada precisaria de outra execução: esta teve aproximadamente 27 min 46 s observados nesse estado.
+- Dez minutos contínuos em 2× não foram atingidos; a tentativa já falhou no critério de continuidade antes dessa duração. Investigar como sustentar o ajuste, com qualidade e recursos aceitáveis.
 - Investigar opções para diminuir a latência inicial sem perder fidelidade/contexto e sem alterar a referência auditiva silenciosamente. As metas ainda não foram atingidas.
 - Avaliar Santa e Dora no Android quando necessário, além do conforto prolongado e da compreensão em 2×.
 - Ensaiar carro/Bluetooth real, ligação/foco concorrente, desconexão sem som no alto-falante, reconexão sem autoplay e retomada por comando.

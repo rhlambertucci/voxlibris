@@ -7,6 +7,14 @@
       "reader_answer_verbatim": "Ouvi e a voz continua aceitável",
       "meaning": "Aceitabilidade auditiva inicial de Alex no pacote Android testado confirmada pelo leitor.",
       "limits": "Não há relato separado que comprove ausência de toda omissão/repetição, conforto por 30 minutos, outras vozes, 2×, Bluetooth, tela apagada ou retomada."
+    },
+    {
+      "session": "1792782357462-reference-43",
+      "context": "Após 30 minutos completos no S24 FE físico com APK 0.2, Alex, Kokoro FP32, frontend sherpa/eSpeak pt-br, síntese 1,15 e reprodução 1×; corpus literário repetido com nova síntese.",
+      "question": "Sobre a sessão de 30 minutos que acabou: você ouviu a sessão toda e Alex continuou confortável, ou ouviu apenas parte? Relate também qualquer pausa ou problema que tenha percebido.",
+      "reader_answer_verbatim": "Ouvi toda e continuou confortável",
+      "meaning": "O leitor confirmou audição integral e conforto durante a sessão móvel de 30 minutos.",
+      "limits": "Não é aprovação das outras vozes, de 2× ou do carro/Bluetooth; não afirma auditoria palavra a palavra nem conforto de uma hora."
     }
   ]
 }

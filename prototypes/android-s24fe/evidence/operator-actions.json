@@ -14,6 +14,16 @@
       "reason": "Evento de falta de áudio de cerca de 1,89 s violou o critério de continuidade. Preservada a evidência e encerrada a tentativa para ajustar a antecedência de geração do protótipo.",
       "listened_seconds_at_stop": 675.7,
       "duration_criterion_completed": false
+    },
+    {
+      "session": "1792784207713-fast-43",
+      "app_version": "0.2-lookahead-discardable",
+      "action": "pause_then_stop",
+      "reason": "Tentativa de 2× demonstrou faltas repetidas de áudio; encerrada após falhar no critério de continuidade, sem representar dez minutos concluídos.",
+      "listened_seconds_at_stop": 48.03064583333333,
+      "underrun_events_observed": 3,
+      "starvation_observed_ms": 28684.453478,
+      "duration_criterion_completed": false
     }
   ]
 }

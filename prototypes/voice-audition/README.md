@@ -14,6 +14,14 @@ Abra `index.html` no Chrome ou Edge com um duplo clique. O arquivo contém todos
 
 As respostas ficam em memória na página. Use “Baixar minhas respostas” para preservá-las antes de fechar/recarregar ou descreva suas impressões na conversa. O protótipo não envia respostas para a internet.
 
+## Experimento adicional de velocidade
+
+Após a audição, o leitor preferiu 1,15 nas amostras de síntese e perguntou por controle até 2× no aplicativo. A narração completa de Alex foi também acelerada em reprodução para 2×, com FFmpeg `atempo=2.0`, sem nova síntese. Abra `speed-2x.html`: contém o MP3 de 96 kb/s incorporado, com o player mantido em 1×, pois o áudio já está acelerado. Para reproduzir o experimento: execute `speed_preview.py` no mesmo ambiente e com os WAVs locais disponíveis. Método, hash e durações constam em `speed-evidence.json`: original de 42,198 s, resultado de 21,078 s. Hash do original conferido, WAV finito e sem clipping, MP3 decodificado sem erro. Aprovação auditiva de 2× ainda pendente.
+
+**Síntese e reprodução têm escalas diferentes:** a amostra original de síntese 1,15 não tem duração rigorosamente igual à de um áudio sintetizado em 1,00 e reproduzido em 1,15×. A preferência por aquela amostra deve ser preservada como referência auditiva; o controle final precisará ser calibrado e ouvido no Android. Não aplicar ambos os fatores inadvertidamente. O teto de 2× é um requisito proposto pelo leitor, ainda sujeito a confirmação auditiva e validação móvel. A escolha da implementação não foi encerrada.
+
+A documentação de [PlaybackParameters do Android Media3](https://developer.android.com/reference/androidx/media3/common/PlaybackParameters) permite ajustar velocidade mantendo o pitch, e [FFmpeg atempo](https://ffmpeg.org/ffmpeg-filters.html#atempo) documenta o ajuste de tempo usado na demonstração. Isso sustenta a viabilidade da proposta, sem comprovar processamento móvel sustentado em 2×: a geração de áudio precisa acompanhar o consumo mais rápido, com fila limitada, sem pausas, e com memória e bateria medidas no aparelho.
+
 ## Pergunta e limites
 
 Quais combinações de voz, motor e velocidade nominal o leitor considera agradáveis o suficiente para testar no celular? O ensaio seleciona candidatos; não adota uma arquitetura.

@@ -1,0 +1,12 @@
+{
+  "source_id": "A-narracao-1",
+  "source_wav_sha256": "a35cf2ae155dedf4414d983f4debe8c3b25a3737918044fdd846635dd0b7318c",
+  "source_duration_s": 42.198,
+  "output_duration_s": 21.078,
+  "method": "FFmpeg atempo=2.0, aceleração de reprodução com preservação de pitch; síntese original 1.0. Player 1x.",
+  "mp3_sha256": "8a556621a0c22c2e4124618edfb1a05d2a5ee42702f673dce46e5abae77e2404",
+  "mp3_kbps": 96,
+  "mp3_decoded_without_error": true,
+  "human_2x_verdict": "pending",
+  "android_validated": false
+}

@@ -52,7 +52,7 @@ A documentação de [PlaybackParameters do Android Media3](https://developer.and
 
 ## Pergunta e limites
 
-Após os trechos completos, o leitor escolheu **A/Alex como principal, D/Santa como secundária e C/Dora como alternativa feminina**, todas Kokoro 82M. B/Piper Cadu não foi aceita nesta rodada. A preferência de velocidade inicial é **1,15**, com **ajuste até 2×** disponível para outras preferências. O leitor confirmou que Alex continua agradável na escuta prolongada e que os dois pontos de voz estranha ficaram bem melhores com o texto agrupado. Os comentários do ticket continuam sendo a fonte canônica do parecer humano; a resolução consolidada aguarda autorização de encerramento.
+Após os trechos completos, o leitor escolheu **A/Alex como principal, D/Santa como secundária e C/Dora como alternativa feminina**, todas Kokoro 82M. B/Piper Cadu não foi aceita nesta rodada. A preferência de velocidade inicial é **1,15**, com **ajuste até 2×** disponível para outras preferências. O leitor confirmou que Alex continua agradável na escuta prolongada e que os dois pontos de voz estranha ficaram bem melhores com o texto agrupado. A [resolução canônica](https://github.com/rhlambertucci/voxlibris/issues/8#issuecomment-6371228110) foi aprovada expressamente pelo leitor e a decisão foi encerrada; o mapa recebeu o link da resolução. O [ensaio Android](https://github.com/rhlambertucci/voxlibris/issues/9) permanece aberto para validar a viabilidade móvel com essas referências.
 
 Quais combinações de voz, motor e velocidade nominal o leitor considera agradáveis o suficiente para testar no celular? O ensaio seleciona candidatos; não adota uma arquitetura.
 

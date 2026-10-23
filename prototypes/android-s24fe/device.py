@@ -66,10 +66,16 @@ def collect():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('action', choices=['status', 'live', 'install', 'prepare', 'warm', 'unload', 'start', 'pause', 'resume', 'restore', 'stop', 'collect'])
-    parser.add_argument('--mode', choices=['short', 'reference', 'fast', 'continuity-probe'], default='short')
+    parser.add_argument('action', choices=['status', 'live', 'install', 'prepare', 'warm', 'unload', 'start', 'pause',
+                                           'resume', 'restore', 'stop', 'collect', 'bench-prepare', 'bench-play'])
+    parser.add_argument('--mode', choices=['short', 'reference', 'fast', 'continuity-probe', 'first-audio'], default='short')
     parser.add_argument('--voice', choices=['alex', 'santa', 'dora'], default='alex')
     parser.add_argument('--seconds', type=int, default=0)
+    parser.add_argument('--minutes', type=int, default=5)
+    parser.add_argument('--speed', type=float, default=0.0)
+    parser.add_argument('--label', default='')
+    parser.add_argument('--folder', default='')
+    parser.add_argument('--loop', action='store_true')
     args = parser.parse_args()
     device()
     if args.action == 'status':
@@ -80,7 +86,7 @@ def main():
         last = lambda event: next((e for e in reversed(events) if e['event'] == event), None)
         print(json.dumps({'session': names[-1], 'first_audio': last('first_presentation_estimate'),
                           'last_sample': last('sample'), 'last_synthesis': last('synthesis'),
-                          'end': last('session_end'),
+                          'prepare_end': last('prepare_end'), 'end': last('session_end'),
                           'underruns': sum(e.get('delta', 0) for e in events if e['event'] == 'underrun'),
                           'errors': [e for e in events if 'error' in e['event']]}, ensure_ascii=False, indent=2))
     elif args.action == 'install':
@@ -91,12 +97,23 @@ def main():
     elif args.action == 'collect':
         collect()
     else:
+        action = {'bench-prepare': 'prepare-bench', 'bench-play': 'play-prepared'}.get(args.action, args.action)
         # Single-top retains the panel. The service is private; only this activity handles the command.
         command = ['shell', 'am', 'start', '-W', '-f', '0x20000000', '-n', f'{PACKAGE}/.MainActivity',
-                   '--es', 'experiment_action', args.action, '--es', 'mode', args.mode,
+                   '--es', 'experiment_action', action, '--es', 'mode', args.mode,
                    '--ei', 'voice_index', str(['alex', 'santa', 'dora'].index(args.voice))]
         if args.seconds:
             command += ['--ei', 'limit_seconds', str(args.seconds)]
+        if args.action == 'bench-prepare':
+            command += ['--ei', 'prepare_minutes', str(args.minutes), '--es', 'prepare_label', args.label or f'{args.minutes}min']
+            if args.speed:
+                command += ['--ef', 'prepare_speed', str(args.speed)]
+        if args.action == 'bench-play':
+            command += ['--es', 'prepared_folder', args.folder or '5min']
+            if args.speed:
+                command += ['--ef', 'prepared_speed', str(args.speed)]
+            if args.loop:
+                command += ['--ez', 'prepared_loop', 'true']
         print(adb(*command))
 
 

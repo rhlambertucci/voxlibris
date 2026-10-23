@@ -51,5 +51,20 @@
     "Minha mãe assoou-se sem responder. Prima Justina creio que se levantou e foi ter com ela. Seguiu-se um alto silêncio, durante o qual estive a pique de entrar na sala, mas outra força maior, outra emoção... Não pude ouvir as palavras que tio Cosme entrou a dizer. Prima Justina exortava: “Prima Glória! prima Glória!” José Dias desculpava-se: “Se soubesse, não teria falado, mas falei pela veneração, pela estima, pelo afeto, para cumprir um dever amargo, um dever amaríssimo...”"
   ],
   "continuity_probe_method": "Grouped diagnostic paragraph followed by sustained chunks 28-31. Exercises the short-buffer/long-next-inference pattern observed near nine minutes. Uses real synthesis and output, not a timing simulation.",
-  "whole_text_identity_verified": true
+  "whole_text_identity_verified": true,
+  "first_audio": [
+    "Cumprimentou-me, sentou-se ao pé de mim, falou da lua e dos ministros, e acabou recitando-me versos.",
+    "Vi-lhe fazer um gesto para tirá-los outra vez do bolso, mas não passou do gesto; estava amuado.",
+    "No dia seguinte entrou a dizer de mim nomes feios, e acabou alcunhando-me Dom Casmurro.",
+    "Os vizinhos, que não gostam dos meus hábitos reclusos e calados, deram curso à alcunha, que afinal pegou.",
+    "E com pequeno esforço, sendo o título seu, poderá cuidar que a obra é sua.",
+    "Quando fomos para a casa de Matacavalos, já ela estava assim decorada; vinha do decênio anterior.",
+    "O meu fim evidente era atar as duas pontas da vida, e restaurar na velhice a adolescência.",
+    "Os amigos que me restam são de data recente; todos os antigos foram estudar a geologia dos campos santos.",
+    "Quanto às amigas, algumas datam de quinze anos, outras de menos, e quase todas creem na mocidade.",
+    "O mais do tempo é gasto em hortar, jardinar e ler; como bem e não durmo mal.",
+    "Fiquei tão alegre com esta ideia, que ainda agora me treme a pena na mão.",
+    "Deste modo, viverei o que vivi, e assentarei a mão para alguma obra de maior tomo."
+  ],
+  "first_audio_method": "Sentencas literais com 15 a 20 palavras extraidas dos capitulos I-III; nenhum texto inventado. Usadas so para medir o tempo ate o primeiro audio."
 }

@@ -47,17 +47,25 @@ class MainActivity : Activity() {
                 listOf("Alex · principal", "Santa · secundária", "Dora · feminina"))
         }
         page.addView(voice)
-        fun button(label: String, action: String, mode: String = "reference") {
+        fun button(label: String, action: String, mode: String = "reference",
+                   seconds: Int = 0, extras: Map<String, Any> = emptyMap()) {
             page.addView(Button(this).apply {
                 text = label
                 minHeight = 52
-                setOnClickListener { send(action, mode) }
+                setOnClickListener { send(action, mode, seconds, extras) }
             })
         }
         button("1 · Preparar arquivos locais (uma vez)", "prepare")
         button("Ensaio curto · trechos agrupados", "start", "short")
+        button("Primeiro áudio · sentença curta de 15–20 palavras", "start", "first-audio")
         button("Iniciar 30 min · referência 1,15", "start")
         button("Iniciar 10 min · reprodução 2×", "start", "fast")
+        text("Bancada híbrida · protótipo descartável", 17f)
+        button("Preparar 5 min de áudio", "prepare-bench", extras = mapOf("minutes" to 5, "label" to "5min"))
+        button("Preparar 30 min de áudio", "prepare-bench", extras = mapOf("minutes" to 30, "label" to "30min"))
+        button("Preparar 1 capítulo (10 min)", "prepare-bench", extras = mapOf("minutes" to 10, "label" to "chapter"))
+        button("Reproduzir preparado · 30 min a 2,0×", "play-prepared", seconds = 1800,
+            extras = mapOf("folder" to "30min", "speed" to 2f, "loop" to true))
         val row = LinearLayout(this)
         for ((label, action) in listOf("Pausar" to "pause", "Retomar" to "resume", "Encerrar" to "stop")) {
             row.addView(Button(this).apply {
@@ -105,11 +113,19 @@ class MainActivity : Activity() {
         val seconds = intent.getIntExtra("limit_seconds", 0)
         val selectedVoice = intent.getIntExtra("voice_index", 0).coerceIn(0, 2)
         voice.setSelection(selectedVoice)
-        send(action, intent.getStringExtra("mode") ?: "short", seconds)
+        val extras = HashMap<String, Any>()
+        if (intent.hasExtra("prepare_minutes")) extras["minutes"] = intent.getIntExtra("prepare_minutes", 5)
+        if (intent.hasExtra("prepare_speed")) extras["speed"] = intent.getFloatExtra("prepare_speed", 1.15f)
+        if (intent.hasExtra("prepare_label")) extras["label"] = intent.getStringExtra("prepare_label") ?: "5min"
+        if (intent.hasExtra("prepared_folder")) extras["folder"] = intent.getStringExtra("prepared_folder") ?: "5min"
+        if (intent.hasExtra("prepared_speed")) extras["speed"] = intent.getFloatExtra("prepared_speed", 2f)
+        if (intent.hasExtra("prepared_loop")) extras["loop"] = intent.getBooleanExtra("prepared_loop", false)
+        send(action, intent.getStringExtra("mode") ?: "short", seconds, extras)
         intent.removeExtra("experiment_action")
     }
 
-    private fun send(action: String, mode: String = "reference", seconds: Int = 0) {
+    private fun send(action: String, mode: String = "reference", seconds: Int = 0,
+                     extras: Map<String, Any> = emptyMap()) {
         val sid = listOf(43, 44, 42)[voice.selectedItemPosition]
         val intent = Intent(this, NarrationService::class.java).apply {
             this.action = action
@@ -117,6 +133,14 @@ class MainActivity : Activity() {
             putExtra("sid", sid)
             putExtra("command_ns", System.nanoTime())
             if (seconds > 0) putExtra("limit_seconds", seconds)
+            extras.forEach { (key, value) ->
+                when (value) {
+                    is Int -> putExtra(key, value)
+                    is Float -> putExtra(key, value)
+                    is Boolean -> putExtra(key, value)
+                    else -> putExtra(key, value.toString())
+                }
+            }
         }
         startForegroundService(intent)
     }

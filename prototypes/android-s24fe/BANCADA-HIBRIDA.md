@@ -1,8 +1,11 @@
 # Bancada híbrida — instrumentação do protótipo Android
 
 Protótipo descartável para a [issue #15](https://github.com/rhlambertucci/voxlibris/issues/15).
-Nada aqui é arquitetura de produto. As medições ainda **não foram executadas**: nenhum
-aparelho estava conectado por USB no momento em que este documento foi escrito.
+Nada aqui é arquitetura de produto. A bancada está **parcialmente executada** no
+SM-S721B (Galaxy S24 FE): primeiro áudio, preparo de fumaça e reprodução preparada já
+têm números. Preparo de 5 min, de 1 capítulo e de 30 min, mais a reprodução de 30 min,
+seguem pendentes por bateria e estrangulamento térmico — ver
+[Estado da bancada](#estado-da-bancada) no fim do documento.
 
 ## O que foi acrescentado ao protótipo
 
@@ -75,7 +78,10 @@ Total: cerca de 1 h 10 min de bancada, sem contar instalação e tentativas de p
   que faltava para o argumento de que a reprodução do áudio preparado não concorre com
   a síntese.
 - **Underruns e fome de buffer** na reprodução preparada respondem à prioridade máxima:
-  audição contínua sem interrupções.
+  audição contínua sem interrupções. O indicador de falha é `underrun_events_observed`;
+  `starvation_observed_ms` conta o tempo em que a escrita ficou bloqueada por buffer
+  cheio, que é contrapressão normal do `AudioTrack` e sobe quando o produtor está
+  adiantado em relação ao consumo.
 
 ## Limites
 
@@ -86,3 +92,51 @@ Total: cerca de 1 h 10 min de bancada, sem contar instalação e tentativas de p
 - Sem fone e sem medição acústica, `physical_audibility_verified` continua `false`.
 - A bateria é medida só como percentual e temperatura; com USB conectado o número não
   representa consumo autônomo.
+
+## Estado da bancada
+
+Aparelho: SM-S721B (Galaxy S24 FE), Android 16 / SDK 36 / OneUI 8.5, APK
+`0.2-lookahead-discardable`. Evidência bruta em `evidence/bench/raw/`, índices em
+`evidence/bench/runs.json`.
+
+### Executado em 23/10/2026
+
+| Medida | Resultado |
+|---|---|
+| Primeiro áudio, frio (motor descarregado) | 4,784 / 5,162 / 4,764 ms — mediana **4,785 ms** |
+| Primeiro áudio, quente | 3,145 / 3,090 / 3,052 ms — mediana **3,090 ms** |
+| Preparo de 1 min (fumaça) | 1,3 min de áudio, parede 155 s, RTF **2,06**, PSS pico 661 MiB, 388 MiB após liberar |
+| Reprodução preparada a 2,0×, 25 s em laço | **0 underruns**, motor fora da RAM ao fim, PSS pico 397 MiB |
+
+O primeiro áudio caiu de ~16,9 s (bloco de 90 palavras) para 3,1 s quente / 4,8 s frio
+apenas por trocar o bloco por sentenças de 15 a 19 palavras: o gargalo não era carregar
+o modelo, era sintetizar um trecho grande antes de entregar o primeiro som.
+
+### Achado: o aparelho estava limitado termicamente
+
+O RTF da fumaça foi 2,06 contra 0,82 medido antes no mesmo aparelho. Durante a execução:
+
+- cpu0 em 400 MHz (máximo 1.959 MHz) e cpu7 em 672 MHz (máximo 2.900 MHz);
+- SKIN em 37,7 °C, com o primeiro limiar de estrangulamento em 38,0 °C;
+- carregando por USB e sintetizando com 4 threads; a bateria caiu de 28% para 24% em
+  15 minutos.
+
+Portanto o RTF 2,06 descreve o **pior caso térmico**, não o desempenho normal do
+aparelho. A bancada foi interrompida aqui. Os números de primeiro áudio e de reprodução
+preparada continuam válidos, porque não dependem de CPU sustentada.
+
+### Pendente
+
+| Etapa | Comando |
+|---|---|
+| Preparo de 5 min | `bench.py prepare --minutes 5 --label 5min` |
+| Preparo de 1 capítulo | `bench.py prepare --minutes 10 --label chapter` |
+| Preparo de 30 min | `bench.py prepare --minutes 30 --label 30min` |
+| Reprodução de 30 min a 2,0× | `bench.py playback --folder 30min --speed 2.0 --seconds 1800 --loop` |
+| Relatório | `bench.py report` |
+
+Antes de recomeçar, registrar com o aparelho ocioso e frio: `dumpsys battery`,
+`dumpsys thermalservice` e `scaling_cur_freq` de cpu0 e cpu7 como linha de base. Se
+voltar a estrangular durante a preparação, anotar o RTF como limite térmico — não como
+desempenho do aparelho. Os WAV de `files/prepared/smoke` podem ser apagados antes de
+recomeçar; a pasta `files/kokoro/ready-v1` já está extraída e não precisa ser recopiada.

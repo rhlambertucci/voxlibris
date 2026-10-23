@@ -37,7 +37,7 @@ def read_log(name):
     return [json.loads(line) for line in payload.decode('utf-8', errors='replace').splitlines() if line.strip()]
 
 
-def launch(action, timeout=3600, mode=None, strings=None, ints=None, floats=None, bools=None):
+def fire(action, mode=None, strings=None, ints=None, floats=None, bools=None):
     command = ['shell', 'am', 'start', '-W', '-f', '0x20000000', '-n',
                f'{device.PACKAGE}/.MainActivity', '--es', 'experiment_action', action,
                '--ei', 'voice_index', '0']
@@ -51,8 +51,14 @@ def launch(action, timeout=3600, mode=None, strings=None, ints=None, floats=None
         command += ['--ef', key, str(value)]
     for key, value in (bools or {}).items():
         command += ['--ez', key, 'true' if value else 'false']
+    before = set(logs())
     device.adb(*command)
-    return wait_for_session(set(logs()), timeout)
+    return before
+
+
+def launch(action, timeout=3600, mode=None, strings=None, ints=None, floats=None, bools=None):
+    before = fire(action, mode=mode, strings=strings, ints=ints, floats=floats, bools=bools)
+    return wait_for_session(before, timeout)
 
 
 def wait_for_session(before, timeout):
@@ -128,8 +134,8 @@ def first_audio(args):
         runs.append(run)
         print(f'frio {index + 1}/{args.reps}: {run["extra"]["first_presentation_ms"]} ms')
     for index in range(args.reps):
-        launch('warm', timeout=120)
-        time.sleep(5)
+        fire('warm')
+        time.sleep(6)
         _, events = launch('start', timeout=600, mode='first-audio')
         start = next((e for e in events if e['event'] == 'session_start'), None)
         first = next((e for e in events if e['event'] == 'first_presentation_estimate'), None)

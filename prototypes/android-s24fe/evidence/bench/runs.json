@@ -1,0 +1,272 @@
+[
+  {
+    "kind": "first-audio-cold",
+    "at": "2026-10-23T18:37:53.757052-03:00",
+    "log": "raw\\20261023-183753-1-first-audio-cold.jsonl",
+    "summary": {
+      "synthesis_chunks": 0,
+      "rtf_median": null,
+      "rtf_p95": null,
+      "rtf_max": null,
+      "pss_peak_kb": 645562,
+      "end": {
+        "event": "session_end",
+        "session": "1792791408613-first-audio-43",
+        "wall_time_ms": 1792791474520,
+        "monotonic_ns": 463281555994091,
+        "reason": "corpus_finished",
+        "played_frames": 1473600,
+        "listened_seconds_estimate": 61.4,
+        "first_presentation_estimate_ms": 4784.69802,
+        "underrun_events_observed": 0,
+        "starvation_observed_ms": 0,
+        "sampled_peak_pss_kb": 645562,
+        "sampled_peak_rss_kb": 716624,
+        "synthesis_error": "",
+        "physical_audibility_verified": false
+      }
+    },
+    "extra": {
+      "first_presentation_ms": 4784.69802,
+      "engine_loaded_at_command": false
+    },
+    "events": 52
+  },
+  {
+    "kind": "first-audio-hot",
+    "at": "2026-10-23T18:39:07.351380-03:00",
+    "log": "raw\\20261023-183907-1-first-audio-hot.jsonl",
+    "summary": {
+      "synthesis_chunks": 0,
+      "rtf_median": null,
+      "rtf_p95": null,
+      "rtf_max": null,
+      "pss_peak_kb": 686633,
+      "end": {
+        "event": "session_end",
+        "session": "1792791481589-first-audio-43",
+        "wall_time_ms": 1792791545888,
+        "monotonic_ns": 463352923846279,
+        "reason": "corpus_finished",
+        "played_frames": 1473600,
+        "listened_seconds_estimate": 61.4,
+        "first_presentation_estimate_ms": 3145.41388,
+        "underrun_events_observed": 0,
+        "starvation_observed_ms": 0,
+        "sampled_peak_pss_kb": 686633,
+        "sampled_peak_rss_kb": 753720,
+        "synthesis_error": "",
+        "physical_audibility_verified": false
+      }
+    },
+    "extra": {
+      "first_presentation_ms": 3145.41388,
+      "engine_loaded_at_command": true
+    },
+    "events": 50
+  },
+  {
+    "kind": "first-audio-cold",
+    "at": "2026-10-23T18:40:45.436954-03:00",
+    "log": "raw\\20261023-184045-1-first-audio-cold.jsonl",
+    "summary": {
+      "synthesis_chunks": 0,
+      "rtf_median": null,
+      "rtf_p95": null,
+      "rtf_max": null,
+      "pss_peak_kb": 610071,
+      "end": {
+        "event": "session_end",
+        "session": "1792791579841-first-audio-43",
+        "wall_time_ms": 1792791646122,
+        "monotonic_ns": 463453158185849,
+        "reason": "corpus_finished",
+        "played_frames": 1473600,
+        "listened_seconds_estimate": 61.4,
+        "first_presentation_estimate_ms": 5162.215364,
+        "underrun_events_observed": 0,
+        "starvation_observed_ms": 0,
+        "sampled_peak_pss_kb": 610071,
+        "sampled_peak_rss_kb": 695720,
+        "synthesis_error": "",
+        "physical_audibility_verified": false
+      }
+    },
+    "extra": {
+      "first_presentation_ms": 5162.215364,
+      "engine_loaded_at_command": false
+    },
+    "events": 52
+  },
+  {
+    "kind": "first-audio-cold",
+    "at": "2026-10-23T18:41:57.429296-03:00",
+    "log": "raw\\20261023-184157-2-first-audio-cold.jsonl",
+    "summary": {
+      "synthesis_chunks": 0,
+      "rtf_median": null,
+      "rtf_p95": null,
+      "rtf_max": null,
+      "pss_peak_kb": 639067,
+      "end": {
+        "event": "session_end",
+        "session": "1792791651355-first-audio-43",
+        "wall_time_ms": 1792791717255,
+        "monotonic_ns": 463524290814365,
+        "reason": "corpus_finished",
+        "played_frames": 1473600,
+        "listened_seconds_estimate": 61.4,
+        "first_presentation_estimate_ms": 4764.32509,
+        "underrun_events_observed": 0,
+        "starvation_observed_ms": 0,
+        "sampled_peak_pss_kb": 639067,
+        "sampled_peak_rss_kb": 711308,
+        "synthesis_error": "",
+        "physical_audibility_verified": false
+      }
+    },
+    "extra": {
+      "first_presentation_ms": 4764.32509,
+      "engine_loaded_at_command": false
+    },
+    "events": 52
+  },
+  {
+    "kind": "first-audio-hot",
+    "at": "2026-10-23T18:43:08.470245-03:00",
+    "log": "raw\\20261023-184308-1-first-audio-hot.jsonl",
+    "summary": {
+      "synthesis_chunks": 0,
+      "rtf_median": null,
+      "rtf_p95": null,
+      "rtf_max": null,
+      "pss_peak_kb": 700203,
+      "end": {
+        "event": "session_end",
+        "session": "1792791725376-first-audio-43",
+        "wall_time_ms": 1792791789614,
+        "monotonic_ns": 463596649821357,
+        "reason": "corpus_finished",
+        "played_frames": 1473600,
+        "listened_seconds_estimate": 61.4,
+        "first_presentation_estimate_ms": 3090.110754,
+        "underrun_events_observed": 0,
+        "starvation_observed_ms": 0,
+        "sampled_peak_pss_kb": 700203,
+        "sampled_peak_rss_kb": 759072,
+        "synthesis_error": "",
+        "physical_audibility_verified": false
+      }
+    },
+    "extra": {
+      "first_presentation_ms": 3090.110754,
+      "engine_loaded_at_command": true
+    },
+    "events": 49
+  },
+  {
+    "kind": "first-audio-hot",
+    "at": "2026-10-23T18:44:19.724422-03:00",
+    "log": "raw\\20261023-184419-2-first-audio-hot.jsonl",
+    "summary": {
+      "synthesis_chunks": 0,
+      "rtf_median": null,
+      "rtf_p95": null,
+      "rtf_max": null,
+      "pss_peak_kb": 701885,
+      "end": {
+        "event": "session_end",
+        "session": "1792791796352-first-audio-43",
+        "wall_time_ms": 1792791860563,
+        "monotonic_ns": 463667599019951,
+        "reason": "corpus_finished",
+        "played_frames": 1473600,
+        "listened_seconds_estimate": 61.4,
+        "first_presentation_estimate_ms": 3052.181927,
+        "underrun_events_observed": 0,
+        "starvation_observed_ms": 0,
+        "sampled_peak_pss_kb": 701885,
+        "sampled_peak_rss_kb": 764908,
+        "synthesis_error": "",
+        "physical_audibility_verified": false
+      }
+    },
+    "extra": {
+      "first_presentation_ms": 3052.181927,
+      "engine_loaded_at_command": true
+    },
+    "events": 49
+  },
+  {
+    "kind": "prepare",
+    "at": "2026-10-23T18:47:20.704204-03:00",
+    "log": "raw\\20261023-184720-prepare.jsonl",
+    "summary": {
+      "synthesis_chunks": 3,
+      "rtf_median": 2.057,
+      "rtf_p95": 2.057,
+      "rtf_max": 2.077,
+      "pss_peak_kb": 700195,
+      "end": {
+        "event": "prepare_end",
+        "session": "1792791883527-prepare-smoke",
+        "wall_time_ms": 1792792039811,
+        "monotonic_ns": 463846847039677,
+        "label": "smoke",
+        "files": 1,
+        "chunks": 3,
+        "audio_seconds": 75.7,
+        "wall_ms": 155451.615586,
+        "rtf": 2.0535220024570675,
+        "bytes": 3633644,
+        "sampled_peak_pss_kb": 677269,
+        "pss_before_release_kb": 703939,
+        "pss_after_release_kb": 397554,
+        "native_after_release_bytes": 25476208,
+        "engine_released": true,
+        "synthesis_error": ""
+      }
+    },
+    "extra": {
+      "minutes": 1,
+      "label": "smoke",
+      "speed": 1.15
+    },
+    "events": 149
+  },
+  {
+    "kind": "playback",
+    "at": "2026-10-23T18:49:16.166796-03:00",
+    "log": "raw\\20261023-184916-playback.jsonl",
+    "summary": {
+      "synthesis_chunks": 0,
+      "rtf_median": null,
+      "rtf_p95": null,
+      "rtf_max": null,
+      "pss_peak_kb": 406433,
+      "end": {
+        "event": "session_end",
+        "session": "1792792117739-prepared-smoke",
+        "wall_time_ms": 1792792155691,
+        "monotonic_ns": 463962727605966,
+        "reason": "duration_reached",
+        "played_frames": 1816800,
+        "listened_seconds_estimate": 37.85,
+        "first_presentation_estimate_ms": 166.392422,
+        "underrun_events_observed": 0,
+        "starvation_observed_ms": 34731.679324,
+        "sampled_peak_pss_kb": 406433,
+        "cycles": 1,
+        "engine_loaded_at_end": false,
+        "synthesis_error": "",
+        "physical_audibility_verified": false
+      }
+    },
+    "extra": {
+      "folder": "smoke",
+      "speed": 2.0,
+      "seconds": 25
+    },
+    "events": 3593
+  }
+]

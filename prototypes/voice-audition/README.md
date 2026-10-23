@@ -40,7 +40,7 @@ No primeiro caso, os trechos originais tinham lotes de 404 e 159 caracteres fon�
 
 Os recortes originais WAV preservam exatamente os samples do WAV longo, com hash do arquivo de origem conferido. Variantes têm o ganho ajustado para aproximar o RMS do original, limitado por pico -1 dBFS; sem compressor. Mesmo Kokoro FP32, `pm_alex`, frontend `pt-br`, quatro threads, pausas adicionais de 250 ms por chamada, MP3 96 kb/s e WAV mono/PCM16 de 24 kHz. A recodificação de um recorte MP3 pode diferir nos detalhes da codificação do MP3 longo; por isso os WAVs locais também estão disponíveis se houver dúvida de codec.
 
-Configurações, textos, limites, durações e hashes estão em `artifact-evidence.json`. Pareceres das variantes permanecem pendentes. A leitura longa anterior e suas condições foram preservadas; nenhuma mudança foi aplicada à produção ou adotada para o Android.
+Configurações, textos, limites, durações e hashes estão em `artifact-evidence.json`. Após comparar, o leitor confirmou: **nos dois pontos, a versão “Mesmo texto agrupado” em 1,15 ficou bem melhor**. O parecer foi registrado nas duas variantes agrupadas. Esse resultado favorece preservar frases e dar contexto às falas curtas na futura preparação do texto; não isola uma causa única nem comprova correção global ou resultado Android. Não houve parecer separado sobre a condição 1,00. A leitura longa anterior e suas condições foram preservadas; nenhuma mudança foi aplicada à produção ou adotada para o Android. Uma nova geração exige nova conferência auditiva; o parecer se refere aos áudios identificados pelos hashes deste experimento.
 
 ## Experimento adicional de velocidade
 

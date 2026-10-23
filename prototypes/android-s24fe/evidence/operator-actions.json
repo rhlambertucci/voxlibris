@@ -1,0 +1,19 @@
+{
+  "scope": "Contexto das ações do agente; os logs do aplicativo registram comandos de parada como reader.",
+  "actions": [
+    {
+      "session": "1792779505242-reference-43",
+      "action": "pause_then_stop",
+      "reason": "Bateria chegou a 6% apesar de USB conectado; leitor decidiu carregar na tomada.",
+      "duration_criterion_completed": false
+    },
+    {
+      "session": "1792781316014-reference-43",
+      "app_version": "0.1-discardable",
+      "action": "pause_then_stop",
+      "reason": "Evento de falta de áudio de cerca de 1,89 s violou o critério de continuidade. Preservada a evidência e encerrada a tentativa para ajustar a antecedência de geração do protótipo.",
+      "listened_seconds_at_stop": 675.7,
+      "duration_criterion_completed": false
+    }
+  ]
+}

@@ -67,7 +67,7 @@ def collect():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('action', choices=['status', 'live', 'install', 'prepare', 'warm', 'unload', 'start', 'pause', 'resume', 'restore', 'stop', 'collect'])
-    parser.add_argument('--mode', choices=['short', 'reference', 'fast'], default='short')
+    parser.add_argument('--mode', choices=['short', 'reference', 'fast', 'continuity-probe'], default='short')
     parser.add_argument('--voice', choices=['alex', 'santa', 'dora'], default='alex')
     parser.add_argument('--seconds', type=int, default=0)
     args = parser.parse_args()

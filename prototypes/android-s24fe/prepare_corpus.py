@@ -49,6 +49,8 @@ def main():
         'method': 'No text omitted; intact paragraphs <=650 chars; sentence splitting above that; short context grouped to >=100 chars where possible; no synthetic inter-chunk silence.',
         'sustained_repetition': 'Repeat corpus while synthesizing anew, without caching PCM; session length measured at output.',
         'diagnostics': diagnostics, 'sustained': grouped,
+        'continuity_probe': [diagnostics[0], *grouped[28:32]],
+        'continuity_probe_method': 'Grouped diagnostic paragraph followed by sustained chunks 28-31. Exercises the short-buffer/long-next-inference pattern observed near nine minutes. Uses real synthesis and output, not a timing simulation.',
         'whole_text_identity_verified': True,
     }
     assets = ROOT / 'app/src/main/assets'

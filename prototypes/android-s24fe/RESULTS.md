@@ -35,6 +35,18 @@ Nesta execução parcial:
 
 Não foi medido consumo autônomo de bateria: o aparelho permaneceu alimentado por USB, embora descarregasse. Não se extrapola o resultado para consumo normal, para bateria carregada ou para outros aparelhos.
 
+## Segunda tentativa e ajuste da antecedência
+
+O leitor recarregou o S24 FE e o reconectou. Antes de reiniciar, o aparelho reportou 51% de bateria, Wi-Fi e dados móveis desligados. A tentativa `1792781316014-reference-43`, ainda com APK 0.1, teve **675,7 s** de apresentação estimada de áudio e foi encerrada após demonstrar uma **falta de áudio de 1,89 s** perto dos nove minutos. Não completou 30 min nem passou no critério de continuidade. PSS amostrado máximo: **879,8 MiB**. As ações de parada estão documentadas em [operator-actions.json](evidence/operator-actions.json).
+
+O log permite localizar o evento: havia acabado o áudio já entregue quando o trecho 31, de 478 caracteres, ainda estava em geração. Esse trecho levou aproximadamente **23,71 s** para produzir **26,8 s** de áudio. RTF abaixo de 1, isoladamente, não evitou esvaziamento da fila. A implementação só iniciava inferência quando havia vaga na fila, deixando sem uso a antecedência que o limite de buffers já comportava.
+
+O APK **0.2-lookahead-discardable** passou a calcular o próximo trecho mesmo com a fila cheia e aguardar vaga **depois** da inferência. Conserva dois trechos enfileirados, um em geração/aguardando vaga e um em reprodução. Não mudou modelo, precisão, voz, velocidade ou o limite de PCM. Esta é uma mudança no experimento; não adota arquitetura de produção nem resolve a latência inicial.
+
+Uma sequência de cinco trechos reais (`continuity-probe`: parágrafo diagnóstico agrupado e trechos 28–31 do corpus sustentado) exerceu o padrão de trechos curtos antes da inferência longa. No S24 FE, a versão 0.2 apresentou **87,825 s**, terminou por `corpus_finished` e registrou **zero evento de falta de áudio**. PSS amostrado máximo: **691,4 MiB**. O primeiro áudio continuou lento, estimado em **18,22 s** com carga do motor; a meta de início não foi considerada atendida.
+
+Uma nova sessão completa de 30 min foi iniciada com a versão 0.2. Seu resultado ainda está em coleta; o sucesso da sequência curta não foi extrapolado para essa duração.
+
 ## O que continua pendente
 
 - Reiniciar uma sessão contínua completa de 30 min após carregar o aparelho, com condições registradas e tela apagada; depois executar os 10 min em 2×.

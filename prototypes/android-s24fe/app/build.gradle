@@ -9,8 +9,8 @@ android {
         applicationId 'org.voxlibris.experiment'
         minSdk 26
         targetSdk 35
-        versionCode 1
-        versionName '0.1-discardable'
+        versionCode 2
+        versionName '0.2-lookahead-discardable'
         ndk { abiFilters 'arm64-v8a', 'x86_64' }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

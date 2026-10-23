@@ -43,5 +43,13 @@
     "— Eu? — Verdade é que cada um sabe melhor de si, continuou tio Cosme; Deus é que sabe de todos. Contudo, uma promessa de tantos anos... Mas, que é isso, mana Glória? Está chorando? Ora esta! Pois isto é coisa de lágrimas?",
     "Minha mãe assoou-se sem responder. Prima Justina creio que se levantou e foi ter com ela. Seguiu-se um alto silêncio, durante o qual estive a pique de entrar na sala, mas outra força maior, outra emoção... Não pude ouvir as palavras que tio Cosme entrou a dizer. Prima Justina exortava: “Prima Glória! prima Glória!” José Dias desculpava-se: “Se soubesse, não teria falado, mas falei pela veneração, pela estima, pelo afeto, para cumprir um dever amargo, um dever amaríssimo...”"
   ],
+  "continuity_probe": [
+    "Uma noite destas, vindo da cidade para o Engenho Novo, encontrei no trem da Central um rapaz aqui do bairro, que eu conheço de vista e de chapéu. Cumprimentou-me, sentou-se ao pé de mim, falou da lua e dos ministros, e acabou recitando-me versos. A viagem era curta, e os versos pode ser que não fossem inteiramente maus. Sucedeu, porém, que, como eu estava cansado, fechei os olhos três ou quatro vezes; tanto bastou para que ele interrompesse a leitura e metesse os versos no bolso.",
+    "— Você o que quer é um capote; ande, vá buscar o gamão. Quanto ao pequeno, se tem de ser padre, realmente é melhor que não comece a dizer missa atrás das portas. Mas olhe cá, mana Glória, há mesmo necessidade de fazê-lo padre?",
+    "— É promessa, há de cumprir-se. — Sei que você fez promessa... mas, uma promessa assim... não sei... Creio que, bem pensado... Você que acha, prima Justina?",
+    "— Eu? — Verdade é que cada um sabe melhor de si, continuou tio Cosme; Deus é que sabe de todos. Contudo, uma promessa de tantos anos... Mas, que é isso, mana Glória? Está chorando? Ora esta! Pois isto é coisa de lágrimas?",
+    "Minha mãe assoou-se sem responder. Prima Justina creio que se levantou e foi ter com ela. Seguiu-se um alto silêncio, durante o qual estive a pique de entrar na sala, mas outra força maior, outra emoção... Não pude ouvir as palavras que tio Cosme entrou a dizer. Prima Justina exortava: “Prima Glória! prima Glória!” José Dias desculpava-se: “Se soubesse, não teria falado, mas falei pela veneração, pela estima, pelo afeto, para cumprir um dever amargo, um dever amaríssimo...”"
+  ],
+  "continuity_probe_method": "Grouped diagnostic paragraph followed by sustained chunks 28-31. Exercises the short-buffer/long-next-inference pattern observed near nine minutes. Uses real synthesis and output, not a timing simulation.",
   "whole_text_identity_verified": true
 }

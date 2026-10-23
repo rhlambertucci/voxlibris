@@ -190,7 +190,8 @@ class NarrationService : Service() {
         mode = selectedMode
         synthSpeed = if (mode == "fast") 1f else 1.15f
         playbackSpeed = if (mode == "fast") 2f else 1f
-        limitSeconds = when { requestedSeconds > 0 -> requestedSeconds.coerceIn(5, 1800); mode == "fast" -> 600; mode == "short" -> 0; else -> 1800 }
+        val onePass = mode == "short" || mode == "continuity-probe"
+        limitSeconds = when { requestedSeconds > 0 -> requestedSeconds.coerceIn(5, 1800); mode == "fast" -> 600; onePass -> 0; else -> 1800 }
         pendingRestoreIndex = if (restore) prefs.getInt("index", 0) else 0
         pendingRestoreOffset = if (restore) prefs.getInt("offset", 0) else 0
         commandNs = requestedNs
@@ -202,6 +203,8 @@ class NarrationService : Service() {
         producerDone.set(false)
         val memory = ActivityManager.MemoryInfo().also { getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
         event("session_start", "model" to Build.MODEL, "manufacturer" to Build.MANUFACTURER,
+            "app_version" to packageManager.getPackageInfo(packageName, 0).versionName,
+            "producer_policy" to "two_queued_plus_one_inflight_or_pending",
             "android" to Build.VERSION.RELEASE, "sdk" to Build.VERSION.SDK_INT,
             "build_fingerprint" to Build.FINGERPRINT, "abis" to Build.SUPPORTED_ABIS.joinToString(),
             "system_total_ram_bytes" to memory.totalMem, "sid" to sid,
@@ -228,14 +231,19 @@ class NarrationService : Service() {
         initializing = false
         main.post { resume() }
         val corpusRoot = JSONObject(assets.open("corpus.json").bufferedReader().use { it.readText() })
-        val texts = corpusRoot.getJSONArray(if (mode == "short") "diagnostics" else "sustained")
+        val texts = corpusRoot.getJSONArray(when (mode) {
+            "short" -> "diagnostics"
+            "continuity-probe" -> "continuity_probe"
+            else -> "sustained"
+        })
         producer = Thread({
             try {
                 var index = pendingRestoreIndex
                 while (live.get()) {
-                    if (mode == "short" && index >= texts.length()) break
-                    // Backpressure before inference: at most two queued, one generating, one playing.
-                    while (live.get() && (paused.get() || queue.remainingCapacity() == 0)) Thread.sleep(20)
+                    if (onePass && index >= texts.length()) break
+                    // Backpressure is queue.put below: two queued, one in-flight/pending, one playing.
+                    // Checking queue capacity before inference wasted the intended lookahead slot.
+                    while (live.get() && paused.get()) Thread.sleep(20)
                     if (!live.get()) break
                     val text = texts.getString(index % texts.length())
                     val started = System.nanoTime()

@@ -1,6 +1,6 @@
 {
-  "apk_sha256": "7361c730cf8752ab2b2e0d6b963ca09e2313950877ef3c08585c6bc65d442298",
-  "apk_bytes": 432599000,
+  "apk_sha256": "2ea6886b8a339267f085db39f95e5fec012b02c6ae129d7a631a56717912bd91",
+  "apk_bytes": 432599200,
   "application_id": "org.voxlibris.experiment",
   "build": "debug; compiled with Gradle 8.9 and AGP 8.7.3",
   "native_abis": [
@@ -75,5 +75,5 @@
     "device_android": "16",
     "device_sdk": 36
   },
-  "limits": "Build, two short trials and one interrupted reference trial. No complete 30/10 minute, car, call, disconnection, or process-recovery acceptance inferred. See RESULTS.md for offline/screen-off evidence and limits."
+  "limits": "Build verification applies to this APK hash. Session duration, conditions, machine observations and human acceptance are separate; see RESULTS.md and the published session logs. No car, call, disconnection, recovery, or untested-device acceptance is inferred."
 }

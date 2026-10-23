@@ -1,0 +1,79 @@
+{
+  "apk_sha256": "7361c730cf8752ab2b2e0d6b963ca09e2313950877ef3c08585c6bc65d442298",
+  "apk_bytes": 432599000,
+  "application_id": "org.voxlibris.experiment",
+  "build": "debug; compiled with Gradle 8.9 and AGP 8.7.3",
+  "native_abis": [
+    "arm64-v8a",
+    "x86_64"
+  ],
+  "inputs_in_apk": {
+    "scope": "DISCARDABLE; no Android measurements yet",
+    "sherpa_version": "1.13.8",
+    "model_precision": "FP32",
+    "frontend": "sherpa eSpeak pt-br; different pipeline from kokoro-onnx reference",
+    "voices": {
+      "pf_dora": {
+        "sid": 42,
+        "equal_reference_vector": true,
+        "sha256": "3da7b5b2d91847ebf5646f57631af6ececae3c29a89cd300f06edf9aa6cfe9ee"
+      },
+      "pm_alex": {
+        "sid": 43,
+        "equal_reference_vector": true,
+        "sha256": "0175c753f59c54e7fd5a995bedef0c5ff2fb67e0043dd3dcb2ae74ec2acbeb2a"
+      },
+      "pm_santa": {
+        "sid": 44,
+        "equal_reference_vector": true,
+        "sha256": "8b012db3185778afe2e45a62cbad69db73021774fe68dda634bcc748a982eede"
+      }
+    },
+    "inputs": [
+      {
+        "url": "https://dl.google.com/android/repository/commandlinetools-win-11076708_latest.zip",
+        "file": "commandlinetools-win-12.zip",
+        "bytes": 153583359,
+        "sha256": "4d6931209eebb1bfb7c7e8b240a6a3cb3ab24479ea294f3539429574b1eec862",
+        "upstream_checksum": "3d2917302740f476999a091bc5558837c7a863c5",
+        "upstream_checksum_algorithm": "sha1"
+      },
+      {
+        "url": "https://services.gradle.org/distributions/gradle-8.9-bin.zip",
+        "file": "gradle-8.9-bin.zip",
+        "bytes": 136114148,
+        "sha256": "d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab",
+        "upstream_checksum": "d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab",
+        "upstream_checksum_algorithm": "sha256"
+      },
+      {
+        "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-1.13.8.aar",
+        "file": "sherpa-onnx-1.13.8.aar",
+        "bytes": 50129134,
+        "sha256": "633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96",
+        "upstream_checksum": "633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96",
+        "upstream_checksum_algorithm": "sha256"
+      },
+      {
+        "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2",
+        "file": "kokoro-multi-lang-v1_0.tar.bz2",
+        "bytes": 349906910,
+        "sha256": "c5f7e2d2caf082bc1d20fb70334a61d99d20b484500aad32e7cf84c128ea3298",
+        "upstream_checksum": null,
+        "upstream_checksum_algorithm": "sha256"
+      }
+    ],
+    "model_sha256": "b40f62b166ac8164b0627ef48a0b358eda0985e272fb03ef5252e7206305da11",
+    "num_speakers": 54
+  },
+  "verification": {
+    "assembleDebug": "passed",
+    "apksigner_verify_v2": "passed",
+    "aapt_permissions_internet": "absent",
+    "adb_install": "Success",
+    "device_model": "SM-S721B",
+    "device_android": "16",
+    "device_sdk": 36
+  },
+  "limits": "Build verification applies to this APK hash. Session duration, conditions, machine observations and human acceptance are separate; see RESULTS.md and the published session logs. No car, call, disconnection, recovery, or untested-device acceptance is inferred."
+}

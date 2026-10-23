@@ -95,4 +95,4 @@ O log também registrou **uma falta de alimentação de aproximadamente 1,425 s*
 - Melhorar a alimentação após retomar no meio de um trecho; o ponto correto, por si, não garante ausência de espera pelo áudio seguinte.
 - Determinar posteriormente como o requisito global de 4 GB será tratado; ele não foi comprovado nem removido do mapa.
 
-A Issue permanece aberta. Este relatório é um checkpoint de execução, **não a resolução final da decisão**.
+A medição foi encerrada com [aprovação explícita e resolução registrada](https://github.com/rhlambertucci/voxlibris/issues/9#issuecomment-6373684311). Os limites acima continuam requisitos a tratar na [investigação de execução otimizada](https://github.com/rhlambertucci/voxlibris/issues/14), pré-requisito nativo da escolha de arquitetura. O encerramento desta medição não aprova a configuração atual como solução final nem relaxa as metas.

@@ -1,6 +1,6 @@
 # Próxima decisão proposta — execução otimizada no S24 FE
 
-Proposta para a fronteira do Mapa de decisões — VoxLibris para Android. Ainda não é ticket criado, adoção de dependência ou autorização de arquitetura de produção.
+Proposta aprovada e promovida ao ticket [Investigar execução de Kokoro no S24 FE para início rápido e narração em 2×](https://github.com/rhlambertucci/voxlibris/issues/14), filho do Mapa de decisões — VoxLibris para Android. A medição anterior foi encerrada com aprovação humana; esta pesquisa não adota dependência ou arquitetura de produção.
 
 **Título proposto:** Investigar execução de Kokoro no S24 FE para início rápido e narração em 2×
 
@@ -22,4 +22,4 @@ A pesquisa deve propor um experimento físico pequeno, com comparação auditiva
 - Recuperação preservou o ponto, mas teve uma espera de aproximadamente 1,425 s para o trecho seguinte.
 - As metas iniciais permanecem vigentes; não foram relaxadas para aprovar a configuração atual.
 
-O fechamento da medição atual pode registrar esses resultados positivos e negativos e liberar essa nova investigação. A escolha de arquitetura deve continuar aguardando uma rota que trate os limites, ou uma revisão explícita de requisitos pelo leitor. Bloqueios nativos devem ser conferidos e ligados ao criar o ticket; não há relação nova criada por este documento.
+A medição foi encerrada com esses resultados positivos e negativos, liberando a investigação. O ticket de escolha de arquitetura possui bloqueio nativo pela nova pesquisa, além de suas outras dependências. Deve continuar aguardando uma rota que trate os limites, ou uma revisão explícita de requisitos pelo leitor.

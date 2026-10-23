@@ -48,5 +48,25 @@ Registro das leituras e releituras de um livro, incluindo leituras feitas fora d
 _Avoid_: Histórico de avaliações.
 
 **Perfil do leitor**:
-Conjunto de interesses e informações de leitura que descrevem as preferências de uma pessoa.
+Conjunto global de preferências declaradas e inferidas que descrevem os interesses de leitura de uma pessoa, com contexto opcional por biblioteca ou pedido.
 _Avoid_: Conta de acesso, login.
+
+**Preferência declarada**:
+Interesse, restrição ou gosto explicitamente informado pelo leitor. Prevalece sobre interpretações da IA.
+
+**Preferência inferida**:
+Interpretação da IA sobre os gostos do leitor a partir de avaliações, comentários, histórico e respostas às recomendações, sujeita à revisão do leitor.
+_Avoid_: Avaliação do leitor, fato confirmado.
+
+**Recomendação**:
+Sugestão de uma obra com identificação bibliográfica verificada, apresentação sem spoilers e justificativa relacionada ao perfil ou ao contexto solicitado pelo leitor.
+_Avoid_: Avaliação, disponibilidade garantida.
+
+**Lista de recomendações**:
+Conjunto de sugestões gerado para um pedido do leitor, preservado para consulta posterior.
+
+**Recomendação adiada**:
+Sugestão marcada como “Agora não”, retirada da lista atual e recuperável, sem representar desinteresse pela obra.
+
+**Obra bloqueada para recomendações**:
+Obra marcada como “Não recomendar esta obra”, excluída de novas sugestões até o leitor desfazer a ação. O bloqueio não se estende automaticamente ao autor ou ao gênero.

@@ -1,0 +1,2387 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="papel" data-scale="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo descartável — fluxos de biblioteca, recomendação e leitura</title>
+<style>
+  :root{
+    --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+    --sans:"Segoe UI Variable Text","Segoe UI",Candara,"Trebuchet MS",system-ui,-apple-system,sans-serif;
+
+    --lab-bg:#E9E4DA;
+    --lab-surface:#F7F4ED;
+    --lab-ink:#211D18;
+    --lab-muted:#6A6155;
+    --lab-rule:#D2CABA;
+    --lab-accent:#8C3A24;
+  }
+  /* App world: papel (day) */
+  html[data-theme="papel"]{
+    --bg:#F6F1E5;
+    --surface:#FFFCF4;
+    --surface-2:#EDE5D3;
+    --ink:#171310;
+    --muted:#6B6152;
+    --rule:#DDD2BA;
+    --rule-strong:#C4B79B;
+    --accent:#A33A22;
+    --accent-ink:#FFF8EC;
+    --accent-soft:#F0DFD6;
+    --ok:#2F6B4F;
+    --warn:#8A5A10;
+    --danger:#9B2C1C;
+    --shadow:0 1px 0 rgba(23,19,16,.04);
+  }
+  /* App world: noturno (night reading) */
+  html[data-theme="noturno"]{
+    --bg:#12100D;
+    --surface:#1D1914;
+    --surface-2:#28221B;
+    --ink:#F2EAD8;
+    --muted:#A99C85;
+    --rule:#372E24;
+    --rule-strong:#4A3E31;
+    --accent:#E4815F;
+    --accent-ink:#1B120D;
+    --accent-soft:#33241C;
+    --ok:#7FBF9A;
+    --warn:#D9A95C;
+    --danger:#E58B77;
+    --shadow:0 1px 0 rgba(0,0,0,.3);
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:var(--lab-bg);
+    color:var(--lab-ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  [tabindex="-1"]:focus-visible{outline:none}
+
+  /* ---------- lab shell ---------- */
+  .lab-head{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+    padding:22px 28px 18px;border-bottom:1px solid var(--lab-rule);
+    background:var(--lab-bg);
+  }
+  .lab-head h1{
+    font-family:var(--serif);font-size:24px;line-height:1.15;margin:0;font-weight:600;
+    letter-spacing:-.015em;text-wrap:balance;
+  }
+  .lab-head p{margin:6px 0 0;color:var(--lab-muted);font-size:13.5px;max-width:62ch;line-height:1.45}
+  .badge{
+    flex:none;border:1px solid var(--lab-rule);border-radius:999px;
+    padding:6px 12px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--lab-muted);background:var(--lab-surface);
+  }
+
+  .lab{
+    display:grid;grid-template-columns:minmax(0,1fr) 384px;
+    gap:32px;align-items:start;
+    padding:26px 28px 40px;
+  }
+  .stage{
+    display:flex;flex-direction:column;align-items:center;gap:18px;
+    min-height:0;position:sticky;top:18px;
+  }
+
+  /* ---------- device ---------- */
+  #screen{
+    display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;
+  }
+
+  .device{
+    position:relative;
+    width:390px;max-width:calc(100vw - 40px);
+    height:min(760px, calc(100dvh - 250px));
+    min-height:560px;
+    background:var(--bg);
+    border:10px solid #191614;
+    border-radius:46px;
+    box-shadow:0 26px 50px -24px rgba(24,20,16,.55), 0 2px 0 rgba(255,255,255,.35) inset;
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:calc(15px * var(--txt,1));
+  }
+  html[data-scale="1.125"] .device{--txt:1.125}
+  html[data-scale="1.25"] .device{--txt:1.25}
+
+  .statusbar{
+    flex:none;height:34px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 26px 0 30px;font-size:12px;font-weight:600;color:var(--ink);
+    letter-spacing:.01em;
+  }
+  .statusbar .right{display:flex;align-items:center;gap:6px;color:var(--ink)}
+  .statusbar svg{width:15px;height:15px}
+  .statusbar .time{font-variant-numeric:tabular-nums}
+
+  .appbar{
+    flex:none;display:flex;align-items:center;gap:4px;
+    min-height:52px;padding:0 10px;
+  }
+  .appbar h2{
+    font-family:var(--serif);font-size:1.24em;font-weight:600;margin:0;letter-spacing:-.01em;
+    flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .appbar .spacer{flex:1}
+  .iconbtn{
+    width:44px;height:44px;flex:none;display:grid;place-items:center;
+    background:none;border:0;border-radius:12px;color:var(--ink);cursor:pointer;
+  }
+  .iconbtn:hover{background:var(--surface-2)}
+  .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .ic.fill{fill:currentColor;stroke:none}
+  .ic.sm{width:18px;height:18px}
+  .ic.lg{width:26px;height:26px}
+
+  .content{
+    flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+    scrollbar-width:thin;scrollbar-color:var(--rule-strong) transparent;
+    overscroll-behavior:contain;
+  }
+  .content::-webkit-scrollbar{width:10px}
+  .content::-webkit-scrollbar-thumb{background:var(--rule-strong);border-radius:99px;border:3px solid var(--bg)}
+  .content::-webkit-scrollbar-track{background:transparent}
+
+  .pad{padding:4px 20px 28px}
+  .pad-tight{padding:0 20px 20px}
+
+  /* ---------- type ---------- */
+  .h1{font-family:var(--serif);font-size:1.75em;line-height:1.12;letter-spacing:-.02em;margin:8px 0 6px;font-weight:600;text-wrap:balance}
+  .h2{font-family:var(--serif);font-size:1.16em;line-height:1.25;margin:26px 0 10px;font-weight:600;letter-spacing:-.01em}
+  .lead{color:var(--muted);font-size:.95em;line-height:1.5;margin:0 0 20px}
+  .muted{color:var(--muted)}
+  .small{font-size:.82em;line-height:1.45}
+  .tiny{font-size:.74em;line-height:1.4;letter-spacing:.01em}
+  .meta{color:var(--muted);font-size:.8em;line-height:1.4;font-variant-numeric:tabular-nums}
+
+  /* ---------- controls ---------- */
+  .btn{
+    min-height:46px;border-radius:12px;border:1px solid var(--rule-strong);
+    background:var(--surface);color:var(--ink);
+    font-size:.95em;font-weight:600;padding:0 16px;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    cursor:pointer;text-align:center;
+  }
+  .btn:hover{border-color:var(--ink)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn.ghost{background:none;border-color:transparent;color:var(--accent);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 8px}
+  .btn.wide{width:100%}
+  .btn.sm{min-height:38px;font-size:.84em;border-radius:10px;padding:0 12px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap}
+  .btn-row > .btn{flex:1 1 auto}
+
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;
+    border:1px solid var(--rule);border-radius:999px;background:var(--surface);
+    font-size:.8em;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap;
+  }
+  .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .chip.plain{background:none;cursor:default}
+  .chiprow{display:flex;flex-wrap:wrap;gap:8px;padding:2px 20px 12px;margin:0 -20px}
+
+  .field{
+    width:100%;min-height:48px;border-radius:12px;border:1px solid var(--rule-strong);
+    background:var(--surface);color:var(--ink);padding:12px 14px;font:inherit;font-size:.95em;
+  }
+  .field::placeholder{color:var(--muted);opacity:1}
+  .field:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+  textarea.field{min-height:96px;resize:vertical;line-height:1.5}
+  .label{display:block;font-size:.8em;font-weight:600;margin:0 0 6px;color:var(--ink)}
+  .field-block{margin-bottom:16px}
+
+  /* ---------- surfaces ---------- */
+  .card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:16px}
+  .hero{
+    background:var(--surface);border:1px solid var(--rule);border-radius:16px;
+    padding:16px;box-shadow:var(--shadow);
+  }
+  .row{
+    display:flex;align-items:center;gap:14px;width:100%;
+    padding:13px 0;border:0;border-bottom:1px solid var(--rule);
+    background:none;text-align:left;cursor:pointer;min-height:60px;
+  }
+  .row:last-child{border-bottom:0}
+  .row:hover .row-title{color:var(--accent)}
+  .row-main{flex:1;min-width:0}
+  .row-title{font-size:.98em;font-weight:600;line-height:1.3;margin:0}
+  .row-sub{font-size:.8em;color:var(--muted);line-height:1.35;margin:3px 0 0}
+  .row-end{flex:none;color:var(--muted);display:flex;align-items:center;gap:8px}
+
+  /* covers */
+  .cover{
+    flex:none;border-radius:4px 7px 7px 4px;position:relative;overflow:hidden;
+    background:var(--c,#6E3A2C);color:#F7EEDC;
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding:8px 7px 8px 9px;
+    box-shadow:inset 3px 0 0 rgba(0,0,0,.22), 0 1px 2px rgba(0,0,0,.18);
+  }
+  .cover::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);border-radius:inherit}
+  .cover .ct{font-family:var(--serif);font-size:11px;line-height:1.18;font-weight:600;letter-spacing:-.01em}
+  .cover .ca{font-size:7px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;line-height:1.3}
+  .cover.sm{width:44px;height:64px}
+  .cover.md{width:64px;height:94px}
+  .cover.lg{width:96px;height:140px}
+  .cover.lg .ct{font-size:15px}
+  .cover.lg .ca{font-size:8px}
+
+  .progress{height:4px;border-radius:99px;background:var(--rule);overflow:hidden}
+  .progress > i{display:block;height:100%;background:var(--accent);border-radius:99px}
+
+  .tag{
+    display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;
+    font-size:.72em;font-weight:600;letter-spacing:.02em;
+    background:var(--surface-2);color:var(--ink);border:1px solid var(--rule);
+  }
+  .tag.ok{color:var(--ok);border-color:currentColor;background:none}
+  .tag.warn{color:var(--warn);border-color:currentColor;background:none}
+  .tag.danger{color:var(--danger);border-color:currentColor;background:none}
+
+  .note{
+    display:flex;gap:12px;padding:14px;border-radius:12px;
+    background:var(--surface-2);border:1px solid var(--rule);
+    font-size:.86em;line-height:1.5;
+  }
+  .note .ic{flex:none;margin-top:1px}
+  .note strong{display:block;margin-bottom:2px;font-size:1em}
+  .note.warn{border-color:var(--warn)}
+  .note.warn .ic{color:var(--warn)}
+  .note.danger{border-color:var(--danger)}
+  .note.danger .ic{color:var(--danger)}
+
+  /* tabbar */
+  .tabbar{
+    flex:none;display:grid;grid-template-columns:repeat(4,1fr);
+    border-top:1px solid var(--rule);background:var(--surface);
+    padding:6px 4px 8px;
+  }
+  .tab{
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    background:none;border:0;border-radius:10px;padding:6px 2px;min-height:52px;
+    color:var(--muted);font-size:.68em;font-weight:600;letter-spacing:.01em;cursor:pointer;
+  }
+  .tab[aria-current="page"]{color:var(--accent)}
+  .tab .ic{width:21px;height:21px}
+
+  /* playbar */
+  .playbar{
+    flex:none;display:flex;align-items:center;gap:12px;
+    padding:8px 14px;border-top:1px solid var(--rule);background:var(--surface-2);
+  }
+  .playbar .pm{flex:1;min-width:0;background:none;border:0;text-align:left;cursor:pointer;padding:2px 0}
+  .playbar .pt{font-size:.84em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+  .playbar .ps{font-size:.72em;color:var(--muted);margin:2px 0 0;font-variant-numeric:tabular-nums}
+  .pbtn{
+    width:44px;height:44px;flex:none;border-radius:99px;border:0;background:var(--accent);color:var(--accent-ink);
+    display:grid;place-items:center;cursor:pointer;
+  }
+
+  /* variants */
+  .variantbar{
+    position:relative;margin:0 auto;
+    display:flex;align-items:center;gap:2px;
+    background:#191614;color:#F7F2E7;border-radius:999px;padding:5px;
+    box-shadow:0 12px 30px -10px rgba(0,0,0,.6);
+    z-index:40;font-size:12px;
+  }
+  .variantbar button{
+    width:34px;height:34px;border-radius:99px;border:0;background:none;color:inherit;
+    display:grid;place-items:center;cursor:pointer;
+  }
+  .variantbar button:hover{background:rgba(255,255,255,.12)}
+  .variantbar .vlabel{padding:0 12px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+  .variantbar .vlabel b{color:#E9A98F;font-weight:700}
+
+  /* ---------- side panel ---------- */
+  .panel{display:flex;flex-direction:column;gap:18px;padding-bottom:80px}
+  .block{background:var(--lab-surface);border:1px solid var(--lab-rule);border-radius:14px;padding:18px}
+  .block h2{
+    font-family:var(--serif);font-size:17px;margin:0 0 4px;font-weight:600;letter-spacing:-.01em;
+  }
+  .block .hint{margin:0 0 14px;color:var(--lab-muted);font-size:12.5px;line-height:1.45}
+  .steps{list-style:none;margin:0;padding:0;counter-reset:s}
+  .steps li{counter-increment:s;border-bottom:1px solid var(--lab-rule)}
+  .steps li:last-child{border-bottom:0}
+  .steps button{
+    width:100%;display:flex;gap:12px;align-items:flex-start;text-align:left;
+    background:none;border:0;padding:10px 2px;cursor:pointer;font-size:13.5px;line-height:1.4;
+    color:var(--lab-ink);
+  }
+  .steps button::before{
+    content:counter(s);flex:none;width:22px;height:22px;border-radius:99px;
+    border:1px solid var(--lab-rule);display:grid;place-items:center;
+    font-size:11px;font-weight:700;color:var(--lab-muted);margin-top:1px;
+  }
+  .steps button:hover{color:var(--lab-accent)}
+  .steps button:hover::before{border-color:var(--lab-accent);color:var(--lab-accent)}
+  .steps button[data-done="1"]::before{content:"✓";background:var(--lab-ink);color:var(--lab-surface);border-color:var(--lab-ink)}
+
+  .switches{display:flex;flex-direction:column;gap:2px}
+  .sw{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:9px 0;border-bottom:1px solid var(--lab-rule);font-size:13px;line-height:1.3;
+  }
+  .sw:last-child{border-bottom:0}
+  .sw .k{display:flex;flex-direction:column;gap:2px}
+  .sw .k small{color:var(--lab-muted);font-size:12px}
+  .toggle{
+    flex:none;width:44px;height:26px;border-radius:99px;border:1px solid var(--lab-rule);
+    background:var(--lab-bg);position:relative;cursor:pointer;padding:0;
+  }
+  .toggle::after{
+    content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:99px;
+    background:var(--lab-muted);transition:transform .16s ease,background .16s ease;
+  }
+  .toggle[aria-pressed="true"]{background:var(--lab-ink);border-color:var(--lab-ink)}
+  .toggle[aria-pressed="true"]::after{transform:translateX(18px);background:var(--lab-surface)}
+
+  .seg{display:flex;gap:4px;padding:3px;background:var(--lab-bg);border-radius:10px;border:1px solid var(--lab-rule)}
+  .seg button{
+    flex:1;min-height:34px;border:0;border-radius:8px;background:none;cursor:pointer;
+    font-size:12.5px;font-weight:600;color:var(--lab-muted);
+  }
+  .seg button[aria-pressed="true"]{background:var(--lab-surface);color:var(--lab-ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .seg + .seg{margin-top:8px}
+
+  .checklist{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .checklist li{display:flex;gap:9px;font-size:12.5px;line-height:1.45;color:var(--lab-muted)}
+  .checklist li::before{content:"";flex:none;width:6px;height:6px;border-radius:99px;background:var(--lab-accent);margin-top:6px}
+  .checklist b{color:var(--lab-ink);font-weight:600}
+
+  #notes{
+    width:100%;min-height:110px;border-radius:10px;border:1px solid var(--lab-rule);
+    background:var(--lab-bg);color:var(--lab-ink);padding:10px 12px;font:inherit;font-size:13px;
+    line-height:1.5;resize:vertical;
+  }
+  .panel-actions{display:flex;gap:8px;margin-top:10px}
+  .labbtn{
+    min-height:36px;border-radius:9px;border:1px solid var(--lab-rule);background:var(--lab-surface);
+    padding:0 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--lab-ink);
+  }
+  .labbtn:hover{border-color:var(--lab-ink)}
+  .labbtn.dark{background:var(--lab-ink);border-color:var(--lab-ink);color:var(--lab-surface)}
+
+  .panel-toggle{display:none}
+
+  /* ---------- app-specific bits ---------- */
+  .shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .shelf .card{padding:12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left;min-height:104px;justify-content:space-between}
+  .shelf .n{font-family:var(--serif);font-size:1.5em;line-height:1;font-weight:600}
+  .shelf .t{font-size:.78em;line-height:1.3;font-weight:600}
+  .shelf .s{font-size:.7em;color:var(--muted)}
+
+  .rate-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--rule)}
+  .rate-row:last-of-type{border-bottom:0}
+  .rate-name{width:82px;flex:none;font-size:.88em;font-weight:600}
+  .rate-val{width:44px;flex:none;text-align:right;font-size:.86em;font-variant-numeric:tabular-nums;font-weight:600}
+  input[type="range"]{
+    -webkit-appearance:none;appearance:none;flex:1;height:28px;background:none;margin:0;cursor:pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:var(--rule)}
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:22px;height:22px;border-radius:99px;background:var(--accent);
+    border:2px solid var(--bg);margin-top:-9px;box-shadow:0 1px 3px rgba(0,0,0,.25);
+  }
+  input[type="range"]::-moz-range-track{height:4px;border-radius:99px;background:var(--rule)}
+  input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:99px;background:var(--accent);border:2px solid var(--bg)}
+
+  .nota{
+    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+    padding:16px;border-radius:12px;background:var(--surface-2);border:1px solid var(--rule);
+  }
+  .nota b{font-family:var(--serif);font-size:2em;line-height:1;font-weight:600;letter-spacing:-.02em}
+  .nota span{font-size:.8em;color:var(--muted)}
+
+  .player-big{display:flex;flex-direction:column;gap:18px}
+  .player-controls{display:flex;align-items:center;justify-content:center;gap:18px}
+  .pbtn.lg{width:66px;height:66px}
+  .pbtn.lg .ic{width:28px;height:28px}
+  .sbtn{
+    width:46px;height:46px;border-radius:99px;border:1px solid var(--rule-strong);
+    background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--ink);
+  }
+  .sbtn[disabled]{opacity:.4;cursor:not-allowed}
+
+  .seg-voice{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .seg-voice button{
+    min-height:58px;border-radius:11px;border:1px solid var(--rule);background:var(--surface);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    font-size:.82em;font-weight:600;cursor:pointer;color:var(--ink);
+  }
+  .seg-voice button small{font-size:.72em;color:var(--muted);font-weight:500}
+  .seg-voice button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+  .seg-voice button[aria-pressed="true"] small{color:var(--accent)}
+
+  .speed{display:flex;align-items:center;gap:12px}
+  .speed output{font-variant-numeric:tabular-nums;font-weight:700;font-size:1em;min-width:52px;text-align:right}
+
+  /* sheet */
+  .scrim{
+    position:absolute;inset:0;background:rgba(12,10,8,.5);z-index:20;
+    animation:fade .16s ease-out;
+  }
+  .sheet{
+    position:absolute;left:0;right:0;bottom:0;z-index:21;
+    background:var(--surface);border-radius:20px 20px 0 0;border-top:1px solid var(--rule);
+    padding:10px 20px calc(20px + env(safe-area-inset-bottom));
+    max-height:82%;overflow-y:auto;
+    animation:rise .2s cubic-bezier(.16,1,.3,1);
+  }
+  .sheet .grab{width:36px;height:4px;border-radius:99px;background:var(--rule-strong);margin:0 auto 14px}
+  .sheet h3{font-family:var(--serif);font-size:1.2em;margin:0 0 4px;font-weight:600}
+  .sheet .sub{color:var(--muted);font-size:.84em;margin:0 0 16px;line-height:1.45}
+  @keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+
+  .toast{
+    position:absolute;left:16px;right:16px;bottom:86px;z-index:30;
+    background:var(--ink);color:var(--bg);border-radius:12px;
+    padding:12px 14px;font-size:.86em;line-height:1.4;font-weight:500;
+    box-shadow:0 10px 24px -8px rgba(0,0,0,.5);
+    animation:rise .18s cubic-bezier(.16,1,.3,1);
+  }
+  .toast.top{top:64px;bottom:auto}
+  .toast.err{background:var(--danger);color:var(--bg)}
+  .toast .u{display:flex;gap:10px;align-items:flex-start}
+  .toast .u .ic{flex:none;margin-top:1px}
+
+  html[data-reduce="1"] *,html[data-reduce="1"] *::before,html[data-reduce="1"] *::after{
+    animation-duration:.001ms !important;transition-duration:.001ms !important;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  }
+
+  .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1180px){
+    .lab{grid-template-columns:minmax(0,1fr);gap:24px;padding:20px}
+    .stage{position:static}
+    .panel{max-width:640px;margin:0 auto;width:100%}
+  }
+  @media (max-width:640px){
+    html,body{height:100%}
+    body{display:flex;flex-direction:column;overflow:hidden}
+    .lab-head{flex:none;padding:16px 18px 14px;display:block}
+    .lab-head h1{font-size:20px}
+    .lab-head p{font-size:12.5px;margin-top:8px}
+    .badge{display:none}
+    .lab{flex:1;min-height:0;display:flex;flex-direction:column;padding:0;gap:0}
+    .stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:0;padding-bottom:58px;position:static}
+    .device{
+      flex:1;min-height:0;height:auto;
+      width:100%;max-width:100%;
+      border:0;border-radius:0;box-shadow:none;
+    }
+    .statusbar{padding-top:6px;height:38px}
+    .panel{
+      position:fixed;inset:auto 0 0 0;z-index:60;max-height:82dvh;overflow-y:auto;
+      background:var(--lab-surface);border-top:1px solid var(--lab-rule);
+      border-radius:18px 18px 0 0;padding:16px 16px 90px;margin:0;max-width:none;
+      transform:translateY(101%);transition:transform .22s cubic-bezier(.16,1,.3,1);
+      box-shadow:0 -14px 40px -18px rgba(0,0,0,.5);
+    }
+    .panel[data-open="1"]{transform:none}
+    .panel-toggle{
+      display:flex;position:fixed;right:10px;bottom:5px;z-index:61;
+      width:48px;height:48px;border-radius:99px;border:1px solid var(--lab-rule);
+      background:var(--lab-surface);box-shadow:0 8px 20px -6px rgba(0,0,0,.35);
+      align-items:center;justify-content:center;cursor:pointer;color:var(--lab-ink);
+    }
+    .variantbar{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);font-size:11px;padding:4px}
+    .variantbar button{width:30px;height:30px}
+  }
+</style>
+</head>
+<body>
+
+<header class="lab-head">
+  <div>
+    <h1>Protótipo descartável — fluxos de biblioteca, recomendação e leitura</h1>
+    <p>
+      Responde a uma pergunta do ticket <strong>#11</strong>: uma navegação simples cobre perfil, cadastro com e sem
+      arquivo, bibliotecas, avaliação, recomendações, escolha de leitura e narração — incluindo os estados de falha —
+      com hierarquia e controles compreensíveis? Nada aqui é implementação da primeira versão.
+    </p>
+  </div>
+  <span class="badge">não é produção</span>
+</header>
+
+<main class="lab">
+  <section class="stage">
+    <div class="device" id="device">
+      <div class="screen" id="screen"></div>
+    </div>
+
+    <div class="variantbar" role="group" aria-label="Variantes de navegação">
+      <button type="button" data-act="variant-prev" aria-label="Variante anterior">
+        <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <span class="vlabel" id="vlabel"><b>A</b> · Abas</span>
+      <button type="button" data-act="variant-next" aria-label="Próxima variante">
+        <svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel" aria-label="Roteiro e controles do protótipo">
+    <div class="block">
+      <h2>Roteiro</h2>
+      <p class="hint">Seis tarefas do ticket. Clique para começar em qualquer ponto; a ordem sugerida é a de baixo para cima na tela do celular.</p>
+      <ol class="steps" id="steps">
+        <li><button type="button" data-act="roteiro" data-step="1">Criar o perfil no primeiro uso</button></li>
+        <li><button type="button" data-act="roteiro" data-step="2">Cadastrar um livro sem arquivo</button></li>
+        <li><button type="button" data-act="roteiro" data-step="3">Cadastrar um livro com arquivo</button></li>
+        <li><button type="button" data-act="roteiro" data-step="4">Organizar em bibliotecas e avaliar</button></li>
+        <li><button type="button" data-act="roteiro" data-step="5">Pedir recomendações, com e sem internet</button></li>
+        <li><button type="button" data-act="roteiro" data-step="6">Escolher leitura e iniciar ou retomar a narração</button></li>
+      </ol>
+    </div>
+
+    <div class="block">
+      <h2>Simulador de estados</h2>
+      <p class="hint">Ligue e desligue enquanto navega. O estado vale para o app inteiro, sem recarregar.</p>
+      <div class="switches">
+        <div class="sw">
+          <span class="k">Internet <small id="net-hint">recomendações e busca disponíveis</small></span>
+          <button type="button" class="toggle" data-act="toggle-net" aria-pressed="true" aria-label="Internet"></button>
+        </div>
+        <div class="sw">
+          <span class="k">Voz Alex instalada <small id="voz-hint">modelo presente no aparelho</small></span>
+          <button type="button" class="toggle" data-act="toggle-voz" aria-pressed="true" aria-label="Voz Alex instalada"></button>
+        </div>
+        <div class="sw">
+          <span class="k">PDF digitalizado <small>o próximo arquivo importado vem sem texto</small></span>
+          <button type="button" class="toggle" data-act="toggle-pdf" aria-pressed="false" aria-label="PDF digitalizado"></button>
+        </div>
+        <div class="sw">
+          <span class="k">Falha na narração <small>a próxima reprodução para e pede retomada</small></span>
+          <button type="button" class="toggle" data-act="toggle-falha" aria-pressed="false" aria-label="Falha na narração"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2>Acessibilidade</h2>
+      <p class="hint">Ajustes reais do protótipo, não uma simulação de leitor de tela.</p>
+      <div class="seg" role="group" aria-label="Tema">
+        <button type="button" data-act="tema" data-v="papel" aria-pressed="true">Papel</button>
+        <button type="button" data-act="tema" data-v="noturno" aria-pressed="false">Noturno</button>
+      </div>
+      <div class="seg" role="group" aria-label="Tamanho do texto">
+        <button type="button" data-act="escala" data-v="1" aria-pressed="true">100%</button>
+        <button type="button" data-act="escala" data-v="1.125" aria-pressed="false">112%</button>
+        <button type="button" data-act="escala" data-v="1.25" aria-pressed="false">125%</button>
+      </div>
+      <div class="seg" role="group" aria-label="Movimento">
+        <button type="button" data-act="movimento" data-v="0" aria-pressed="true">Movimento normal</button>
+        <button type="button" data-act="movimento" data-v="1" aria-pressed="false">Reduzido</button>
+      </div>
+      <ul class="checklist">
+        <li><span><b>Ordem de foco:</b> percorra só com Tab. O foco deve seguir a leitura da tela e voltar ao ponto de origem ao fechar uma folha.</span></li>
+        <li><span><b>Alvos:</b> os controles principais têm pelo menos 44 px de altura. Algum parece pequeno demais para o polegar?</span></li>
+        <li><span><b>Nomes:</b> botões só de ícone têm rótulo. O leitor de tela anuncia o que o botão faz, não o desenho.</span></li>
+        <li><span><b>Contraste:</b> teste Papel e Noturno. Texto secundário e estados de erro precisam continuar legíveis.</span></li>
+        <li><span><b>Texto a 125%:</b> nada deve cortar, sobrepor ou esconder o controle principal.</span></li>
+        <li><span><b>Estados:</b> toda falha nomeia o problema e o próximo passo. Nenhuma tela fica sem saída.</span></li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h2>Anotações</h2>
+      <p class="hint">O que confundiu, o que faltou, o que mudaria. Fica só neste navegador até você copiar.</p>
+      <textarea id="notes" placeholder="Ex.: em “Cadastrar”, não entendi a diferença entre acervo e biblioteca…"></textarea>
+      <div class="panel-actions">
+        <button type="button" class="labbtn dark" data-act="copiar">Copiar anotações</button>
+        <button type="button" class="labbtn" data-act="reiniciar">Reiniciar demonstração</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<button type="button" class="panel-toggle" data-act="painel" aria-label="Abrir roteiro e ajustes" aria-expanded="false">
+  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+
+<script>
+(() => {
+'use strict';
+
+/* ============================================================
+   Ícones — um único traço, 24×24
+   ============================================================ */
+const ICONS = {
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+  shelf:'<path d="M5 4h3v16H5zM10.5 4h3v16h-3z"/><path d="M16 6.2l2.9.8-4.2 14-2.9-.8z"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/>',
+  user:'<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-3.7 4-5.5 7.5-5.5s6.7 1.8 7.5 5.5"/>',
+  play:'<path d="M8 5.2l10.5 6.8L8 18.8z"/>',
+  pause:'<path d="M9 5v14M15 5v14"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 6.5"/>',
+  alert:'<path d="M12 4.5 3.2 20h17.6z"/><path d="M12 10v4.2M12 17.2h.01"/>',
+  download:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+  sliders:'<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>',
+  clock:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+  book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v18H6.5A2.5 2.5 0 0 0 4 23.5z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v18h4.5A2.5 2.5 0 0 1 20 23.5z"/>',
+  wave:'<path d="M4 10v4M8 6.5v11M12 8.5v7M16 4v16M20 9.5v5"/>',
+  close:'<path d="M6 6l12 12M18 6 6 18"/>',
+  right:'<path d="M9 5l7 7-7 7"/>',
+  left:'<path d="M15 5l-7 7 7 7"/>',
+  back15:'<path d="M11 6 4.5 12l6.5 6z"/><path d="M19.5 6v12"/>',
+  fwd15:'<path d="M13 6l6.5 6-6.5 6z"/><path d="M4.5 6v12"/>',
+  more:'<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>',
+  wifi:'<path d="M4 9.5a13 13 0 0 1 16 0M7 13a8.5 8.5 0 0 1 10 0M10 16.5a3.6 3.6 0 0 1 4 0"/><circle cx="12" cy="19.5" r=".9"/>',
+  plane:'<path d="M2.5 13.5 21 7l-3.5 8.5-4-1.5-2.5 4-1-4.5z"/>',
+  trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
+  cloud:'<path d="M7 18a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6 1.2A3.5 3.5 0 0 1 17 18z"/>',
+  sparkle:'<path d="M12 4.5l1.7 4.3 4.3 1.7-4.3 1.7L12 16.5l-1.7-4.3L6 10.5l4.3-1.7z"/>',
+  folder:'<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h3l2 2h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'
+};
+const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+
+/* ============================================================
+   Dados de exemplo — ilustrativos, nada persistido
+   ============================================================ */
+const COVER = {
+  gsv:'#6E3A2C', torto:'#2F4A3E', bras:'#3B4256', hora:'#6B5330',
+  cortico:'#4A3B52', quarto:'#5A4632', vidas:'#31424A', poncia:'#6D3B3B'
+};
+
+const books = [
+  { id:'gsv', title:'Grande Sertão: Veredas', author:'João Guimarães Rosa', year:1956,
+    status:'lendo', libs:['Clássicos','Devagar'],
+    file:{kind:'epub', size:'2,4 MB'},
+    rating:{narrativa:8, fluidez:7.5, ideia:9, impacto:8},
+    comment:'A travessia pede pausa. Volto sempre.',
+    point:{chapter:'Capítulo 3 · Travessia', sec:762, total:30000},
+    history:[{when:'começou em 12 de outubro', note:'releitura'}]
+  },
+  { id:'torto', title:'Torto Arado', author:'Itamar Vieira Junior', year:2019,
+    status:'concluido', libs:['Contemporâneos'],
+    file:{kind:'epub', size:'1,8 MB'},
+    rating:{narrativa:9, fluidez:8, ideia:9, impacto:10},
+    comment:'', point:null, history:[{when:'concluído em 3 de setembro', note:''}]
+  },
+  { id:'bras', title:'Memórias Póstumas de Brás Cubas', author:'Machado de Assis', year:1881,
+    status:'concluido', libs:['Clássicos'],
+    file:{kind:'epub', size:'1,1 MB'},
+    rating:{narrativa:8, fluidez:7, ideia:8, impacto:7},
+    comment:'', point:null, history:[{when:'concluído em 2025', note:'leitura fora do app'}]
+  },
+  { id:'hora', title:'A Hora da Estrela', author:'Clarice Lispector', year:1977,
+    status:'quero ler', libs:['Contemporâneos'],
+    file:{kind:'epub', size:'640 KB'},
+    rating:{}, comment:'', point:null, history:[]
+  },
+  { id:'cortico', title:'O Cortiço', author:'Aluísio Azevedo', year:1890,
+    status:'pausado', libs:['Clássicos'],
+    file:{kind:'pdf', size:'3,2 MB'},
+    rating:{narrativa:7, fluidez:6, ideia:7, impacto:6},
+    comment:'', point:{chapter:'Capítulo 9', sec:4210, total:18000},
+    history:[{when:'começou em 2 de agosto', note:''}]
+  },
+  { id:'quarto', title:'Quarto de Despejo', author:'Carolina Maria de Jesus', year:1960,
+    status:'quero ler', libs:[],
+    file:null, rating:{}, comment:'', point:null, history:[]
+  },
+  { id:'vidas', title:'Vidas Secas', author:'Graciliano Ramos', year:1938,
+    status:'abandonado', libs:['Devagar'],
+    file:{kind:'epub', size:'820 KB'},
+    rating:{narrativa:6, fluidez:5, ideia:7, impacto:6},
+    comment:'', point:null, history:[{when:'abandonado em julho', note:''}]
+  },
+  { id:'poncia', title:'Ponciá Vicêncio', author:'Conceição Evaristo', year:2003,
+    status:'concluido', libs:['Contemporâneos'],
+    file:null,
+    rating:{narrativa:9, fluidez:8, ideia:8, impacto:9},
+    comment:'Li em papel, fora do app.', point:null,
+    history:[{when:'concluído em 2024', note:'leitura fora do app'}]
+  }
+];
+
+const libraries = [
+  { name:'Clássicos', n:3 },
+  { name:'Contemporâneos', n:3 },
+  { name:'Devagar', n:2 },
+  { name:'Para o carro', n:2 }
+];
+
+const recs = [
+  { id:'r1', title:'Ponciá Vicêncio', author:'Conceição Evaristo', year:2003, cover:'#6D3B3B',
+    kind:'proxima', state:'new',
+    sinopse:'Uma mulher atravessa a vida carregando o nome e a história da família.',
+    porque:'Narrativa curta, em primeira pessoa, sobre memória — perto do que você marcou em Ideia e Impacto.',
+    tags:[['Edição em português (Brasil) verificada','ok'],['Sem spoilers','']] },
+  { id:'r2', title:'Quarto de Despejo', author:'Carolina Maria de Jesus', year:1960, cover:'#5A4632',
+    kind:'proxima', state:'new',
+    sinopse:'O diário de uma catadora na cidade de São Paulo, escrito entre 1955 e 1960.',
+    porque:'Você pediu algo curto e direto; o diário avança em cenas curtas, boa leitura de ônibus.',
+    tags:[['Edição em português (Brasil) verificada','ok']] },
+  { id:'r3', title:'Angústia', author:'Graciliano Ramos', year:1936, cover:'#31424A',
+    kind:'proxima', state:'new',
+    sinopse:'Um funcionário público narra, em primeira pessoa, o que não consegue dizer em voz alta.',
+    porque:'Primeira pessoa e memória, como em Torto Arado, mas com outro ritmo de frase.',
+    tags:[['Edição em português (Brasil) verificada','ok']] },
+  { id:'r4', title:'Um Defeito de Cor', author:'Ana Maria Gonçalves', year:2006, cover:'#6E3A2C',
+    kind:'ampliar', state:'new',
+    sinopse:'Uma mulher reconstitui a própria vida entre a África e o Brasil do século XIX.',
+    porque:'Para ampliar: narrativa longa e histórica, fora do que você costuma escolher.',
+    tags:[['Edição em português (Brasil) verificada','ok'],['Longo','']] },
+  { id:'r5', title:'A Paixão Segundo G.H.', author:'Clarice Lispector', year:1964, cover:'#4A3B52',
+    kind:'ampliar', state:'new',
+    sinopse:'Uma mulher entra no quarto da empregada e sai de lá com a percepção revirada.',
+    porque:'Para ampliar: fluxo de consciência, mais exigente que suas últimas leituras.',
+    tags:[['Edição em português (Brasil) verificada','ok'],['Idioma a confirmar','warn']] }
+];
+
+const CRITERIA = [
+  ['narrativa','Narrativa','construção e condução da história'],
+  ['fluidez','Fluidez','ritmo com que a leitura avança'],
+  ['ideia','Ideia','interesse e originalidade dos temas'],
+  ['impacto','Impacto','o quanto o livro marcou']
+];
+
+/* ============================================================
+   Estado — memória apenas
+   ============================================================ */
+const app = {
+  variant:'A',
+  stack:[{ screen:'home' }],
+  theme:'papel', scale:'1', reduce:false,
+  net:true, voice:true, pdfScan:false, failNext:false,
+  sheet:null, sheetOpener:null, toast:null,
+  playing:false, now:'gsv', speed:1.15, voiceName:'Alex',
+  draft:{}, done:new Set(), recs:recs.map(r => ({ ...r })),
+  recList:null, recsMade:false,
+  failAt:null, tick:null
+};
+
+const $ = s => document.querySelector(s);
+const bookById = id => books.find(b => b.id === id);
+const TABS = {
+  A:[['home','Início','home'],['acervo','Acervo','shelf'],['descobrir','Descobrir','compass'],['perfil','Perfil','user']],
+  B:[],
+  C:[['home','Estante','shelf'],['descobrir','Descobrir','compass'],['perfil','Perfil','user']]
+};
+const TITLES = {
+  home:'Início', acervo:'Acervo', descobrir:'Descobrir', perfil:'Perfil',
+  livro:'', cadastro:'Cadastrar livro', avaliar:'Avaliação', lista:'Recomendações',
+  leitor:'Narração', onboarding:'', bibliotecas:'Bibliotecas', ajustes:'Ajustes',
+  conversa:'Conversar com a IA', escolher:'O que ler agora', historico:'Histórico de leituras'
+};
+const isRoot = s => ['home','acervo','descobrir','perfil'].includes(s);
+
+function nota(r){
+  const vals = Object.values(r || {}).filter(v => typeof v === 'number');
+  if (!vals.length) return { n:null, count:0, txt:'sem avaliação' };
+  const m = vals.reduce((a,b) => a + b, 0) / vals.length;
+  const rounded = Math.floor(m * 10 + 0.5 + 1e-9) / 10;
+  const num = rounded.toLocaleString('pt-BR', { minimumFractionDigits:1, maximumFractionDigits:1 });
+  return { n:rounded, count:vals.length, txt:`${num} · ${vals.length}/4 critérios` };
+}
+const fmtTime = s => {
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return h ? `${h}h${String(m).padStart(2,'0')}` : `${m}:${String(s % 60).padStart(2,'0')}`;
+};
+const pct = b => b.point ? Math.min(100, Math.round(b.point.sec / b.point.total * 100)) : 0;
+const STATUS = { 'quero ler':'Quero ler', 'lendo':'Lendo', 'pausado':'Pausado', 'concluido':'Concluído', 'abandonado':'Abandonado' };
+
+function cover(b, size = 'md'){
+  return `<div class="cover ${size}" style="--c:${COVER[b.id] || '#6E3A2C'}" role="img" aria-label="Capa de ${b.title}">
+    <span class="ct">${b.title}</span><span class="ca">${b.author.split(' ').slice(-1)[0]}</span>
+  </div>`;
+}
+
+
+
+/* ============================================================
+   Render
+   ============================================================ */
+function current(){ return app.stack[app.stack.length - 1]; }
+
+function go(screen, params = {}){
+  const cur = current();
+  const c = $('#content');
+  if (c) cur.scroll = c.scrollTop;
+  if (screen === 'cadastro' && cur.screen !== 'cadastro'){
+    app.draft = { step:1, libs:[], status:'quero ler', q:'', ctx:app.draft.ctx || [] };
+  }
+  app.stack.push({ screen, ...params });
+  closeSheet(true);
+  render({ scroll:false, focus:true });
+}
+
+function back(){
+  if (app.stack.length > 1){
+    app.stack.pop();
+    closeSheet(true);
+    render({ restore:true, focus:true });
+  }
+}
+
+function root(tab){
+  app.stack = [{ screen:tab }];
+  closeSheet(true);
+  render({ scroll:false, focus:true });
+}
+
+function render(opts = {}){
+  const cur = current();
+  const prev = $('#content');
+  const keep = prev ? prev.scrollTop : 0;
+  const focusSig = opts.keepFocus ? sigOf(document.activeElement) : null;
+
+  $('#screen').innerHTML = view(cur);
+
+  const c = $('#content');
+  if (c){
+    if (opts.restore && cur.scroll) c.scrollTop = cur.scroll;
+    else if (opts.scroll === false) c.scrollTop = 0;
+    else c.scrollTop = keep;
+  }
+  if (opts.focus){
+    const h = c && c.querySelector('h1');
+    if (h){ h.tabIndex = -1; h.focus({ preventScroll:true }); }
+  }
+  if (focusSig){
+    const el = document.querySelector(focusSig);
+    if (el) el.focus({ preventScroll:true });
+  }
+  syncLab();
+}
+
+function sigOf(el){
+  if (!el || !el.dataset || !el.dataset.act) return null;
+  const d = el.dataset;
+  const parts = [`data-act="${d.act}"`];
+  ['id','v','tab','step','idx','screen','kind'].forEach(k => {
+    if (d[k] !== undefined) parts.push(`data-${k}="${d[k]}"`);
+  });
+  return `[${parts.join('][')}]`;
+}
+
+function view(cur){
+  const body = screens[cur.screen] ? screens[cur.screen](cur) : '<div class="pad"><p>tela ausente</p></div>';
+  const subnav = (app.variant === 'C' && isRoot(cur.screen))
+    ? `<nav aria-label="Navegação principal" style="display:flex;gap:8px;padding:0 20px 10px">${[
+        ['home','Estante'],['descobrir','Descobrir'],['perfil','Perfil']
+      ].map(([k,l]) => `<button class="chip" data-act="tab" data-tab="${k}" aria-pressed="${cur.screen === k}">${l}</button>`).join('')}</nav>`
+    : '';
+  return [
+    statusbar(),
+    appbar(cur),
+    subnav,
+    `<div class="content" id="content">${body}</div>`,
+    bottomChrome(cur),
+    app.sheet ? sheetHTML() : '',
+    app.toast ? toastHTML() : ''
+  ].join('');
+}
+
+function statusbar(){
+  return `<div class="statusbar" aria-hidden="true">
+    <span class="time">21:14</span>
+    <span class="right">
+      ${app.net ? ic('wifi','sm') : `<span class="tiny" style="font-weight:600">sem rede</span>${ic('plane','sm')}`}
+      <svg class="ic sm" viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="8" rx="2"/><path d="M20.5 11v2"/></svg>
+    </span>
+  </div>`;
+}
+
+function appbar(cur){
+  const root = isRoot(cur.screen);
+  let left = '', right = '', title = TITLES[cur.screen] || '';
+  if (cur.screen === 'livro') title = bookById(cur.id)?.title || '';
+  if (cur.screen === 'onboarding') return '';
+  if (!root){
+    left = `<button class="iconbtn" data-act="back" aria-label="Voltar">${ic('back')}</button>`;
+  } else if (app.variant === 'B'){
+    left = `<button class="iconbtn" data-act="drawer" aria-label="Abrir menu de navegação">${ic('menu')}</button>`;
+  }
+  if (cur.screen === 'acervo') right = `<button class="iconbtn" data-act="go" data-screen="cadastro" aria-label="Cadastrar livro">${ic('plus')}</button>`;
+  if (cur.screen === 'home' && app.variant !== 'A') title = 'VoxLibris';
+  if (cur.screen === 'home' && app.variant === 'A') title = 'Início';
+  if (cur.screen === 'descobrir') right = `<button class="iconbtn" data-act="go" data-screen="perfil" aria-label="Perfil do leitor">${ic('user')}</button>`;
+  if (cur.screen === 'perfil') right = `<button class="iconbtn" data-act="go" data-screen="ajustes" aria-label="Ajustes">${ic('sliders')}</button>`;
+  return `<header class="appbar">${left}<h2>${title}</h2>${right}</header>`;
+}
+
+function bottomChrome(cur){
+  if (cur.screen === 'onboarding') return '';
+  const parts = [];
+  const showPlayer = app.now && cur.screen !== 'leitor';
+  if (showPlayer) parts.push(playbar());
+  if (isRoot(cur.screen)){
+    if (app.variant === 'A') parts.push(tabbar('A'));
+  }
+  return parts.join('');
+}
+
+function tabbar(variant){
+  const tabs = TABS[variant];
+  return `<nav class="tabbar" aria-label="Navegação principal">${tabs.map(([key,label,icon]) => {
+    const active = current().screen === key;
+    return `<button class="tab" data-act="tab" data-tab="${key}"${active ? ' aria-current="page"' : ''}>
+      ${ic(icon)}<span>${label}</span></button>`;
+  }).join('')}</nav>`;
+}
+
+function playbar(){
+  const b = bookById(app.now);
+  if (!b) return '';
+  return `<div class="playbar">
+    <button class="pm" data-act="go" data-screen="leitor" aria-label="Abrir narração de ${b.title}">
+      <p class="pt">${b.title}</p>
+      <p class="ps">${b.point ? b.point.chapter + ' · ' + fmtTime(b.point.sec) : 'não iniciado'}</p>
+    </button>
+    <button class="pbtn" data-act="mini-toggle" aria-label="${app.playing ? 'Pausar' : 'Continuar'} narração">
+      ${app.playing ? ic('pause','sm') : ic('play','sm')}
+    </button>
+  </div>`;
+}
+
+function toastHTML(){
+  const err = app.toastKind === 'err';
+  return `<div class="toast${app.sheet ? ' top' : ''}${err ? ' err' : ''}" role="${err ? 'alert' : 'status'}"><div class="u">${ic(err ? 'alert' : 'check','sm')}<span>${app.toast}</span></div></div>`;
+}
+
+let toastTimer = null;
+function toast(msg, kind){
+  app.toast = msg;
+  app.toastKind = kind || 'ok';
+  const screen = document.getElementById('screen');
+  let t = document.querySelector('.toast');
+  if (!t && screen){
+    const wrap = document.createElement('div');
+    wrap.innerHTML = toastHTML();
+    t = wrap.firstElementChild;
+    screen.appendChild(t);
+  }
+  if (t){
+    const err = app.toastKind === 'err';
+    t.classList.toggle('top', !!app.sheet);
+    t.classList.toggle('err', err);
+    t.setAttribute('role', err ? 'alert' : 'status');
+    const span = t.querySelector('.u span');
+    if (span) span.textContent = msg;
+    const icon = t.querySelector('.u .ic');
+    if (icon) icon.outerHTML = ic(err ? 'alert' : 'check','sm');
+  }
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    app.toast = null;
+    const el = document.querySelector('.toast');
+    if (el) el.remove();
+  }, 2800);
+}
+
+/* ============================================================
+   Telas — início (três variantes)
+   ============================================================ */
+function homeA(){
+  const b = bookById('gsv');
+  const novas = app.recs.filter(r => r.state === 'new').length;
+  return `<div class="pad">
+    <h1 class="h1">Boa noite</h1>
+    <p class="lead">Você parou no capítulo 3 de <em>Grande Sertão: Veredas</em>.</p>
+
+    <article class="hero">
+      <div style="display:flex;gap:14px;align-items:flex-start">
+        ${cover(b,'md')}
+        <div style="flex:1;min-width:0">
+          <p class="row-title" style="font-family:var(--serif);font-size:1.06em">${b.title}</p>
+          <p class="row-sub">${b.author} · ${fmtTime(b.point.sec)} de ${fmtTime(b.point.total)}</p>
+          <div class="progress" style="margin-top:12px"><i style="width:${pct(b)}%"></i></div>
+          <p class="tiny muted" style="margin:6px 0 0">Ponto de leitura salvo</p>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:14px">
+        <button class="btn primary" data-act="go" data-screen="leitor">Continuar ouvindo</button>
+        <button class="btn" data-act="go" data-screen="livro" data-id="gsv">Ver livro</button>
+      </div>
+    </article>
+
+    <h2 class="h2">Suas bibliotecas</h2>
+    <div class="shelf">
+      ${libraries.slice(0,3).map(l => `<button class="card" data-act="go" data-screen="acervo">
+        <span class="n">${l.n}</span><span class="t">${l.name}</span></button>`).join('')}
+    </div>
+
+    <h2 class="h2">Para você</h2>
+    ${app.net
+      ? `<button class="row" data-act="go" data-screen="descobrir">
+          <span class="row-main"><span class="row-title">${novas} sugestões esperando</span>
+          <span class="row-sub">3 próximas do seu gosto, 2 para ampliar</span></span>
+          <span class="row-end">${ic('right','sm')}</span>
+        </button>`
+      : `<div class="note warn">${ic('wifi','sm')}<div><strong>Sem internet</strong>
+          Suas listas continuam aqui. Pedir novas sugestões precisa de conexão.</div></div>`}
+
+    <h2 class="h2">Começar algo</h2>
+    <button class="row" data-act="go" data-screen="cadastro">
+      <span class="row-main"><span class="row-title">Cadastrar um livro</span>
+      <span class="row-sub">Com ou sem arquivo</span></span>
+      <span class="row-end">${ic('plus','sm')}</span>
+    </button>
+    <button class="row" data-act="go" data-screen="escolher">
+      <span class="row-main"><span class="row-title">O que ler agora</span>
+      <span class="row-sub">Escolher entre o que já está no acervo</span></span>
+      <span class="row-end">${ic('right','sm')}</span>
+    </button>
+  </div>`;
+}
+
+function homeB(){
+  const b = bookById('gsv');
+  const semNota = books.filter(x => nota(x.rating).n === null).length;
+  return `<div class="pad">
+    <h1 class="h1">Sua mesa</h1>
+    <p class="lead">Um livro aberto e quatro coisas por fazer.</p>
+
+    <article class="hero">
+      <div style="display:flex;gap:16px">
+        ${cover(b,'lg')}
+        <div style="flex:1;min-width:0">
+          <p class="row-title" style="font-family:var(--serif);font-size:1.1em">${b.title}</p>
+          <p class="row-sub">${b.author}</p>
+          <p class="small" style="font-family:var(--serif);font-style:italic;color:var(--muted);margin:12px 0 0;line-height:1.45">
+            “O sertão é do tamanho do mundo.”</p>
+          <p class="tiny muted" style="margin:10px 0 0">${b.point.chapter} · ${fmtTime(b.point.sec)} de ${fmtTime(b.point.total)}</p>
+        </div>
+      </div>
+      <button class="btn primary wide" style="margin-top:16px" data-act="go" data-screen="leitor">Continuar ouvindo</button>
+    </article>
+
+    <h2 class="h2">O que fazer agora</h2>
+    <div class="card" style="padding:4px 16px">
+      <button class="row" data-act="go" data-screen="cadastro">
+        <span class="row-end">${ic('plus','sm')}</span>
+        <span class="row-main"><span class="row-title">Cadastrar livro</span>
+        <span class="row-sub">2 livros no acervo ainda sem arquivo</span></span>
+      </button>
+      <button class="row" data-act="go" data-screen="bibliotecas">
+        <span class="row-end">${ic('shelf','sm')}</span>
+        <span class="row-main"><span class="row-title">Organizar bibliotecas</span>
+        <span class="row-sub">${libraries.length} bibliotecas · ${libraries.reduce((a,l)=>a+l.n,0)} livros guardados</span></span>
+      </button>
+      <button class="row" data-act="go" data-screen="acervo">
+        <span class="row-end">${ic('clock','sm')}</span>
+        <span class="row-main"><span class="row-title">Avaliar um livro</span>
+        <span class="row-sub">${semNota} sem nota geral</span></span>
+      </button>
+      <button class="row" data-act="go" data-screen="descobrir">
+        <span class="row-end">${ic('compass','sm')}</span>
+        <span class="row-main"><span class="row-title">Pedir uma recomendação</span>
+        <span class="row-sub">${app.recs.filter(r=>r.state==='new').length} sugestões na lista atual</span></span>
+      </button>
+    </div>
+
+    <h2 class="h2">Recentes</h2>
+    ${books.slice(1,4).map(bookRow).join('')}
+  </div>`;
+}
+
+function homeC(){
+  const filtro = current().filter || 'lendo';
+  const list = filtro === 'todos' ? books : books.filter(x => x.status === filtro);
+  return `<div class="pad" style="padding-top:10px">
+    <h1 class="h1">Estante</h1>
+    <p class="lead">${books.length} livros · ${libraries.length} bibliotecas</p>
+    <div class="chiprow">
+      ${[['lendo','Lendo'],['quero ler','Quero ler'],['concluido','Concluído'],['todos','Todos']].map(([k,l]) =>
+        `<button class="chip" data-act="filtro" data-id="${k}" aria-pressed="${filtro===k}">${l}</button>`).join('')}
+      <button class="chip" data-act="go" data-screen="bibliotecas">Bibliotecas</button>
+    </div>
+    ${list.length ? list.map(bookRow).join('') : `<p class="muted small">Nada neste filtro.</p>`}
+    <button class="btn wide" style="margin-top:20px" data-act="go" data-screen="cadastro">${ic('plus','sm')} Cadastrar livro</button>
+  </div>`;
+}
+
+function bookRow(b){
+  const n = nota(b.rating);
+  return `<button class="row" data-act="go" data-screen="livro" data-id="${b.id}">
+    ${cover(b,'sm')}
+    <span class="row-main">
+      <span class="row-title">${b.title}</span>
+      <span class="row-sub">${b.author}</span>
+      <span class="row-sub" style="margin-top:5px">
+        <span class="tag" style="margin-right:6px">${STATUS[b.status]}</span>${n.n === null ? 'sem avaliação' : n.txt}
+      </span>
+    </span>
+    <span class="row-end">${ic('right','sm')}</span>
+  </button>`;
+}
+
+/* ============================================================
+   Acervo, bibliotecas, livro
+   ============================================================ */
+function acervo(cur){
+  const filtro = cur.filter || 'todos';
+  const list = filtro === 'todos' ? books : books.filter(b => b.status === filtro);
+  const semArquivo = books.filter(b => !b.file).length;
+  return `<div class="pad">
+    <h1 class="h1">Acervo</h1>
+    <p class="lead">${books.length} livros · ${semArquivo} sem arquivo de leitura</p>
+    <div class="chiprow">
+      ${[['todos','Todos'],['lendo','Lendo'],['quero ler','Quero ler'],['concluido','Concluído'],['pausado','Pausado']].map(([k,l]) =>
+        `<button class="chip" data-act="filtro-acervo" data-id="${k}" aria-pressed="${filtro===k}">${l}</button>`).join('')}
+    </div>
+    ${list.map(bookRow).join('')}
+    <button class="btn wide" style="margin-top:22px" data-act="go" data-screen="cadastro">${ic('plus','sm')} Cadastrar livro</button>
+  </div>`;
+}
+
+function bibliotecas(){
+  return `<div class="pad">
+    <h1 class="h1">Bibliotecas</h1>
+    <p class="lead">Coleções temáticas. O livro fica no acervo mesmo fora delas.</p>
+    ${libraries.map(l => `<button class="row" data-act="toast" data-msg="Abrindo ${l.name}">
+      <span class="row-end">${ic('folder','sm')}</span>
+      <span class="row-main"><span class="row-title">${l.name}</span>
+      <span class="row-sub">${l.n} ${l.n === 1 ? 'livro' : 'livros'}</span></span>
+      <span class="row-end">${ic('right','sm')}</span>
+    </button>`).join('')}
+    <button class="btn wide" style="margin-top:20px" data-act="sheet" data-kind="nova-biblioteca">${ic('plus','sm')} Nova biblioteca</button>
+    <p class="tiny muted" style="margin-top:16px">Excluir uma biblioteca não exclui os livros nem as avaliações.</p>
+  </div>`;
+}
+
+function livro(cur){
+  const b = bookById(cur.id);
+  const n = nota(b.rating);
+  const p = b.point;
+  return `<div class="pad">
+    <div style="display:flex;gap:16px;margin:10px 0 20px">
+      ${cover(b,'lg')}
+      <div style="flex:1;min-width:0">
+        <h1 class="h1" style="font-size:1.3em;margin:0 0 6px">${b.title}</h1>
+        <p class="meta">${b.author} · ${b.year}</p>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="chip" data-act="sheet" data-kind="estado" data-id="${b.id}">${STATUS[b.status]} ${ic('sliders','sm')}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="nota">
+      <b>${n.n === null ? '—' : n.n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}</b>
+      <span>${n.n === null ? 'sem avaliação' : `${n.count}/4 critérios preenchidos`}</span>
+    </div>
+    <div class="btn-row" style="margin-top:10px">
+      <button class="btn" data-act="go" data-screen="avaliar" data-id="${b.id}">${n.n === null ? 'Avaliar' : 'Revisar avaliação'}</button>
+      ${b.file
+        ? `<button class="btn primary" data-act="go" data-screen="leitor">${b.status === 'lendo' ? 'Continuar ouvindo' : 'Ouvir'}</button>`
+        : `<button class="btn primary" data-act="sheet" data-kind="arquivo" data-id="${b.id}">Adicionar arquivo</button>`}
+    </div>
+
+    <h2 class="h2">Onde você parou</h2>
+    ${p ? `<div class="card" style="padding:14px 16px">
+      <p class="row-title" style="font-size:.92em">${p.chapter}</p>
+      <p class="row-sub">${fmtTime(p.sec)} de ${fmtTime(p.total)} · ponto salvo neste arquivo</p>
+      <div class="progress" style="margin-top:10px"><i style="width:${pct(b)}%"></i></div>
+    </div>` : `<p class="small muted">Sem ponto de leitura. Abrir o arquivo não inicia uma leitura sozinho.</p>`}
+
+    <h2 class="h2">Bibliotecas</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${b.libs.length ? b.libs.map(l => `<span class="chip plain">${l}</span>`).join('') : '<span class="small muted">Em nenhuma biblioteca</span>'}
+      <button class="chip" data-act="sheet" data-kind="bibliotecas" data-id="${b.id}">Organizar</button>
+    </div>
+
+    <h2 class="h2">Arquivo</h2>
+    ${b.file ? `<div class="card" style="padding:12px 16px;display:flex;gap:12px;align-items:center">
+        ${ic('book','sm')}
+        <div style="flex:1"><p class="row-title" style="font-size:.9em">${b.file.kind.toUpperCase()} · ${b.file.size}</p>
+        <p class="row-sub">Cópia guardada pelo aplicativo</p></div>
+        <button class="btn sm" data-act="toast" data-msg="Arquivo preservado ao sair da biblioteca">Manter</button>
+      </div>`
+      : `<div class="note">${ic('book','sm')}<div><strong>Sem arquivo</strong>
+          O cadastro, a avaliação e o histórico valem sem arquivo. Adicione um EPUB ou PDF para ouvir.</div></div>`}
+
+    <h2 class="h2">Histórico de leituras</h2>
+    ${b.history.length ? b.history.map(h => `<p class="small" style="margin:0 0 8px;color:var(--muted)">${h.when}${h.note ? ' · ' + h.note : ''}</p>`).join('')
+      : '<p class="small muted">Nenhuma leitura registrada.</p>'}
+    <button class="btn ghost" style="padding:0;margin-top:8px" data-act="toast" data-msg="Registro de leitura feito fora do app">Registrar leitura fora do app</button>
+  </div>`;
+}
+
+
+
+/* ============================================================
+   Cadastro — três passos no mesmo lugar
+   ============================================================ */
+const RESULTS = [
+  { title:'Torto Arado', author:'Itamar Vieira Junior', year:2019, publisher:'Todavia', dup:'torto' },
+  { title:'Salvar o Fogo', author:'Itamar Vieira Junior', year:2023, publisher:'Todavia' },
+  { title:'O Avesso da Pele', author:'Jeferson Tenório', year:2020, publisher:'Companhia das Letras' }
+];
+
+function cadastro(){
+  const d = app.draft;
+  const step = d.step || 1;
+
+  if (step === 1){
+    return `<div class="pad">
+      <h1 class="h1">Cadastrar livro</h1>
+      <p class="lead">Busque na internet para trazer capa e dados. Sem conexão, o cadastro manual continua valendo.</p>
+      <div class="field-block">
+        <label class="label" for="q">Título ou autor</label>
+        <input class="field" id="q" value="${d.q || ''}" placeholder="Ex.: Torto Arado" autocomplete="off">
+      </div>
+      <button class="btn primary wide" data-act="buscar"${app.net ? '' : ' disabled'}>${ic('search','sm')} Buscar na internet</button>
+      ${!app.net ? `<div class="note warn" style="margin-top:14px">${ic('wifi','sm')}<div>
+        <strong>Sem internet</strong>Você pode cadastrar só com título e autor. Capa e sinopse ficam para depois, e nada do que você já corrigiu é substituído.</div></div>` : ''}
+
+      ${d.results ? `<h2 class="h2">Correspondências</h2>
+        <p class="small muted" style="margin-top:-4px">Escolha uma para revisar. Nada é salvo ainda.</p>
+        ${d.results.map((r,i) => `<button class="row" data-act="usar-resultado" data-idx="${i}">
+          <span class="row-main"><span class="row-title">${r.title}</span>
+          <span class="row-sub">${r.author} · ${r.year} · ${r.publisher}</span>
+          ${r.dup ? '<span class="row-sub" style="color:var(--warn);margin-top:4px">Já existe um cadastro parecido</span>' : ''}</span>
+          <span class="row-end">${ic('right','sm')}</span>
+        </button>`).join('')}` : ''}
+
+      <div style="display:flex;align-items:center;gap:12px;margin:26px 0 18px">
+        <span style="flex:1;height:1px;background:var(--rule)"></span>
+        <span class="tiny muted">ou</span>
+        <span style="flex:1;height:1px;background:var(--rule)"></span>
+      </div>
+      <button class="btn wide" data-act="manual">Cadastrar manualmente</button>
+    </div>`;
+  }
+
+  if (step === 2){
+    return `<div class="pad">
+      <h1 class="h1">Dados do livro</h1>
+      <p class="lead">Revise o que veio da busca. Tudo pode ser corrigido depois.</p>
+      ${d.dupWarning ? `<div class="note warn" style="margin-bottom:16px">${ic('alert','sm')}<div>
+        <strong>Possível duplicata</strong>“${d.title}” já está no acervo. Você decide se cadastra de novo.</div></div>` : ''}
+      <div class="field-block"><label class="label" for="f-title">Título</label>
+        <input class="field" id="f-title" value="${d.title || ''}"></div>
+      <div class="field-block"><label class="label" for="f-author">Autor</label>
+        <input class="field" id="f-author" value="${d.author || ''}" placeholder="Autor desconhecido"></div>
+      <div class="field-block"><label class="label" for="f-year">Ano (opcional)</label>
+        <input class="field" id="f-year" value="${d.year || ''}" inputmode="numeric"></div>
+
+      <h2 class="h2">Arquivo para leitura</h2>
+      ${d.file ? `<div class="card" style="display:flex;gap:12px;align-items:center">
+          ${ic('book','sm')}
+          <div style="flex:1"><p class="row-title" style="font-size:.9em">${d.file.kind.toUpperCase()} · ${d.file.size}</p>
+          <p class="row-sub">${d.file.kind === 'pdf' ? 'PDF com texto' : 'EPUB'}</p></div>
+          <button class="btn sm" data-act="sheet" data-kind="arquivo">Trocar</button>
+        </div>`
+        : `<p class="small muted" style="margin:0 0 12px">Opcional. Um livro sem arquivo continua no acervo, pode ser avaliado e entra nas recomendações.</p>
+          <div class="btn-row">
+            <button class="btn" data-act="sheet" data-kind="arquivo">Importar EPUB ou PDF</button>
+            <button class="btn ghost" data-act="sem-arquivo">Agora não</button>
+          </div>`}
+
+      ${d.error === 'incompativel' ? `<div class="note danger" style="margin-top:14px">${ic('alert','sm')}<div>
+        <strong>Este PDF não tem texto</strong>Parece digitalizado (imagem de página). Dá para guardar o cadastro, mas não para narrar.
+        <div class="btn-row" style="margin-top:12px">
+          <button class="btn sm" data-act="sheet" data-kind="arquivo">Escolher outro arquivo</button>
+          <button class="btn sm ghost" data-act="sem-arquivo">Cadastrar sem arquivo</button>
+        </div></div></div>` : ''}
+
+      <button class="btn primary wide" style="margin-top:24px" data-act="cadastro-passo3">Continuar</button>
+    </div>`;
+  }
+
+  return `<div class="pad">
+    <h1 class="h1">Onde guardar</h1>
+    <p class="lead">${d.title || 'Este livro'} entra no acervo. As bibliotecas são opcionais e não mudam a avaliação.</p>
+
+    <h2 class="h2" style="margin-top:8px">Bibliotecas</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${libraries.map(l => `<button class="chip" data-act="draft-lib" data-id="${l.name}" aria-pressed="${d.libs.includes(l.name)}">${l.name}</button>`).join('')}
+      <button class="chip" data-act="sheet" data-kind="nova-biblioteca">${ic('plus','sm')} Nova</button>
+    </div>
+
+    <h2 class="h2">Estado de leitura</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${Object.entries(STATUS).map(([k,l]) => `<button class="chip" data-act="draft-status" data-id="${k}" aria-pressed="${d.status===k}">${l}</button>`).join('')}
+    </div>
+
+    <div class="note" style="margin-top:24px">${ic('check','sm')}<div>
+      <strong>${d.title || 'Livro'} · ${d.author || 'autor desconhecido'}</strong>
+      ${d.file ? 'Com arquivo ' + d.file.kind.toUpperCase() : 'Sem arquivo'} · ${STATUS[d.status]}</div></div>
+
+    <button class="btn primary wide" style="margin-top:18px" data-act="salvar-livro">Salvar no acervo</button>
+  </div>`;
+}
+
+/* ============================================================
+   Avaliação
+   ============================================================ */
+function avaliar(cur){
+  const b = bookById(cur.id);
+  const n = nota(b.rating);
+  return `<div class="pad">
+    <h1 class="h1">Avaliar</h1>
+    <p class="lead">${b.title} · ${STATUS[b.status]}. Cada critério é opcional: vazio não é zero.</p>
+
+    <div class="card" style="padding:4px 16px">
+      ${CRITERIA.map(([key,name,desc]) => {
+        const v = b.rating[key];
+        return `<div class="rate-row">
+          <div class="rate-name">${name}<span class="tiny muted" style="display:block;font-weight:400">${desc}</span></div>
+          <input type="range" min="0" max="10" step="0.5" value="${v === undefined ? 0 : v}"
+            data-crit="${key}" aria-label="${name}: ${v === undefined ? 'sem nota' : v.toLocaleString('pt-BR')}"
+            aria-valuetext="${v === undefined ? 'sem nota' : v.toLocaleString('pt-BR')}">
+          <output class="rate-val" data-out="${key}">${v === undefined ? '—' : v.toLocaleString('pt-BR')}</output>
+          <button class="iconbtn" style="width:44px;height:44px" data-act="limpar-criterio" data-id="${key}"
+            aria-label="Limpar nota de ${name}"${v === undefined ? ' disabled' : ''}>${ic('close','sm')}</button>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="nota" id="nota-live" aria-live="polite" style="margin-top:14px">
+      <b>${n.n === null ? '—' : n.n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}</b>
+      <span id="nota-sub">${n.n === null ? 'sem avaliação' : `${n.count}/4 critérios preenchidos`}</span>
+    </div>
+    <p class="tiny muted" style="margin:8px 0 20px">Média apenas dos critérios preenchidos, todos com o mesmo peso.</p>
+
+    <label class="label" for="comentario">Comentário (opcional)</label>
+    <textarea class="field" id="comentario" placeholder="O que ficou com você?">${b.comment || ''}</textarea>
+
+    <button class="btn primary wide" style="margin-top:18px" data-act="salvar-avaliacao" data-id="${b.id}">Salvar avaliação</button>
+  </div>`;
+}
+
+/* ============================================================
+   Recomendações
+   ============================================================ */
+function descobrir(){
+  if (!app.recsMade){
+    return `<div class="pad">
+      <h1 class="h1">Descobrir</h1>
+      <p class="lead">Cinco sugestões por pedido: três próximas do seu gosto e duas para ampliar. Só quando você pedir.</p>
+      ${!app.net ? `<div class="note warn" style="margin-bottom:18px">${ic('wifi','sm')}<div>
+        <strong>Sem internet</strong>Gerar uma lista precisa de conexão. Sua última lista, se houver, continua disponível.</div></div>` : ''}
+      <h2 class="h2" style="margin-top:8px">Contexto deste pedido</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${['Algo curto','Para o carro','Parecido com Torto Arado','Sem terror','Sem spoilers'].map(t =>
+          `<button class="chip" data-act="ctx" data-id="${t}" aria-pressed="${(app.draft.ctx||[]).includes(t)}">${t}</button>`).join('')}
+      </div>
+      <div class="note" style="margin-top:22px">${ic('sparkle','sm')}<div>
+        <strong>O que será enviado</strong>Seu perfil e os dados deste pedido. Nunca o texto dos livros. Estimativa de custo antes de enviar.</div></div>
+      <button class="btn primary wide" style="margin-top:16px" data-act="pedir"${app.net ? '' : ' disabled'}>Pedir 5 sugestões</button>
+      <button class="btn ghost wide" style="margin-top:8px" data-act="toast" data-msg="Listas anteriores ficam no histórico">Ver listas anteriores</button>
+    </div>`;
+  }
+
+  const newOnes = app.recs.filter(r => r.state === 'new');
+  const saved = app.recs.filter(r => r.state === 'saved');
+  const later = app.recs.filter(r => r.state === 'later');
+  return `<div class="pad">
+    <h1 class="h1">Cinco sugestões</h1>
+    <p class="lead">3 próximas do seu gosto · 2 para ampliar repertório. Apresentação sem spoilers.</p>
+    ${!app.net ? `<div class="note" style="margin-bottom:16px">${ic('cloud','sm')}<div>
+      <strong>Sem internet</strong>Esta lista foi gerada antes e continua aqui. Pedir outra exige conexão.</div></div>` : ''}
+
+    ${newOnes.length ? newOnes.map(recCard).join('') : `<p class="small muted">Todas as sugestões desta lista já foram respondidas.</p>`}
+
+    ${later.length ? `<h2 class="h2">Adiadas (${later.length})</h2>
+      <p class="tiny muted" style="margin-top:-4px">“Agora não” não quer dizer desinteresse. Ficam recuperáveis.</p>
+      ${later.map(r => `<div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
+        ${cover(r,'sm')}<div style="flex:1"><p class="row-title" style="font-size:.9em">${r.title}</p>
+        <p class="row-sub">${r.author}</p></div>
+        <button class="btn sm" data-act="rec-voltar" data-id="${r.id}">Reconsiderar</button></div>`).join('')}` : ''}
+
+    ${saved.length ? `<h2 class="h2">No acervo</h2>
+      ${saved.map(r => `<p class="small" style="margin:0 0 6px">${r.title} <span class="muted">· quero ler</span></p>`).join('')}` : ''}
+
+    <button class="btn wide" style="margin-top:22px" data-act="nova-lista">Pedir outra lista</button>
+    <button class="btn ghost wide" style="margin-top:6px" data-act="go" data-screen="perfil">Ajustar meu perfil</button>
+  </div>`;
+}
+
+function recCard(r){
+  return `<article class="card" style="margin-bottom:12px;padding:16px">
+    <div style="display:flex;gap:12px">
+      ${cover(r,'sm')}
+      <div style="flex:1;min-width:0">
+        <p class="row-title">${r.title}</p>
+        <p class="row-sub">${r.author} · ${r.year}</p>
+        <p class="small" style="margin:10px 0 8px;line-height:1.45">${r.sinopse}</p>
+        <p class="tiny" style="margin:0;color:var(--muted);line-height:1.45"><b style="color:var(--ink)">Por que esta:</b> ${r.porque}</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+          ${r.tags.map(([t,k]) => `<span class="tag ${k}">${t}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn sm primary" data-act="sheet" data-kind="rec-libs" data-id="${r.id}">Quero ler</button>
+      <button class="btn sm" data-act="rec-agora-nao" data-id="${r.id}">Agora não</button>
+      <button class="iconbtn" style="width:38px;height:38px" data-act="sheet" data-kind="rec-mais" data-id="${r.id}" aria-label="Mais opções para ${r.title}">${ic('more','sm')}</button>
+    </div>
+  </article>`;
+}
+
+/* ============================================================
+   Leitor
+   ============================================================ */
+function leitor(){
+  const b = bookById(app.now);
+  const p = b.point || { chapter:'Início', sec:0, total:30000 };
+  const voiceMissing = app.voiceName === 'Alex' && !app.voice;
+  const falhou = app.failAt !== null;
+  return `<div class="pad">
+    <h1 class="h1" style="font-size:1.25em;text-align:center;margin-top:4px">${b.title}</h1>
+    <p class="meta" style="text-align:center;margin:0 0 22px">${p.chapter} · narração local</p>
+
+    <div class="progress"><i style="width:${pct({point:p})}%"></i></div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px" class="meta">
+      <span id="ptime">${fmtTime(p.sec)}</span><span>${fmtTime(p.total)}</span>
+    </div>
+
+    ${voiceMissing ? `<div class="note warn" style="margin-top:18px">${ic('download','sm')}<div>
+      <strong>Alex ainda não está neste aparelho</strong>Baixe a voz uma vez, de preferência no Wi-Fi. A narração funciona offline depois disso.
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn sm" data-act="baixar-voz"${app.net ? '' : ' disabled'}>Baixar Alex</button>
+        <button class="btn sm ghost" data-act="usar-santa">Usar Santa agora</button>
+      </div>
+      ${!app.net ? '<p class="tiny muted" style="margin:8px 0 0">Sem internet: o download fica para quando houver conexão.</p>' : ''}
+    </div></div>` : ''}
+
+    ${falhou ? `<div class="note danger" style="margin-top:18px">${ic('alert','sm')}<div>
+      <strong>A narração parou em ${fmtTime(app.failAt)}</strong>O ponto de leitura foi salvo. Nada foi perdido.
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn sm" data-act="retomar">Retomar daqui</button>
+      </div></div></div>` : ''}
+
+    <div class="player-controls" style="margin:30px 0">
+      <button class="sbtn" data-act="pular" data-id="-15" aria-label="Voltar 15 segundos">${ic('back15')}</button>
+      <button class="pbtn lg" data-act="play" aria-label="${app.playing ? 'Pausar' : 'Iniciar'} narração"${voiceMissing ? ' disabled' : ''}>
+        ${app.playing ? ic('pause') : ic('play')}
+      </button>
+      <button class="sbtn" data-act="pular" data-id="15" aria-label="Avançar 15 segundos">${ic('fwd15')}</button>
+    </div>
+
+    <div class="player-big">
+      <div>
+        <p class="label" style="display:flex;justify-content:space-between">
+          <span>Voz</span><span class="tiny muted" style="font-weight:500">${voiceMissing ? 'Alex indisponível' : 'preferida: Alex'}</span></p>
+        <div class="seg-voice">
+          ${[['Alex','natural'],['Santa','mais grave'],['Dora','feminina']].map(([v,d]) =>
+            `<button data-act="voz" data-id="${v}" aria-pressed="${app.voiceName===v}">${v}<small>${v==='Alex' && !app.voice ? 'não instalada' : d}</small></button>`).join('')}
+        </div>
+        <button class="btn ghost" style="padding:0;margin-top:8px;font-size:.82em" data-act="toast" data-msg="Amostra de voz reproduzida">Ouvir amostra</button>
+      </div>
+
+      <div>
+        <p class="label">Velocidade</p>
+        <div class="speed">
+          <input type="range" id="speed" min="0.9" max="2" step="0.05" value="${app.speed}"
+            aria-label="Velocidade da narração" aria-valuetext="${app.speed.toLocaleString('pt-BR')} vezes">
+          <output id="speed-out">${app.speed.toLocaleString('pt-BR',{minimumFractionDigits:2})}×</output>
+        </div>
+        <p class="tiny muted" style="margin:6px 0 0">Preferência em 1,15×. O ajuste vai até 2×.</p>
+      </div>
+
+      <div>
+        <p class="label">Ponto de leitura</p>
+        <input type="range" id="ponto" min="0" max="${p.total}" step="30" value="${p.sec}"
+          aria-label="Ponto de leitura" aria-valuetext="${fmtTime(p.sec)} de ${fmtTime(p.total)}" style="width:100%">
+        <div style="display:flex;justify-content:space-between;margin-top:6px" class="meta">
+          <span>${p.chapter}</span><span>${fmtTime(p.total)}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:24px">
+      <button class="btn" data-act="go" data-screen="livro" data-id="${b.id}">Ver livro</button>
+      <button class="btn" data-act="go" data-screen="ajustes">Ajustes</button>
+    </div>
+    <p class="tiny muted" style="margin-top:16px;text-align:center">A narração continua com a tela apagada e sai pelo Bluetooth do carro.</p>
+  </div>`;
+}
+
+/* ============================================================
+   Escolher leitura, perfil, conversa
+   ============================================================ */
+function escolher(){
+  const cands = [bookById('cortico'), bookById('hora'), bookById('quarto')];
+  return `<div class="pad">
+    <h1 class="h1">O que ler agora</h1>
+    <p class="lead">Do seu acervo, não do catálogo. Releitura só aparece se você pedir.</p>
+    <button class="row" data-act="go" data-screen="leitor">
+      ${cover(bookById('gsv'),'sm')}
+      <span class="row-main"><span class="row-title">Continuar Grande Sertão</span>
+      <span class="row-sub">${fmtTime(bookById('gsv').point.sec)} de ${fmtTime(bookById('gsv').point.total)}</span></span>
+      <span class="row-end">${ic('play','sm')}</span>
+    </button>
+    <h2 class="h2">Começar outro</h2>
+    ${cands.map(b => `<button class="row" data-act="go" data-screen="livro" data-id="${b.id}">
+      ${cover(b,'sm')}
+      <span class="row-main"><span class="row-title">${b.title}</span>
+      <span class="row-sub">${STATUS[b.status]}${b.point ? ' · parou em ' + fmtTime(b.point.sec) : ' · ainda não aberto'}</span></span>
+      <span class="row-end">${ic('right','sm')}</span>
+    </button>`).join('')}
+    <div class="note" style="margin-top:18px">${ic('sparkle','sm')}<div>
+      <strong>Por que estes</strong>Quero ler e pausados do seu acervo. Sem análise do perfil e sem internet.</div></div>
+  </div>`;
+}
+
+function perfil(){
+  return `<div class="pad">
+    <h1 class="h1">Perfil do leitor</h1>
+    <p class="lead">Preferências declaradas valem mais que as inferidas. A IA não altera suas notas.</p>
+
+    <h2 class="h2" style="margin-top:8px">Declaradas</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${['Literatura brasileira','Memória e testemunho','Narrativa em primeira pessoa'].map(t => `<span class="chip plain">${t}</span>`).join('')}
+      <button class="chip" data-act="toast" data-msg="Edição de preferências declaradas">Editar</button>
+    </div>
+
+    <h2 class="h2">Inferidas pela IA</h2>
+    <div class="card" style="padding:4px 16px">
+      ${[['Gosta de narração em primeira pessoa','3 avaliações',true],
+         ['Prefere capítulos curtos','2 leituras concluídas',true],
+         ['Evita fantasia épica','1 abandono — não é rejeição ao gênero',false]].map(([t,src,on]) =>
+        `<div class="row" style="cursor:default">
+          <span class="row-main"><span class="row-title" style="font-weight:500">${t}</span>
+          <span class="row-sub">${src}</span></span>
+          <button class="chip" data-act="toast" data-msg="${on ? 'Inferência recusada e removida' : 'Inferência aceita no perfil'}">${on ? 'Recusar' : 'Aceitar'}</button>
+        </div>`).join('')}
+    </div>
+
+    <h2 class="h2">Conversar</h2>
+    <button class="row" data-act="go" data-screen="conversa">
+      <span class="row-end">${ic('sparkle','sm')}</span>
+      <span class="row-main"><span class="row-title">Amadurecer o perfil com a IA</span>
+      <span class="row-sub">Perguntas opcionais, uma por vez</span></span>
+      <span class="row-end">${ic('right','sm')}</span>
+    </button>
+
+    <h2 class="h2">Seus dados</h2>
+    <button class="row" data-act="go" data-screen="ajustes">
+      <span class="row-end">${ic('lock','sm')}</span>
+      <span class="row-main"><span class="row-title">Backup, espaço e credencial</span>
+      <span class="row-sub">Tudo fica no aparelho</span></span>
+      <span class="row-end">${ic('right','sm')}</span>
+    </button>
+    <button class="row" data-act="go" data-screen="onboarding">
+      <span class="row-main"><span class="row-title">Refazer a apresentação</span>
+      <span class="row-sub">Preserva acervo, avaliações e histórico</span></span>
+      <span class="row-end">${ic('right','sm')}</span>
+    </button>
+  </div>`;
+}
+
+function conversa(){
+  return `<div class="pad">
+    <h1 class="h1">Conversar</h1>
+    <p class="lead">A IA pergunta, você responde se quiser. Nada muda no perfil sem sua revisão.</p>
+    ${!app.net ? `<div class="note warn" style="margin-bottom:16px">${ic('wifi','sm')}<div>
+      <strong>Sem internet</strong>A conversa fica para quando houver conexão. O perfil continua como está.</div></div>` : ''}
+    <div class="card" style="background:var(--surface-2);margin-bottom:12px">
+      <p class="small" style="margin:0;line-height:1.5">Você marcou <em>Impacto</em> alto em Torto Arado e abandonou Vidas Secas.
+      O que pesou nos dois casos?</p>
+    </div>
+    <div class="card" style="margin-left:32px;margin-bottom:12px">
+      <p class="small" style="margin:0;line-height:1.5">Em Torto Arado me importei com as irmãs. Em Vidas Secas a seca me cansou.</p>
+    </div>
+    <div class="card" style="background:var(--surface-2)">
+      <p class="tiny" style="margin:0 0 6px;color:var(--muted);font-weight:600">PROPOSTA DE PREFERÊNCIA</p>
+      <p class="small" style="margin:0 0 12px;line-height:1.5">“Prefere livros com personagens femininas centrais.”</p>
+      <div class="btn-row">
+        <button class="btn sm" data-act="toast" data-msg="Preferência aceita no perfil">Aceitar</button>
+        <button class="btn sm" data-act="toast" data-msg="Proposta recusada; não volta sozinha">Recusar</button>
+        <button class="btn sm ghost" data-act="toast" data-msg="Proposta guardada para depois">Depois</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:20px">
+      <input class="field" placeholder="Escreva ou pule" aria-label="Sua resposta">
+      <button class="btn primary" data-act="toast" data-msg="Resposta enviada">Enviar</button>
+    </div>
+    <p class="tiny muted" style="margin-top:14px">Pular não muda nada. Encerrar mantém o que já foi aceito.</p>
+  </div>`;
+}
+
+/* ============================================================
+   Primeiro uso
+   ============================================================ */
+function onboarding(cur){
+  const step = cur.step || 1;
+  const total = 3;
+  if (step === 1){
+    return `<div class="pad" style="padding-top:26px">
+      <p style="font-family:var(--serif);font-size:1.5em;letter-spacing:-.02em;margin:0 0 40px">VoxLibris</p>
+      <h1 class="h1">O que você gosta de ler?</h1>
+      <p class="lead">Sem conta e sem login. Isso fica só no seu aparelho e você pode mudar depois.</p>
+      <label class="label" for="gosto">Gostos, temas, livros ou autores</label>
+      <textarea class="field" id="gosto" placeholder="Ex.: literatura brasileira, memória, Clarice Lispector">${app.draft.gosto || ''}</textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        ${['Literatura brasileira','Ficção histórica','Contos'].map(t =>
+          `<button class="chip" data-act="gosto-chip" data-id="${t}">${ic('plus','sm')} ${t}</button>`).join('')}
+      </div>
+      <div class="btn-row" style="margin-top:34px">
+        <button class="btn primary" data-act="onb-next">Continuar</button>
+        <button class="btn ghost" data-act="onb-pular">Pular</button>
+      </div>
+      <p class="tiny muted" style="margin-top:10px">Passo ${step} de ${total}</p>
+    </div>`;
+  }
+  if (step === 2){
+    return `<div class="pad" style="padding-top:26px">
+      <p style="font-family:var(--serif);font-size:1.5em;letter-spacing:-.02em;margin:0 0 40px">VoxLibris</p>
+      <h1 class="h1">Algo que você evita?</h1>
+      <p class="lead">Restrições explícitas são sempre respeitadas nas recomendações.</p>
+      <label class="label" for="evita">Temas, gêneros ou autores</label>
+      <textarea class="field" id="evita" placeholder="Ex.: terror explícito">${app.draft.evita || ''}</textarea>
+      <div class="btn-row" style="margin-top:34px">
+        <button class="btn primary" data-act="onb-next">Continuar</button>
+        <button class="btn ghost" data-act="onb-pular">Nada a declarar</button>
+      </div>
+      <p class="tiny muted" style="margin-top:10px">Passo ${step} de ${total}</p>
+    </div>`;
+  }
+  return `<div class="pad" style="padding-top:26px">
+    <p style="font-family:var(--serif);font-size:1.5em;letter-spacing:-.02em;margin:0 0 40px">VoxLibris</p>
+    <h1 class="h1">Quer afinar o perfil com a IA?</h1>
+    <p class="lead">Uma conversa curta, opcional. Você pode pular perguntas e encerrar quando quiser. Precisa de internet.</p>
+    <div class="card" style="margin-bottom:18px">
+      <p class="small" style="margin:0;line-height:1.5">Suas preferências declaradas ficam separadas das inferidas, e cada interpretação passa pela sua revisão.</p>
+    </div>
+    <button class="btn primary wide" data-act="onb-conversar"${app.net ? '' : ' disabled'}>Conversar agora</button>
+    <button class="btn wide" style="margin-top:10px" data-act="onb-fim">Agora não</button>
+    ${!app.net ? '<p class="tiny muted" style="margin-top:10px">Sem internet: siga sem a conversa.</p>' : ''}
+    <p class="tiny muted" style="margin-top:10px">Passo ${step} de ${total}</p>
+  </div>`;
+}
+
+/* ============================================================
+   Ajustes
+   ============================================================ */
+function ajustes(){
+  return `<div class="pad">
+    <h1 class="h1">Ajustes</h1>
+    <p class="lead">Acervo, leitura e perfil ficam no aparelho. Nada de sincronização nesta versão.</p>
+
+    <h2 class="h2" style="margin-top:8px">Espaço</h2>
+    <div class="card" style="padding:4px 16px">
+      ${[['Arquivos dos livros','42,6 MB'],['Vozes e modelos','310,4 MB'],['Dados temporários','12,1 MB']].map(([k,v]) =>
+        `<div class="row" style="cursor:default"><span class="row-main"><span class="row-title" style="font-weight:500">${k}</span></span>
+        <span class="row-end"><span class="meta">${v}</span></span></div>`).join('')}
+    </div>
+    <p class="tiny muted" style="margin-top:8px">Remover uma voz exige baixá-la de novo. Arquivos de livro nunca são apagados sozinhos.</p>
+
+    <h2 class="h2">Backup</h2>
+    <button class="row" data-act="toast" data-msg="Backup protegido por senha, incluindo EPUB e PDF">
+      <span class="row-end">${ic('download','sm')}</span>
+      <span class="row-main"><span class="row-title">Exportar backup</span>
+      <span class="row-sub">Última exportação há 6 dias</span></span>
+      <span class="row-end">${ic('right','sm')}</span>
+    </button>
+    <button class="row" data-act="toast" data-msg="Restauração pede confirmação e preserva cópia atual">
+      <span class="row-end">${ic('lock','sm')}</span>
+      <span class="row-main"><span class="row-title">Restaurar backup</span>
+      <span class="row-sub">Substitui os dados atuais após confirmação</span></span>
+      <span class="row-end">${ic('right','sm')}</span>
+    </button>
+
+    <h2 class="h2">Credencial de IA</h2>
+    <div class="note">${ic('lock','sm')}<div>
+      <strong>Nenhuma credencial configurada</strong>Recomendações e conversa ficam indisponíveis até você informar uma. Ela não entra no backup.</div></div>
+    <button class="btn wide" style="margin-top:10px" data-act="toast" data-msg="Campo de credencial aberto">Adicionar credencial</button>
+
+    <h2 class="h2">Acessibilidade</h2>
+    <p class="small muted" style="margin-top:-4px">Tema, tamanho do texto e movimento estão no painel ao lado, fora do celular simulado.</p>
+  </div>`;
+}
+
+const screens = {
+  home: () => app.variant === 'A' ? homeA() : app.variant === 'B' ? homeB() : homeC(),
+  acervo, bibliotecas, livro, cadastro, avaliar, descobrir, leitor, escolher,
+  perfil, conversa, onboarding, ajustes
+};
+
+
+
+/* ============================================================
+   Folhas (sheets)
+   ============================================================ */
+function sheetHTML(){
+  const s = app.sheet;
+  return `<div class="scrim" data-act="fechar-sheet"></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="grab"></div>${sheetBody(s)}
+    </div>`;
+}
+
+function sheetBody(s){
+  if (s.kind === 'arquivo'){
+    return `<h3 id="sheet-title">Escolher arquivo</h3>
+      <p class="sub">Do armazenamento do aparelho. O aplicativo guarda uma cópia própria; apagar o original depois não remove a cópia.</p>
+      <button class="row" data-act="pick-file" data-id="epub" data-kind="${s.id || 'draft'}">
+        <span class="row-end">${ic('book','sm')}</span>
+        <span class="row-main"><span class="row-title">torto-arado.epub</span>
+        <span class="row-sub">EPUB · 1,8 MB</span></span>
+      </button>
+      <button class="row" data-act="pick-file" data-id="pdf" data-kind="${s.id || 'draft'}">
+        <span class="row-end">${ic('book','sm')}</span>
+        <span class="row-main"><span class="row-title">digitalizado.pdf</span>
+        <span class="row-sub">PDF · 6,1 MB</span></span>
+      </button>
+      <button class="btn wide" style="margin-top:14px" data-act="fechar-sheet">Cancelar</button>`;
+  }
+
+  if (s.kind === 'rec-libs'){
+    const r = app.recs.find(x => x.id === s.id);
+    const libs = s.libs || [];
+    return `<h3 id="sheet-title">Quero ler</h3>
+      <p class="sub">${r.title} entra no acervo como “quero ler”. Bibliotecas são opcionais.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
+        ${libraries.map(l => `<button class="chip" data-act="rec-lib" data-id="${l.name}" aria-pressed="${libs.includes(l.name)}">${l.name}</button>`).join('')}
+      </div>
+      <button class="btn primary wide" data-act="rec-confirmar" data-id="${r.id}">Guardar no acervo</button>
+      <button class="btn wide" style="margin-top:8px" data-act="fechar-sheet">Cancelar</button>`;
+  }
+
+  if (s.kind === 'bibliotecas'){
+    const b = bookById(s.id);
+    return `<h3 id="sheet-title">Bibliotecas</h3>
+      <p class="sub">Um livro pode estar em várias. A avaliação é uma só.</p>
+      ${libraries.map(l => `<button class="row" data-act="toggle-lib" data-id="${l.name}" data-book="${b.id}" aria-pressed="${b.libs.includes(l.name)}">
+        <span class="row-main"><span class="row-title" style="font-weight:500">${l.name}</span></span>
+        <span class="row-end">${b.libs.includes(l.name) ? ic('check','sm') : ''}</span>
+      </button>`).join('')}
+      <button class="btn primary wide" style="margin-top:14px" data-act="fechar-sheet">Pronto</button>`;
+  }
+
+  if (s.kind === 'estado'){
+    const b = bookById(s.id);
+    return `<h3 id="sheet-title">Estado de leitura</h3>
+      <p class="sub">Independente das bibliotecas. Abrir o arquivo não muda o estado sozinho.</p>
+      ${Object.entries(STATUS).map(([k,l]) => `<button class="row" data-act="set-estado" data-id="${k}" data-book="${b.id}" aria-pressed="${b.status === k}">
+        <span class="row-main"><span class="row-title" style="font-weight:500">${l}</span></span>
+        <span class="row-end">${b.status === k ? ic('check','sm') : ''}</span>
+      </button>`).join('')}`;
+  }
+
+  if (s.kind === 'rec-mais'){
+    const r = app.recs.find(x => x.id === s.id);
+    return `<h3 id="sheet-title">${r.title}</h3>
+      <p class="sub">Estas escolhas não mudam suas avaliações.</p>
+      <button class="row" data-act="rec-bloquear" data-id="${r.id}">
+        <span class="row-main"><span class="row-title">Não recomendar esta obra</span>
+        <span class="row-sub">Sai das próximas listas até você desfazer</span></span>
+      </button>
+      <button class="row" data-act="toast" data-msg="Sugestão marcada como já lida">
+        <span class="row-main"><span class="row-title">Já li este livro</span>
+        <span class="row-sub">Cadastra no acervo como concluído</span></span>
+      </button>
+      <button class="btn wide" style="margin-top:14px" data-act="fechar-sheet">Fechar</button>`;
+  }
+
+  if (s.kind === 'nova-biblioteca'){
+    return `<h3 id="sheet-title">Nova biblioteca</h3>
+      <p class="sub">Uma coleção temática. O livro continua no acervo mesmo fora dela.</p>
+      <label class="label" for="lib-nome">Nome</label>
+      <input class="field" id="lib-nome" placeholder="Ex.: Para o carro">
+      <button class="btn primary wide" style="margin-top:14px" data-act="criar-biblioteca">Criar biblioteca</button>
+      <button class="btn wide" style="margin-top:8px" data-act="fechar-sheet">Cancelar</button>`;
+  }
+
+  if (s.kind === 'drawer'){
+    return `<h3 id="sheet-title">Navegação</h3>
+      <p class="sub">Variante B: um hub, sem abas fixas.</p>
+      ${[['home','Estante','shelf'],['descobrir','Descobrir','compass'],['perfil','Perfil','user'],
+         ['bibliotecas','Bibliotecas','folder'],['ajustes','Ajustes','sliders']].map(([k,l,i]) =>
+        `<button class="row" data-act="tab" data-tab="${k}">
+          <span class="row-end">${ic(i,'sm')}</span>
+          <span class="row-main"><span class="row-title" style="font-weight:500">${l}</span></span>
+        </button>`).join('')}
+      <button class="btn wide" style="margin-top:14px" data-act="fechar-sheet">Fechar</button>`;
+  }
+  return '';
+}
+
+function openSheet(kind, data = {}){
+  app.sheetOpener = sigOf(document.activeElement);
+  app.sheet = { kind, ...data };
+  app.toast = null;
+  render({ keepFocus:true });
+  const field = document.querySelector('.sheet input:not([type="radio"]):not([type="checkbox"]), .sheet textarea');
+  if (field){ field.focus({ preventScroll:true }); return; }
+  const h = document.getElementById('sheet-title');
+  if (h){ h.tabIndex = -1; h.focus({ preventScroll:true }); }
+}
+
+function closeSheet(silent){
+  const opener = app.sheetOpener;
+  app.sheet = null; app.sheetOpener = null;
+  if (!silent){
+    render({ keepFocus:true });
+    if (opener){
+      const el = document.querySelector(opener);
+      if (el) el.focus({ preventScroll:true });
+    }
+  }
+}
+
+/* ============================================================
+   Reprodução
+   ============================================================ */
+function togglePlay(){
+  const b = bookById(app.now);
+  if (app.voiceName === 'Alex' && !app.voice){
+    toast('Baixe a voz Alex para ouvir.', 'err');
+    return;
+  }
+  if (app.playing){
+    app.playing = false;
+    render({ keepFocus:true });
+    return;
+  }
+  app.playing = true;
+  app.failAt = null;
+  render({ keepFocus:true });
+  startTick();
+  if (app.failNext){
+    app.failNext = false;
+    setTimeout(() => {
+      app.playing = false;
+      app.failAt = b.point.sec;
+      render({ keepFocus:true });
+    }, 1500);
+  }
+}
+
+function startTick(){
+  if (app.tick) return;
+  app.tick = setInterval(() => {
+    if (!app.playing){ clearInterval(app.tick); app.tick = null; return; }
+    const b = bookById(app.now);
+    if (!b.point) return;
+    b.point.sec = Math.min(b.point.total, b.point.sec + 1);
+    const t = document.getElementById('ptime');
+    if (t) t.textContent = fmtTime(b.point.sec);
+    const bar = document.querySelector('#content .progress > i');
+    if (bar) bar.style.width = pct(b) + '%';
+    const ps = document.querySelector('.playbar .ps');
+    if (ps) ps.textContent = b.point.chapter + ' · ' + fmtTime(b.point.sec);
+    const pr = document.getElementById('ponto');
+    if (pr && document.activeElement !== pr){
+      pr.value = b.point.sec;
+      pr.setAttribute('aria-valuetext', `${fmtTime(b.point.sec)} de ${fmtTime(b.point.total)}`);
+    }
+  }, 1000);
+}
+
+function updateNota(){
+  const b = bookById(current().id || 'gsv');
+  const n = nota(b.rating);
+  const big = document.querySelector('#nota-live b');
+  const sub = document.getElementById('nota-sub');
+  if (big) big.textContent = n.n === null ? '—' : n.n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+  if (sub) sub.textContent = n.n === null ? 'sem avaliação' : `${n.count}/4 critérios preenchidos`;
+}
+
+/* ============================================================
+   Eventos
+   ============================================================ */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+
+  switch (act){
+    case 'variant-prev': cycleVariant(-1); return;
+    case 'variant-next': cycleVariant(1); return;
+
+    case 'roteiro': roteiro(el.dataset.step); return;
+    case 'toggle-net': app.net = !app.net; render({ keepFocus:true }); return;
+    case 'toggle-voz': app.voice = !app.voice; render({ keepFocus:true }); return;
+    case 'toggle-pdf': app.pdfScan = !app.pdfScan; render({ keepFocus:true }); return;
+    case 'toggle-falha': app.failNext = !app.failNext; render({ keepFocus:true }); return;
+    case 'tema': setTheme(el.dataset.v); return;
+    case 'escala': setScale(el.dataset.v); return;
+    case 'movimento': setMotion(el.dataset.v); return;
+    case 'copiar': copiar(); return;
+    case 'reiniciar': location.href = location.pathname + '?variant=' + app.variant; return;
+    case 'painel': togglePainel(); return;
+
+    case 'back': back(); return;
+    case 'tab':
+      if (app.sheet) closeSheet(true);
+      root(el.dataset.tab);
+      return;
+    case 'go':
+      if (app.sheet) closeSheet(true);
+      go(el.dataset.screen, el.dataset.id ? { id:el.dataset.id } : {});
+      return;
+    case 'drawer': openSheet('drawer'); return;
+    case 'sheet': openSheet(el.dataset.kind, { id:el.dataset.id }); return;
+    case 'fechar-sheet': closeSheet(); return;
+    case 'toast': toast(el.dataset.msg || 'Feito'); return;
+
+    case 'filtro':
+    case 'filtro-acervo':
+      current().filter = el.dataset.id;
+      render({ keepFocus:true });
+      return;
+
+    case 'buscar': {
+      const q = (document.getElementById('q')?.value || '').trim().toLowerCase();
+      app.draft.q = document.getElementById('q')?.value || '';
+      app.draft.results = RESULTS.filter(r => !q || r.title.toLowerCase().includes(q) || r.author.toLowerCase().includes(q));
+      if (!app.draft.results.length) app.draft.results = RESULTS;
+      render({ keepFocus:true });
+      return;
+    }
+    case 'manual':
+      app.draft = { ...app.draft, step:2, title:'', author:'', year:'', dupWarning:false };
+      render({ scroll:false, focus:true });
+      return;
+    case 'usar-resultado': {
+      const r = RESULTS[Number(el.dataset.idx)];
+      app.draft = { ...app.draft, step:2, title:r.title, author:r.author, year:String(r.year), dupWarning:!!r.dup };
+      render({ scroll:false, focus:true });
+      return;
+    }
+    case 'sem-arquivo':
+      app.draft.file = null; app.draft.error = null;
+      render({ keepFocus:true });
+      return;
+    case 'pick-file': {
+      const kind = el.dataset.id;
+      const target = el.dataset.kind;
+      if (kind === 'pdf' && app.pdfScan){
+        app.draft.error = 'incompativel';
+        app.draft.file = null;
+      } else {
+        const file = { kind, size: kind === 'pdf' ? '6,1 MB' : '1,8 MB' };
+        if (target === 'draft'){ app.draft.file = file; app.draft.error = null; }
+        else {
+          const b = bookById(target);
+          if (b) b.file = file;
+        }
+      }
+      closeSheet(true);
+      render({ keepFocus:true });
+      return;
+    }
+    case 'cadastro-passo3':
+      if (!(app.draft.title || '').trim()){ toast('Informe ao menos o título.', 'err'); const f = document.getElementById('f-title'); if (f) f.focus(); return; }
+      app.draft.step = 3;
+      render({ scroll:false, focus:true });
+      return;
+    case 'draft-lib': {
+      const name = el.dataset.id;
+      const libs = app.draft.libs || [];
+      app.draft.libs = libs.includes(name) ? libs.filter(x => x !== name) : [...libs, name];
+      render({ keepFocus:true });
+      return;
+    }
+    case 'draft-status':
+      app.draft.status = el.dataset.id;
+      render({ keepFocus:true });
+      return;
+    case 'salvar-livro': salvarLivro(); return;
+
+    case 'limpar-criterio': {
+      const b = bookById(current().id);
+      delete b.rating[el.dataset.id];
+      render({ keepFocus:true });
+      return;
+    }
+    case 'salvar-avaliacao': {
+      const b = bookById(el.dataset.id);
+      const ta = document.getElementById('comentario');
+      if (ta) b.comment = ta.value;
+      back();
+      toast('Avaliação salva. Nota geral recalculada.');
+      return;
+    }
+
+    case 'ctx': {
+      const ctx = app.draft.ctx || [];
+      const t = el.dataset.id;
+      app.draft.ctx = ctx.includes(t) ? ctx.filter(x => x !== t) : [...ctx, t];
+      render({ keepFocus:true });
+      return;
+    }
+    case 'pedir':
+      if (!app.net){ toast('Sem internet para gerar a lista.', 'err'); return; }
+      app.recsMade = true;
+      render({ scroll:false, focus:true });
+      return;
+    case 'nova-lista':
+      app.recs.forEach(r => { if (r.state !== 'saved') r.state = 'new'; });
+      toast('Nova lista gerada com o mesmo perfil.');
+      render({ keepFocus:true });
+      return;
+    case 'rec-agora-nao': {
+      const r = app.recs.find(x => x.id === el.dataset.id);
+      r.state = 'later';
+      render({ keepFocus:true });
+      toast('Adiada. Fica em “Agora não” para reconsiderar.');
+      return;
+    }
+    case 'rec-voltar': {
+      const r = app.recs.find(x => x.id === el.dataset.id);
+      r.state = 'new';
+      render({ keepFocus:true });
+      return;
+    }
+    case 'rec-lib': {
+      const libs = app.sheet.libs || [];
+      app.sheet.libs = libs.includes(el.dataset.id) ? libs.filter(x => x !== el.dataset.id) : [...libs, el.dataset.id];
+      render({ keepFocus:true });
+      return;
+    }
+    case 'rec-confirmar': {
+      const r = app.recs.find(x => x.id === el.dataset.id);
+      r.state = 'saved';
+      const id = 'rec-' + r.id;
+      if (!bookById(id)){
+        books.unshift({ id, title:r.title, author:r.author, year:r.year, status:'quero ler',
+          libs:(app.sheet.libs || []).slice(), file:null, rating:{}, comment:'', point:null, history:[] });
+        COVER[id] = r.cover;
+      }
+      closeSheet(true);
+      render({ keepFocus:true });
+      toast('Guardado no acervo como “quero ler”.');
+      return;
+    }
+    case 'rec-bloquear': {
+      const r = app.recs.find(x => x.id === el.dataset.id);
+      r.state = 'blocked';
+      closeSheet(true);
+      render({ keepFocus:true });
+      toast('Obra bloqueada para novas sugestões.');
+      return;
+    }
+
+    case 'play': togglePlay(); return;
+    case 'mini-toggle': togglePlay(); return;
+    case 'pular': {
+      const b = bookById(app.now);
+      b.point.sec = Math.max(0, Math.min(b.point.total, b.point.sec + Number(el.dataset.id)));
+      render({ keepFocus:true });
+      return;
+    }
+    case 'voz':
+      app.voiceName = el.dataset.id;
+      if (app.voiceName === 'Alex' && !app.voice) toast('Alex ainda não está instalado.', 'err');
+      render({ keepFocus:true });
+      return;
+    case 'baixar-voz':
+      if (!app.net){ toast('Sem internet para baixar a voz.', 'err'); return; }
+      app.voice = true;
+      render({ keepFocus:true });
+      toast('Alex baixado. A narração funciona offline.');
+      return;
+    case 'usar-santa':
+      app.voiceName = 'Santa';
+      render({ keepFocus:true });
+      return;
+    case 'retomar':
+      app.failAt = null;
+      app.playing = true;
+      render({ keepFocus:true });
+      startTick();
+      return;
+
+    case 'onb-next': {
+      const g = document.getElementById('gosto');
+      const ev = document.getElementById('evita');
+      if (g) app.draft.gosto = g.value;
+      if (ev) app.draft.evita = ev.value;
+      current().step = Math.min(3, (current().step || 1) + 1);
+      render({ scroll:false, focus:true });
+      return;
+    }
+    case 'onb-pular': {
+      const g = document.getElementById('gosto');
+      if (g) app.draft.gosto = g.value;
+      current().step = 3;
+      render({ scroll:false, focus:true });
+      return;
+    }
+    case 'onb-conversar': go('conversa'); return;
+    case 'onb-fim':
+      root('home');
+      toast('Perfil criado. Cadastre seu primeiro livro.');
+      return;
+    case 'gosto-chip': {
+      const g = document.getElementById('gosto');
+      if (g) g.value = (g.value ? g.value + ', ' : '') + el.dataset.id;
+      app.draft.gosto = g ? g.value : app.draft.gosto;
+      return;
+    }
+
+    case 'toggle-lib': {
+      const b = bookById(el.dataset.book);
+      const name = el.dataset.id;
+      b.libs = b.libs.includes(name) ? b.libs.filter(x => x !== name) : [...b.libs, name];
+      render({ keepFocus:true });
+      return;
+    }
+    case 'set-estado': {
+      const b = bookById(el.dataset.book);
+      b.status = el.dataset.id;
+      closeSheet(true);
+      render({ keepFocus:true });
+      toast('Estado alterado para ' + STATUS[b.status] + '.');
+      return;
+    }
+    case 'criar-biblioteca': {
+      const name = (document.getElementById('lib-nome')?.value || '').trim();
+      const field = document.getElementById('lib-nome');
+      if (!name){
+        toast('Dê um nome à biblioteca.', 'err');
+        if (field) field.focus();
+        return;
+      }
+      if (libraries.some(l => l.name.toLocaleLowerCase('pt-BR') === name.toLocaleLowerCase('pt-BR'))){
+        toast('Já existe uma biblioteca com esse nome.', 'err');
+        if (field) field.focus();
+        return;
+      }
+      libraries.push({ name, n:0 });
+      closeSheet(true);
+      render({ keepFocus:true });
+      toast('Biblioteca “' + name + '” criada.');
+      return;
+    }
+  }
+});
+
+document.addEventListener('input', e => {
+  const el = e.target;
+
+  if (el.id === 'q'){ app.draft.q = el.value; return; }
+  if (el.id === 'f-title'){ app.draft.title = el.value; return; }
+  if (el.id === 'f-author'){ app.draft.author = el.value; return; }
+  if (el.id === 'f-year'){ app.draft.year = el.value; return; }
+  if (el.id === 'comentario'){
+    const b = bookById(current().id);
+    if (b) b.comment = el.value;
+    return;
+  }
+  if (el.id === 'speed'){
+    app.speed = Number(el.value);
+    const out = document.getElementById('speed-out');
+    if (out) out.textContent = app.speed.toLocaleString('pt-BR',{minimumFractionDigits:2}) + '×';
+    el.setAttribute('aria-valuetext', app.speed.toLocaleString('pt-BR') + ' vezes');
+    return;
+  }
+  if (el.id === 'ponto'){
+    const b = bookById(app.now);
+    b.point.sec = Number(el.value);
+    const t = document.getElementById('ptime');
+    if (t) t.textContent = fmtTime(b.point.sec);
+    const bar = document.querySelector('#content .progress > i');
+    if (bar) bar.style.width = pct(b) + '%';
+    el.setAttribute('aria-valuetext', `${fmtTime(b.point.sec)} de ${fmtTime(b.point.total)}`);
+    return;
+  }
+  if (el.dataset.crit){
+    const b = bookById(current().id);
+    const v = Number(el.value);
+    b.rating[el.dataset.crit] = v;
+    const out = document.querySelector(`[data-out="${el.dataset.crit}"]`);
+    if (out) out.textContent = v.toLocaleString('pt-BR');
+    el.setAttribute('aria-valuetext', v.toLocaleString('pt-BR'));
+    const clear = document.querySelector(`[data-act="limpar-criterio"][data-id="${el.dataset.crit}"]`);
+    if (clear) clear.disabled = false;
+    updateNota();
+    return;
+  }
+  if (el.id === 'notes'){
+    try { localStorage.setItem('vox-notes', el.value); } catch (_) {}
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && app.sheet){ closeSheet(); return; }
+  const tag = (document.activeElement?.tagName || '').toLowerCase();
+  if (['input','textarea','select'].includes(tag) || document.activeElement?.isContentEditable) return;
+  if (e.key === 'ArrowRight'){ e.preventDefault(); cycleVariant(1); }
+  if (e.key === 'ArrowLeft'){ e.preventDefault(); cycleVariant(-1); }
+});
+
+/* ============================================================
+   Fluxos do laboratório
+   ============================================================ */
+function salvarLivro(){
+  const d = app.draft;
+  const id = 'novo-' + (books.length + 1);
+  books.unshift({
+    id,
+    title: (d.title || '').trim() || 'Sem título',
+    author: (d.author || '').trim() || 'Autor desconhecido',
+    year: d.year || '',
+    status: d.status || 'quero ler',
+    libs: (d.libs || []).slice(),
+    file: d.file || null,
+    rating: {}, comment: '', point: null, history: []
+  });
+  (d.libs || []).forEach(name => {
+    const l = libraries.find(x => x.name === name);
+    if (l) l.n += 1;
+  });
+  app.stack = [{ screen:'home' }];
+  go('livro', { id });
+  toast('Livro salvo no acervo.');
+}
+
+function roteiro(n){
+  app.done.add(String(n));
+  app.playing = false;
+  app.failAt = null;
+  if (n === '1'){
+    app.stack = [{ screen:'onboarding', step:1 }];
+    app.draft = {};
+    render({ scroll:false, focus:true });
+  } else if (n === '2'){
+    app.stack = [{ screen:'home' }];
+    go('cadastro');
+    app.draft.q = 'Torto';
+    render({ keepFocus:true });
+  } else if (n === '3'){
+    app.pdfScan = true;
+    app.stack = [{ screen:'home' }];
+    go('cadastro');
+    app.draft.q = 'Torto';
+    render({ keepFocus:true });
+    toast('Simulador ligado: o PDF virá digitalizado.');
+  } else if (n === '4'){
+    app.stack = [{ screen:'home' }];
+    go('livro', { id:'gsv' });
+  } else if (n === '5'){
+    app.recsMade = false;
+    app.stack = [{ screen:'descobrir' }];
+    render({ scroll:false, focus:true });
+  } else if (n === '6'){
+    app.stack = [{ screen:'home' }];
+    go('leitor');
+  }
+  syncLab();
+}
+
+function cycleVariant(dir){
+  const order = ['A','B','C'];
+  const i = order.indexOf(app.variant);
+  setVariant(order[(i + dir + order.length) % order.length]);
+}
+
+function setVariant(v){
+  app.variant = v;
+  const url = new URL(location.href);
+  url.searchParams.set('variant', v);
+  history.replaceState(null, '', url);
+  render({ scroll:false, focus:true });
+}
+
+function setTheme(v){
+  app.theme = v;
+  document.documentElement.dataset.theme = v;
+  syncLab();
+}
+
+function setScale(v){
+  app.scale = v;
+  document.documentElement.dataset.scale = v;
+  syncLab();
+}
+
+function setMotion(v){
+  app.reduce = v === '1';
+  document.documentElement.dataset.reduce = app.reduce ? '1' : '0';
+  syncLab();
+}
+
+function togglePainel(){
+  const p = document.getElementById('panel');
+  const open = p.dataset.open === '1';
+  p.dataset.open = open ? '0' : '1';
+  document.querySelector('.panel-toggle').setAttribute('aria-expanded', String(!open));
+}
+
+function copiar(){
+  const txt = `Protótipo #11 — variante ${app.variant}, tema ${app.theme}, texto ${Math.round(Number(app.scale)*100)}%\n`
+    + `Tarefas visitadas: ${[...app.done].sort().join(', ') || 'nenhuma'}\n\n`
+    + (document.getElementById('notes')?.value || '(sem anotações)');
+  const done = () => {
+    const b = document.querySelector('[data-act="copiar"]');
+    if (b){ const t = b.textContent; b.textContent = 'Copiado'; setTimeout(() => b.textContent = t, 1600); }
+  };
+  if (navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  } else fallbackCopy(txt, done);
+}
+
+function fallbackCopy(txt, done){
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); } catch (_) {}
+  ta.remove();
+}
+
+function syncLab(){
+  const label = { A:'Abas', B:'Mesa', C:'Estante' }[app.variant];
+  document.getElementById('vlabel').innerHTML = `<b>${app.variant}</b> · ${label}`;
+
+  const setT = (act, on) => {
+    const el = document.querySelector(`[data-act="${act}"]`);
+    if (el) el.setAttribute('aria-pressed', String(on));
+  };
+  setT('toggle-net', app.net);
+  setT('toggle-voz', app.voice);
+  setT('toggle-pdf', app.pdfScan);
+  setT('toggle-falha', app.failNext);
+
+  const netHint = document.getElementById('net-hint');
+  if (netHint) netHint.textContent = app.net ? 'recomendações e busca disponíveis' : 'app funciona; IA e busca paradas';
+  const vozHint = document.getElementById('voz-hint');
+  if (vozHint) vozHint.textContent = app.voice ? 'modelo presente no aparelho' : 'precisa baixar uma vez';
+
+  document.querySelectorAll('[data-act="tema"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === app.theme)));
+  document.querySelectorAll('[data-act="escala"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === app.scale)));
+  document.querySelectorAll('[data-act="movimento"]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.v === '1') === app.reduce)));
+
+  document.querySelectorAll('[data-act="roteiro"]').forEach(b => {
+    if (app.done.has(b.dataset.step)) b.dataset.done = '1';
+  });
+}
+
+/* ============================================================
+   Início
+   ============================================================ */
+(function init(){
+  const params = new URLSearchParams(location.search);
+  const v = (params.get('variant') || 'A').toUpperCase();
+  if (['A','B','C'].includes(v)) app.variant = v;
+  if (params.get('theme') === 'noturno'){ app.theme = 'noturno'; document.documentElement.dataset.theme = 'noturno'; }
+  try {
+    const n = localStorage.getItem('vox-notes');
+    if (n) document.getElementById('notes').value = n;
+  } catch (_) {}
+  render({ scroll:false });
+})();
+})();
+
+</script>
+</body>
+</html>

@@ -20,6 +20,10 @@ _Avoid_: Biblioteca como sinônimo do conjunto de todos os livros.
 Documento PDF ou EPUB associado a um livro para permitir sua leitura.
 _Avoid_: Livro como sinônimo do documento anexado.
 
+**Ponto de leitura**:
+Posição de retomada da leitura em um arquivo do livro específico. Não equivale ao estado de leitura nem ao histórico de leituras; uma edição diferente pode exigir sua revisão.
+_Avoid_: Estado de leitura, histórico de leituras.
+
 **Avaliação**:
 Julgamento atual do leitor sobre um livro, expresso por notas opcionais em narrativa, fluidez, ideia e impacto e por um comentário opcional. É único por livro, pode ser registrado durante ou após a leitura e pode ser revisto após uma releitura.
 _Avoid_: Recomendação, nota gerada pela IA.

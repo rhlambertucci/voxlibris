@@ -1,0 +1,56 @@
+{
+  "corpus_sha256": "5f7cca97bc849c0e8d653f6936f457582039bb7543977fd38b3c08f07a5d3d8b",
+  "baseline_experiment": "manifest.json",
+  "speed_synthesis": 1.15,
+  "player_speed": 1,
+  "language": "pt-br",
+  "precision": "FP32",
+  "threads": 4,
+  "method": "Mesmos trechos para as três vozes, no máximo 350 caracteres, pausa adicional 250 ms por trecho. Ganho constante RMS alvo -23 dBFS, pico limitado -1 dBFS. Sem compressor. MP3 mono 96 kb/s, 24 kHz.",
+  "purpose": "Audição humana de conforto inicial em leitura contínua; não é benchmark Android nem teste de fila em tempo real.",
+  "human_verdict": "Pendente. Preferências dos trechos curtos não comprovam conforto prolongado.",
+  "samples": [
+    {
+      "label": "A",
+      "name": "Alex · principal",
+      "voice": "pm_alex",
+      "duration_s": 549.074,
+      "generation_elapsed_s_including_cache": 197.306,
+      "gain_db": 2.149,
+      "wav": "audio/A-long-1.15.wav",
+      "mp3": "audio/A-long-1.15.mp3",
+      "wav_sha256": "3464b1af972152bef1419010916a2424a0da7d12047b541c66778fc4f9a0e78b",
+      "mp3_sha256": "b958f02abf25e752702fb36731458a829470a40d787aa07c990f13b7a025081c",
+      "generated_or_loaded_chunks": 53,
+      "mp3_decode_without_error": true
+    },
+    {
+      "label": "D",
+      "name": "Santa · secundária",
+      "voice": "pm_santa",
+      "duration_s": 559.747,
+      "generation_elapsed_s_including_cache": 199.994,
+      "gain_db": 1.999,
+      "wav": "audio/D-long-1.15.wav",
+      "mp3": "audio/D-long-1.15.mp3",
+      "wav_sha256": "3509950f620a75239aa6962b63ee17b98aa3b86e2cd2f164c883ef27efafc585",
+      "mp3_sha256": "7eec021539da19ae83b5f1a7e72be3e6fe949672316ee37564e5949535425bcb",
+      "generated_or_loaded_chunks": 53,
+      "mp3_decode_without_error": true
+    },
+    {
+      "label": "C",
+      "name": "Dora · alternativa feminina",
+      "voice": "pf_dora",
+      "duration_s": 539.359,
+      "generation_elapsed_s_including_cache": 193.726,
+      "gain_db": 2.384,
+      "wav": "audio/C-long-1.15.wav",
+      "mp3": "audio/C-long-1.15.mp3",
+      "wav_sha256": "fe43f21c57d2cbb48a8de6c4e8ce955c16503d7402b95ebc80f2c2ad9e299d06",
+      "mp3_sha256": "7ace528f3d7cf7bb0349230c4a44df4592be9a2087ed1456a5833639c1cd9958",
+      "generated_or_loaded_chunks": 53,
+      "mp3_decode_without_error": true
+    }
+  ]
+}

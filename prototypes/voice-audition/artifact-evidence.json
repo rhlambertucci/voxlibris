@@ -1,0 +1,176 @@
+{
+  "source_wav_sha256": "3464b1af972152bef1419010916a2424a0da7d12047b541c66778fc4f9a0e78b",
+  "source_corpus_sha256": "5f7cca97bc849c0e8d653f6936f457582039bb7543977fd38b3c08f07a5d3d8b",
+  "voice": "pm_alex",
+  "precision": "FP32",
+  "frontend": "pt-br",
+  "threads": 4,
+  "feedback_loop": "HITL: usuário já identificou defeitos no original; comparar variantes e registrar seu parecer. Não há assert automática de naturalidade.",
+  "human_baseline_observation": "Engasgada perto de 20 s, possivelmente em que; voz estranha em São muito bonitos, 31–33 s.",
+  "cases": [
+    {
+      "id": "que",
+      "title": "Perto de 20 s · frase interrompida após que",
+      "reported_seconds": [
+        20
+      ],
+      "source_start_s": 1.8253333333333333,
+      "source_end_s": 27.660625,
+      "original_texts": [
+        "Uma noite destas, vindo da cidade para o Engenho Novo, encontrei no trem da Central um rapaz aqui do bairro, que eu conheço de vista e de chapéu. Cumprimentou-me, sentou-se ao pé de mim, falou da lua e dos ministros, e acabou recitando-me versos. A viagem era curta, e os versos pode ser que não fossem inteiramente maus. Sucedeu, porém, que,",
+        "como eu estava cansado, fechei os olhos três ou quatro vezes; tanto bastou para que ele interrompesse a leitura e metesse os versos no bolso."
+      ],
+      "combined_text": "Uma noite destas, vindo da cidade para o Engenho Novo, encontrei no trem da Central um rapaz aqui do bairro, que eu conheço de vista e de chapéu. Cumprimentou-me, sentou-se ao pé de mim, falou da lua e dos ministros, e acabou recitando-me versos. A viagem era curta, e os versos pode ser que não fossem inteiramente maus. Sucedeu, porém, que, como eu estava cansado, fechei os olhos três ou quatro vezes; tanto bastou para que ele interrompesse a leitura e metesse os versos no bolso.",
+      "grouped_phoneme_count": 564,
+      "variants": [
+        {
+          "id": "original",
+          "name": "Original · divisão anterior · 1,15",
+          "synthesis_speed": 1.15,
+          "grouped": false,
+          "duration_s": 25.835,
+          "wav": "audio/diagnostic-que-original.wav",
+          "mp3": "audio/diagnostic-que-original.mp3",
+          "wav_sha256": "a98b1ce1731ce8a4cf161571d7bb430774eb91d281fc84a6ace842d1b12b1aeb",
+          "mp3_sha256": "9e689092bcf3f0a929955d0aa6ef05b7de0b9466e64d2683990565101a3fd982",
+          "gain": 1.0,
+          "human_verdict": "reported_problem"
+        },
+        {
+          "id": "agrupado",
+          "name": "Mesmo texto agrupado · 1,15",
+          "synthesis_speed": 1.15,
+          "grouped": true,
+          "duration_s": 26.053,
+          "wav": "audio/diagnostic-que-agrupado.wav",
+          "mp3": "audio/diagnostic-que-agrupado.mp3",
+          "wav_sha256": "1621e701da95c6ef64fbefe62a18f1493518c82de0d31539577de4d5ec3a58d5",
+          "mp3_sha256": "1dc572c7ed111c49479aabbc7def323d479ad9ebc11d2ae872f5e5957d02dda0",
+          "gain": 1.268534039165181,
+          "human_verdict": "pending"
+        },
+        {
+          "id": "velocidade",
+          "name": "Divisão anterior · 1,00",
+          "synthesis_speed": 1.0,
+          "grouped": false,
+          "duration_s": 27.477,
+          "wav": "audio/diagnostic-que-velocidade.wav",
+          "mp3": "audio/diagnostic-que-velocidade.mp3",
+          "wav_sha256": "d6525f1df2b4cc36fb25cfef02c48484fa73a7aeaf1cb1a51638baef66e718c3",
+          "mp3_sha256": "668d573a61e54712af54e1e5192d4c9bba022d811f4ecde289e7e42793c72532",
+          "gain": 1.2681320027094771,
+          "human_verdict": "pending"
+        }
+      ],
+      "original_internal_batches": [
+        [
+          {
+            "length": 404,
+            "end": ","
+          }
+        ],
+        [
+          {
+            "length": 159,
+            "end": "."
+          }
+        ]
+      ],
+      "grouped_internal_batches": [
+        {
+          "length": 287,
+          "end": "."
+        },
+        {
+          "length": 276,
+          "end": "."
+        }
+      ]
+    },
+    {
+      "id": "bonitos",
+      "title": "31–33 s · São muito bonitos",
+      "reported_seconds": [
+        31,
+        33
+      ],
+      "source_start_s": 27.660625,
+      "source_end_s": 33.692625,
+      "original_texts": [
+        "— Continue, disse eu acordando.",
+        "— Já acabei, murmurou ele.",
+        "— São muito bonitos."
+      ],
+      "combined_text": "— Continue, disse eu acordando. — Já acabei, murmurou ele. — São muito bonitos.",
+      "grouped_phoneme_count": 100,
+      "variants": [
+        {
+          "id": "original",
+          "name": "Original · divisão anterior · 1,15",
+          "synthesis_speed": 1.15,
+          "grouped": false,
+          "duration_s": 6.032,
+          "wav": "audio/diagnostic-bonitos-original.wav",
+          "mp3": "audio/diagnostic-bonitos-original.mp3",
+          "wav_sha256": "1cbef114418c3aa91a17529d62e7f52fc0f071889113cfbcbb086bf1a680bd58",
+          "mp3_sha256": "2ade29741c593afd73794359e61008a77f3b624c6d68949dac136cf3e9acbb40",
+          "gain": 1.0,
+          "human_verdict": "reported_problem"
+        },
+        {
+          "id": "agrupado",
+          "name": "Mesmo texto agrupado · 1,15",
+          "synthesis_speed": 1.15,
+          "grouped": true,
+          "duration_s": 5.117,
+          "wav": "audio/diagnostic-bonitos-agrupado.wav",
+          "mp3": "audio/diagnostic-bonitos-agrupado.mp3",
+          "wav_sha256": "ab833c0d2a126797e410b8b6bebd713b284fe2d4c71c110d012ef4516c9d45a9",
+          "mp3_sha256": "93d25fd266a9c46eeb78e131e6c0e724f1dd6da5bded2625438370f1b324b1ff",
+          "gain": 1.3394378755052425,
+          "human_verdict": "pending"
+        },
+        {
+          "id": "velocidade",
+          "name": "Divisão anterior · 1,00",
+          "synthesis_speed": 1.0,
+          "grouped": false,
+          "duration_s": 6.567,
+          "wav": "audio/diagnostic-bonitos-velocidade.wav",
+          "mp3": "audio/diagnostic-bonitos-velocidade.mp3",
+          "wav_sha256": "443237a8f521d08917ed089d3d6bad7610668331a0bbe69b50c11e7875cfb982",
+          "mp3_sha256": "37419cd8be3b6d45d04c58d27046ee5811c4410af70de455bb0f2b2b054dff9b",
+          "gain": 1.2728174706940079,
+          "human_verdict": "pending"
+        }
+      ],
+      "original_internal_batches": [
+        [
+          {
+            "length": 39,
+            "end": "."
+          }
+        ],
+        [
+          {
+            "length": 33,
+            "end": "."
+          }
+        ],
+        [
+          {
+            "length": 26,
+            "end": "."
+          }
+        ]
+      ],
+      "grouped_internal_batches": [
+        {
+          "length": 100,
+          "end": "."
+        }
+      ]
+    }
+  ]
+}

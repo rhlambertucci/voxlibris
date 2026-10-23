@@ -1,0 +1,58 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoxLibris · bancada de escuta</title>
+<style>
+body{margin:0;background:#faf9f6;color:#24332b;font:16px/1.65 system-ui,sans-serif}
+main{max-width:820px;margin:auto;padding:28px 20px 44px}
+h1{font-size:1.55rem;line-height:1.25;margin:0 0 10px}
+h2{font-size:1.12rem;margin:0 0 4px}
+h3{font-size:1rem;margin:0 0 8px;font-variant-numeric:tabular-nums}
+p{max-width:72ch;margin:8px 0 14px}
+.lead{color:#52615a}
+section{padding:22px 0;border-bottom:1px solid #c7d0c8}
+.hint{color:#52615a;margin-bottom:14px}
+.card{padding:12px 0}
+audio{width:100%;height:44px}
+.note{color:#6b7a71;font-size:.9rem;margin:8px 0 0}
+.meta{color:#6b7a71;font-size:.85rem;margin:6px 0 0;font-variant-numeric:tabular-nums}
+button{font:inherit;padding:10px 16px;border:1px solid #175c48;border-radius:8px;background:#175c48;color:#fff;cursor:pointer}
+button:hover{background:#12503f}
+#reveal{margin-top:26px;padding:16px;border:1px dashed #8aa196;border-radius:10px;display:none;white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:.9rem}
+:focus-visible{outline:3px solid #175c48;outline-offset:3px}
+@media(prefers-color-scheme:dark){body{background:#171c1a;color:#edf0eb}section{border-color:#506058}
+.lead,.hint,.meta,.note{color:#b7c3ba}#reveal{border-color:#6c8277}button{background:#9bddbc;color:#12211b;border-color:#9bddbc}}
+</style>
+<main>
+<h1>Bancada de escuta — codecs e velocidade</h1>
+<p class="lead">Dom Casmurro, capítulos I a III · voz Alex · áudio gerado neste computador.
+Os códigos são opacos de propósito: a resposta só vale se você não souber o que está ouvindo.</p>
+<p>Ouça cada bloco de fone, no mesmo volume, sem pular trechos. Não existe nota de corte. O que interessa é o que incomoda: chiado, voz metálica, consoantes sumindo, fôlego errado, frases atropeladas.</p>
+<section><h2>Bateria A — codec</h2><p class="hint">Três codificações do mesmo trecho. Uma é a referência sem perdas; duas são Opus. Ouça de fone, no mesmo volume, e diga se alguma trai a voz do Alex.</p><article class="card"><h3>A-1</h3><audio controls preload="none" src="audio/A-1.opus"></audio><p class="meta">58.2 s · 198 palavras/min · 32 kb/s</p></article><article class="card"><h3>A-2</h3><audio controls preload="none" src="audio/A-2.wav"></audio><p class="meta">58.2 s · 198 palavras/min · 384 kb/s</p></article><article class="card"><h3>A-3</h3><audio controls preload="none" src="audio/A-3.opus"></audio><p class="meta">58.2 s · 198 palavras/min · 48 kb/s</p></article></section><section><h2>1,15× — método</h2><p class="hint">Mesmo texto, mesma duração. Em uma o motor sintetizou nessa velocidade; na outra o áudio nasceu em 1,0× e foi acelerado. Qual soa mais natural?</p><article class="card"><h3>B-1</h3><audio controls preload="none" src="audio/B-1.wav"></audio><p class="meta">48.6 s · 208 palavras/min · 384 kb/s</p></article><article class="card"><h3>B-2</h3><audio controls preload="none" src="audio/B-2.wav"></audio><p class="meta">48.6 s · 209 palavras/min · 384 kb/s</p></article></section><section><h2>1,50× — método</h2><p class="hint">A mesma pergunta em 1,50×, uma das velocidades de entrega previstas.</p><article class="card"><h3>B-3</h3><audio controls preload="none" src="audio/B-3.wav"></audio><p class="meta">37.2 s · 272 palavras/min · 384 kb/s</p></article><article class="card"><h3>B-4</h3><audio controls preload="none" src="audio/B-4.wav"></audio><p class="meta">37.3 s · 272 palavras/min · 384 kb/s</p></article></section><section><h2>2,00× — método</h2><p class="hint">Aqui as duas amostras passaram por aceleração: uma partiu de 1,0×, a outra do máximo que o motor consegue. Qual segura melhor as consoantes?</p><article class="card"><h3>B-5</h3><audio controls preload="none" src="audio/B-5.wav"></audio><p class="meta">27.9 s · 363 palavras/min · 384 kb/s</p></article><article class="card"><h3>B-6</h3><audio controls preload="none" src="audio/B-6.wav"></audio><p class="meta">27.9 s · 363 palavras/min · 384 kb/s</p></article></section>
+<section><h2>Referência rotulada — o teto do motor</h2><p class="hint">O motor não chega a 2,00×. Pedindo velocidade máxima ele entrega 1.60×, e é isto que soa. Não é um concorrente do bloco acima; serve para mostrar de onde a aceleração precisa partir.</p><article class="card"><h3>R-1</h3><audio controls preload="none" src="audio/R-1.wav"></audio><p class="note">síntese direta no máximo · 291 palavras/min</p><p class="meta">34.9 s · 291 palavras/min · 384 kb/s</p></article></section>
+<div id="reveal"></div>
+<p style="margin-top:26px"><button id="toggle" type="button">Revelar o que é cada código</button></p>
+<p class="meta">Revele só depois de ouvir todos os blocos. A pasta <code>audio/</code> tem os arquivos soltos, caso o player não abra.</p>
+</main>
+<script>
+const map = {"A": {"A-1": "opus-32", "A-2": "pcm16", "A-3": "opus-48"}, "B": {"B-1": "direct", "B-2": "stretch", "B-3": "stretch", "B-4": "direct", "B-5": "stretch", "B-6": "stretch_max"}};
+let shown = false;
+const box = document.getElementById('reveal');
+const names = {'pcm16':'PCM 16-bit (referência)','opus-32':'Opus 32 kbps','opus-48':'Opus 48 kbps',
+  'direct':'síntese direta calibrada','stretch':'síntese 1,0× + time-stretch',
+  'stretch_max':'síntese no teto do motor + time-stretch'};
+document.getElementById('toggle').addEventListener('click', () => {
+  shown = !shown;
+  if (shown) {
+    const lines = [];
+    for (const [k, v] of Object.entries(map.A)) lines.push(k + ' = ' + (names[v] || v));
+    for (const [k, v] of Object.entries(map.B)) lines.push(k + ' = ' + (names[v] || v));
+    box.textContent = lines.join('\n');
+    box.style.display = 'block';
+  } else { box.style.display = 'none'; }
+  document.getElementById('toggle').textContent = shown ? 'Ocultar' : 'Revelar o que é cada código';
+});
+document.querySelectorAll('audio').forEach(a => {
+  a.addEventListener('play', () => document.querySelectorAll('audio').forEach(b => { if (a !== b) b.pause(); }));
+  a.addEventListener('ratechange', () => { if (a.playbackRate !== 1) a.playbackRate = 1; });
+});
+</script></html>

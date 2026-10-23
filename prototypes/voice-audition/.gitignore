@@ -5,3 +5,6 @@ models/
 index.html
 manifest.json
 __pycache__/
+# A bancada de escuta preserva manifesto e player: são o registro da geração.
+!bench/index.html
+!bench/manifest.json

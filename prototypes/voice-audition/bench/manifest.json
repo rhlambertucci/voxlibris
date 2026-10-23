@@ -1,0 +1,373 @@
+{
+  "created": "2026-10-23T18:17:31-0300",
+  "title": "Bancada de escuta — codecs e controle de velocidade",
+  "purpose": "Decidir se Opus pode substituir PCM na quota de 125–150 MB por livro e se as velocidades altas devem vir de síntese direta ou de time-stretch.",
+  "corpus": {
+    "file": "long-corpus.json",
+    "sha256": "5f7cca97bc849c0e8d653f6936f457582039bb7543977fd38b3c08f07a5d3d8b",
+    "baseline_experiment": "long-manifest.json",
+    "work": "Dom Casmurro",
+    "chapters": "I–III, completos",
+    "battery_a_chunks": [
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36
+    ],
+    "battery_b_chunks": [
+      13,
+      14,
+      15
+    ]
+  },
+  "voice": {
+    "engine": "Kokoro ONNX",
+    "id": "pm_alex",
+    "name": "Alex",
+    "language": "pt-br"
+  },
+  "method": {
+    "precision": "FP32",
+    "threads": 4,
+    "chunk_pause_s": 0.25,
+    "loudness": "RMS alvo -23.0 dBFS, teto de pico -1.0 dBFS; sem compressor ou limitador dinâmico.",
+    "battery_a": "Uma única fonte PCM normalizada em 24 kHz. As três amostras saem dela: a referência é o próprio WAV; as duas Opus são recodificadas a 48 kHz mono com libopus VBR, como faria o encoder do aplicativo.",
+    "battery_b": "Cada par tem o mesmo texto e a mesma duração final. Uma amostra vem do motor, com o parâmetro `speed` calibrado até entregar a velocidade almejada; a outra vem de síntese 1,0× acelerada por ffmpeg atempo, um WSOLA da família do Sonic usado pelo player Android. Não é o Sonic exato: os artefatos podem diferir, e essa é a maior limitação desta bateria.",
+    "normalization": "Bateria A: ganho único aplicado antes das três codificações. Bateria B: cada amostra normalizada de forma independente, para que a única diferença audível seja o método."
+  },
+  "calibration": {
+    "finding": "O parâmetro `speed` do Kokoro não é a velocidade entregue. A curva abaixo foi medida neste texto, neste modelo e nesta máquina; pedir 2,0 entrega 1.60× de velocidade real.",
+    "base_1_0_duration_s": 55.871,
+    "base_words_per_minute": 181.5,
+    "curve": [
+      {
+        "speed_param": 1.0,
+        "duration_s": 55.871,
+        "real_tempo": 1.0
+      },
+      {
+        "speed_param": 1.15,
+        "duration_s": 52.697,
+        "real_tempo": 1.06
+      },
+      {
+        "speed_param": 1.3,
+        "duration_s": 48.132,
+        "real_tempo": 1.161
+      },
+      {
+        "speed_param": 1.45,
+        "duration_s": 39.636,
+        "real_tempo": 1.41
+      },
+      {
+        "speed_param": 1.6,
+        "duration_s": 38.209,
+        "real_tempo": 1.462
+      },
+      {
+        "speed_param": 1.75,
+        "duration_s": 36.979,
+        "real_tempo": 1.511
+      },
+      {
+        "speed_param": 2.0,
+        "duration_s": 34.879,
+        "real_tempo": 1.602
+      }
+    ],
+    "max_real_tempo": 1.602,
+    "consequence": "Não existe síntese direta a 2,0×. A 2,0× só é possível por time-stretch; a 1,5× é possível nos dois caminhos, e a 1,15× idem."
+  },
+  "player_order": {
+    "A": [
+      "A-1",
+      "A-2",
+      "A-3"
+    ],
+    "B_1_15": [
+      "B-1",
+      "B-2"
+    ],
+    "B_1_50": [
+      "B-3",
+      "B-4"
+    ],
+    "B_2_00": [
+      "B-5",
+      "B-6"
+    ],
+    "reference": [
+      "R-1"
+    ]
+  },
+  "reveal": {
+    "A": {
+      "A-1": "opus-32",
+      "A-2": "pcm16",
+      "A-3": "opus-48"
+    },
+    "B": {
+      "B-1": "direct",
+      "B-2": "stretch",
+      "B-3": "stretch",
+      "B-4": "direct",
+      "B-5": "stretch",
+      "B-6": "stretch_max"
+    }
+  },
+  "samples": [
+    {
+      "file": "audio/A-1.opus",
+      "bytes": 232112,
+      "sha256": "8bbb972e9f33bd0ab2ac36b8829058e5d016b52833b57376f6dfd2f666518c69",
+      "codec": "opus",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_s": 58.19,
+      "measured_bitrate_kbps": 31.9,
+      "integrated_lufs": -24.5,
+      "lra_lu": 2.5,
+      "true_peak_dbtp": -2.6,
+      "scheme": "Opus 32 kbps VBR",
+      "nominal_kbps": 32,
+      "encoder": "libopus (ffmpeg), 48 kHz mono, VBR ligado",
+      "code": "A-1",
+      "battery": "A",
+      "group": "codec",
+      "reveal_scheme": "opus-32",
+      "source_duration_s": 58.183,
+      "source_gain_db": 2.06,
+      "words": 192,
+      "words_per_minute": 198.0
+    },
+    {
+      "file": "audio/A-2.wav",
+      "bytes": 2792828,
+      "sha256": "5cc2e338440a16547073b0cc1426f9925391c80f6498252a040035b2243cd3d0",
+      "codec": "pcm_s16le",
+      "sample_rate": 24000,
+      "channels": 1,
+      "duration_s": 58.183,
+      "measured_bitrate_kbps": 384.0,
+      "integrated_lufs": -24.2,
+      "lra_lu": 2.4,
+      "true_peak_dbtp": -2.1,
+      "scheme": "PCM 16-bit",
+      "nominal_kbps": 384,
+      "code": "A-2",
+      "battery": "A",
+      "group": "codec",
+      "reveal_scheme": "pcm16",
+      "source_duration_s": 58.183,
+      "source_gain_db": 2.06,
+      "words": 192,
+      "words_per_minute": 198.0
+    },
+    {
+      "file": "audio/A-3.opus",
+      "bytes": 345493,
+      "sha256": "b43d158d5a484cbee42342573acae19b900c666b190704425181196c83cc1667",
+      "codec": "opus",
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_s": 58.19,
+      "measured_bitrate_kbps": 47.5,
+      "integrated_lufs": -24.5,
+      "lra_lu": 2.4,
+      "true_peak_dbtp": -2.7,
+      "scheme": "Opus 48 kbps VBR",
+      "nominal_kbps": 48,
+      "encoder": "libopus (ffmpeg), 48 kHz mono, VBR ligado",
+      "code": "A-3",
+      "battery": "A",
+      "group": "codec",
+      "reveal_scheme": "opus-48",
+      "source_duration_s": 58.183,
+      "source_gain_db": 2.06,
+      "words": 192,
+      "words_per_minute": 198.0
+    },
+    {
+      "file": "audio/B-1.wav",
+      "bytes": 2335142,
+      "sha256": "d8b7b89abdef8ab28cf2319a444b042e580df7540da74bb25fecd1844428694a",
+      "codec": "pcm_s16le",
+      "sample_rate": 24000,
+      "channels": 1,
+      "duration_s": 48.648,
+      "measured_bitrate_kbps": 384.0,
+      "integrated_lufs": -24.4,
+      "lra_lu": 2.8,
+      "true_peak_dbtp": -2.2,
+      "method": "síntese direta do motor, calibrada por duração",
+      "engine_speed_param": 1.2784,
+      "engine_real_tempo": 1.148,
+      "time_stretch": null,
+      "code": "B-1",
+      "battery": "B",
+      "group": "1.15",
+      "real_tempo": 1.15,
+      "words": 169,
+      "words_per_minute": 208.4
+    },
+    {
+      "file": "audio/B-2.wav",
+      "bytes": 2331250,
+      "sha256": "889fed976bea5ffee1ce436fd9fb7d9865ad23ef1d0bb93e3a8c186c2bba523e",
+      "codec": "pcm_s16le",
+      "sample_rate": 24000,
+      "channels": 1,
+      "duration_s": 48.567,
+      "measured_bitrate_kbps": 384.0,
+      "integrated_lufs": -24.5,
+      "lra_lu": 2.2,
+      "true_peak_dbtp": -2.8,
+      "method": "síntese 1,0× + time-stretch WSOLA",
+      "engine_speed_param": 1.0,
+      "engine_real_tempo": 1.0,
+      "time_stretch": "ffmpeg atempo=1.15",
+      "stretch_gain_db": -0.13,
+      "code": "B-2",
+      "battery": "B",
+      "group": "1.15",
+      "real_tempo": 1.15,
+      "words": 169,
+      "words_per_minute": 208.8
+    },
+    {
+      "file": "audio/B-3.wav",
+      "bytes": 1787402,
+      "sha256": "2216cf5db113439052c7ecdb2fca903438726994bd0e9a2b229edee4958cc3b3",
+      "codec": "pcm_s16le",
+      "sample_rate": 24000,
+      "channels": 1,
+      "duration_s": 37.237,
+      "measured_bitrate_kbps": 384.0,
+      "integrated_lufs": -24.7,
+      "lra_lu": 1.7,
+      "true_peak_dbtp": -2.8,
+      "method": "síntese 1,0× + time-stretch WSOLA",
+      "engine_speed_param": 1.0,
+      "engine_real_tempo": 1.0,
+      "time_stretch": "ffmpeg atempo=1.5",
+      "stretch_gain_db": -0.02,
+      "code": "B-3",
+      "battery": "B",
+      "group": "1.50",
+      "real_tempo": 1.5,
+      "words": 169,
+      "words_per_minute": 272.3
+    },
+    {
+      "file": "audio/B-4.wav",
+      "bytes": 1792650,
+      "sha256": "57c2e14f84376062dea127d51cce890ebe52320e4301baa5f85498a37ac9e1ab",
+      "codec": "pcm_s16le",
+      "sample_rate": 24000,
+      "channels": 1,
+      "duration_s": 37.346,
+      "measured_bitrate_kbps": 384.0,
+      "integrated_lufs": -24.3,
+      "lra_lu": 2.8,
+      "true_peak_dbtp": -1.7,
+      "method": "síntese direta do motor, calibrada por duração",
+      "engine_speed_param": 1.7164,
+      "engine_real_tempo": 1.496,
+      "time_stretch": null,
+      "code": "B-4",
+      "battery": "B",
+      "group": "1.50",
+      "real_tempo": 1.5,
+      "words": 169,
+      "words_per_minute": 271.5
+    },
+    {
+      "file": "audio/B-5.wav",
+      "bytes": 1340426,
+      "sha256": "34caaa0dfd6f4ac2867a0d1ff9d9347bbef0e6f3a07119e23168bcbd5a74d1d2",
+      "codec": "pcm_s16le",
+      "sample_rate": 24000,
+      "channels": 1,
+      "duration_s": 27.925,
+      "measured_bitrate_kbps": 384.0,
+      "integrated_lufs": -24.8,
+      "lra_lu": 1.6,
+      "true_peak_dbtp": -2.7,
+      "method": "síntese 1,0× + time-stretch WSOLA",
+      "engine_speed_param": 1.0,
+      "engine_real_tempo": 1.0,
+      "time_stretch": "ffmpeg atempo=2",
+      "stretch_gain_db": 0.1,
+      "code": "B-5",
+      "battery": "B",
+      "group": "2.00",
+      "real_tempo": 2.0,
+      "words": 169,
+      "words_per_minute": 363.1
+    },
+    {
+      "file": "audio/B-6.wav",
+      "bytes": 1340308,
+      "sha256": "5735c96a552ecd6b7b5c086e31a74832c669c4ee3394c0b4963604bdeab4ce7c",
+      "codec": "pcm_s16le",
+      "sample_rate": 24000,
+      "channels": 1,
+      "duration_s": 27.922,
+      "measured_bitrate_kbps": 384.0,
+      "integrated_lufs": -24.5,
+      "lra_lu": 2.7,
+      "true_peak_dbtp": -1.4,
+      "method": "síntese no teto do motor + time-stretch WSOLA",
+      "engine_speed_param": 2.0,
+      "engine_real_tempo": 1.602,
+      "time_stretch": "ffmpeg atempo=1.2485",
+      "stretch_gain_db": -0.09,
+      "code": "B-6",
+      "battery": "B",
+      "group": "2.00",
+      "real_tempo": 2.0,
+      "words": 169,
+      "words_per_minute": 363.2
+    },
+    {
+      "file": "audio/R-1.wav",
+      "bytes": 1674220,
+      "sha256": "2e705566ec6fced6b88909a7d7c539c158a82bbc37f682d27a3cb6978ea9faf6",
+      "codec": "pcm_s16le",
+      "sample_rate": 24000,
+      "channels": 1,
+      "duration_s": 34.879,
+      "measured_bitrate_kbps": 384.0,
+      "integrated_lufs": -24.4,
+      "lra_lu": 3.1,
+      "true_peak_dbtp": -1.3,
+      "method": "síntese direta no máximo do motor",
+      "engine_speed_param": 2.0,
+      "engine_real_tempo": 1.602,
+      "time_stretch": null,
+      "code": "R-1",
+      "battery": "B",
+      "group": "referencia",
+      "real_tempo": 1.602,
+      "words": 169,
+      "words_per_minute": 290.7
+    }
+  ],
+  "human_verdict": "Pendente. Não preencher por inferência do agente.",
+  "limitations": [
+    "Não mede Android, RAM, bateria ou underruns; isso depende do teste físico no S24 FE.",
+    "O time-stretch é um proxy WSOLA, não o Sonic do AudioTrack/ExoPlayer.",
+    "A aprovação do Opus não garante decodificação em tempo real no aparelho.",
+    "Um trecho curto não comprova conforto em audição longa.",
+    "A calibração vale para este texto, este modelo e esta máquina; outro aparelho pode variar."
+  ],
+  "previous": {
+    "available": false,
+    "created": null
+  }
+}

@@ -48,7 +48,7 @@
           "mp3_sha256": "1dc572c7ed111c49479aabbc7def323d479ad9ebc11d2ae872f5e5957d02dda0",
           "gain": 1.268534039165181,
           "human_verdict": "improved_by_reader",
-          "human_feedback": "Para ambos, a vers?o Mesmo texto agrupado ficou bem melhor."
+          "human_feedback": "Para ambos, a versão Mesmo texto agrupado ficou bem melhor."
         },
         {
           "id": "velocidade",
@@ -131,7 +131,7 @@
           "mp3_sha256": "93d25fd266a9c46eeb78e131e6c0e724f1dd6da5bded2625438370f1b324b1ff",
           "gain": 1.3394378755052425,
           "human_verdict": "improved_by_reader",
-          "human_feedback": "Para ambos, a vers?o Mesmo texto agrupado ficou bem melhor."
+          "human_feedback": "Para ambos, a versão Mesmo texto agrupado ficou bem melhor."
         },
         {
           "id": "velocidade",
@@ -175,5 +175,5 @@
       ]
     }
   ],
-  "human_result_scope": "Melhora comparativa confirmada pelo leitor nos dois trechos agrupados em 1,15; n?o comprova corre??o global, causa isolada, conforto de uma hora ou resultado Android."
+  "human_result_scope": "Melhora comparativa confirmada pelo leitor nos dois trechos agrupados em 1,15; não comprova correção global, causa isolada, conforto de uma hora ou resultado Android."
 }

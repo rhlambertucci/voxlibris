@@ -36,8 +36,12 @@ public class RealActivity extends Activity {
     TextView intro=new TextView(this);intro.setText("Protótipo pessoal descartável. Use somente após autorização nesta conversa. Login e uso do plano são permissões separadas. Pare se houver cobrança adicional. Nenhum livro será enviado.");intro.setTextSize(17);box.addView(intro);
     status=new TextView(this);status.setTextSize(16);status.setPadding(0,20,0,20);box.addView(status);
     consent=new CheckBox(this);consent.setText("Autorizei nesta sessão o registro como VoxLibris e conduzirei o login");box.addView(consent);
+    button(box,"Conferir conexão pública (sem login)",()->session.work(()->{session.http(Session.AUTH+"/.well-known/openid-configuration","GET",null,null,null);session.http(Session.API+"/models","GET",null,null,null);session.note="Conexão pública disponível; sem login ou inferência.";}));
+    button(box,"Conferir POST sem credencial",()->session.work(()->session.probeToken()));
+    button(box,"Diagnóstico: aguardar retorno ao app",()->{session.work(()->{Thread.sleep(20000);session.queue(()->session.probeToken());});moveTaskToBack(true);});
     button(box,"Conferir OIDC com dublês (sem rede)",()->session.offlineCheck());
     button(box,"Continue with ChatGPT",()->{if(!consent.isChecked()){session.note="Confirme a autorização da sessão antes de abrir o login.";return;}session.begin(this);});
+    button(box,"Concluir conexão após voltar ao app",()->session.finishLogin());
     button(box,"Cancelar login pendente",()->session.cancel());
     button(box,"Consultar catálogo da conta",()->session.work(()->{session.catalog();runOnUiThread(()->setModels());}));
     picker=new Spinner(this);box.addView(picker);setModels();
@@ -54,8 +58,8 @@ public class RealActivity extends Activity {
   }
   void setModels(){List<String> values=new ArrayList<>();values.add("Escolha explicitamente um modelo");values.addAll(session.names);picker.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,values));}
   void button(LinearLayout box,String label,Runnable action){Button b=new Button(this);b.setText(label);b.setAllCaps(false);box.addView(b);b.setOnClickListener(v->action.run());}
-  protected void onResume(){super.onResume();ui.post(paint);}
-  protected void onPause(){super.onPause();ui.removeCallbacks(paint);}
+  protected void onResume(){super.onResume();session.foreground=true;ui.post(paint);}
+  protected void onPause(){session.foreground=false;super.onPause();ui.removeCallbacks(paint);}
 
   interface Job{void run()throws Exception;}
   static class Session {
@@ -66,18 +70,23 @@ public class RealActivity extends Activity {
     JSONObject record;
     volatile String note="Nenhum login iniciado. Tentativas antigas não são restauradas.",outcome="Nenhum pedido",output="";
     volatile boolean busy=false,abort=false;
+    volatile boolean foreground=false;
+    Job pendingExchange;
     volatile HttpURLConnection active;
     volatile ServerSocket listener;
     String state,nonce,verifier,redirect,pendingClient;
     int sent=0;
     final List<String> slugs=new ArrayList<>(),names=new ArrayList<>();
     Session(Context context){this.context=context;store=new AtomicFile(new File(context.getNoBackupFilesDir(),"siwc-protected"));try{record=load();}catch(Exception e){record=null;note="Não foi possível ler o cofre; ações reais bloqueadas. Não substituir credenciais.";}}
-    synchronized String status(){return "Conexão: "+(record!=null&&record.has("access_token")?"credencial guardada":"sem credencial")+"\nTentativa: "+(listener!=null?"aguardando navegador":"sem listener")+"\nAtividade: "+(busy?"em andamento":"aguardando leitor")+"\nPedidos iniciados neste processo: "+sent+"\nResultado: "+outcome+"\n\n"+note+(output.isEmpty()?"":"\n\nResposta sintética: "+output);}
-    synchronized void work(Job job){if(busy||listener!=null){note="Aguarde a operação atual ou encerre o login pendente.";return;}if(record==null){note="Cofre indisponível; pare o ensaio.";return;}busy=true;new Thread(()->{try{job.run();}catch(Exception e){note=safe(e);}finally{busy=false;active=null;}},"voxlibris-siwc").start();}
+    synchronized String status(){return "Conexão: "+(record!=null&&record.has("access_token")?"credencial guardada":"sem credencial")+"\nTentativa: "+(listener!=null?"aguardando navegador":pendingExchange!=null?"retorno recebido; concluir no app":"sem listener")+"\nAtividade: "+(busy?"em andamento":"aguardando leitor")+"\nPedidos iniciados neste processo: "+sent+"\nResultado: "+outcome+"\n\n"+note+(output.isEmpty()?"":"\n\nResposta sintética: "+output);}
+    synchronized void work(Job job){if(busy||listener!=null||pendingExchange!=null){note="Aguarde a operação atual ou conclua/cancele o login pendente.";return;}if(record==null){note="Cofre indisponível; pare o ensaio.";return;}busy=true;new Thread(()->{try{job.run();}catch(Exception e){note=safe(e);}finally{busy=false;active=null;}},"voxlibris-siwc").start();}
+    synchronized void queue(Job job){pendingExchange=job;note="Retorno recebido. Volte ao app e toque em Concluir conexão. Nenhuma troca de código iniciada no fundo.";}
+    synchronized void finishLogin(){if(!foreground||busy){note="Aguarde e mantenha o aplicativo visível.";return;}Job job=pendingExchange;if(job==null){note="Nenhum retorno pendente para concluir.";return;}pendingExchange=null;work(job);}
     String safe(Exception e){return e instanceof LabError?e.getMessage():"Operação interrompida ("+e.getClass().getSimpleName()+"). Sem repetição automática; nenhum detalhe de credencial exibido.";}
-    synchronized void cancel(){if(listener==null){note="Nenhum callback pendente. Uma operação já iniciada continua com seu estado próprio.";return;}try{listener.close();}catch(Exception ignored){}listener=null;state=null;nonce=null;verifier=null;note="Login cancelado; tentativa descartada.";}
+    void probeToken()throws Exception{try{http(AUTH+"/api/accounts/oauth/token","POST","grant_type=voxlibris_invalid_diagnostic",null,"application/x-www-form-urlencoded");note="POST diagnóstico respondeu; nenhuma credencial enviada.";}catch(LabError e){if(e.getMessage().startsWith("HTTP 400")||e.getMessage().startsWith("HTTP 401")){note="POST diagnóstico: endpoint respondeu (400/401 esperado). Sem código, login, token ou inferência.";}else throw e;}}
+    synchronized void cancel(){if(listener==null&&pendingExchange==null){note="Nenhum callback pendente. Uma operação já iniciada continua com seu estado próprio.";return;}if(listener!=null)try{listener.close();}catch(Exception ignored){}pendingExchange=null;listener=null;state=null;nonce=null;verifier=null;note="Login cancelado; tentativa descartada.";}
     synchronized void begin(Activity activity){
-      if(busy||listener!=null){note="Já existe operação em andamento.";return;}
+      if(busy||listener!=null||pendingExchange!=null){note="Já existe operação ou retorno pendente; conclua ou cancele.";return;}
       if(record==null){note="Cofre indisponível.";return;}
       try{
         if(!record.has("host")){record.put("host","urn:uuid:"+UUID.randomUUID());save();}
@@ -107,7 +116,7 @@ public class RealActivity extends Activity {
           OutputStream out=socket.getOutputStream();out.write(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'none'; frame-ancestors 'none'\r\nContent-Length: "+body.length+"\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));out.write(body);out.flush();uri=candidate;
         }catch(SocketTimeoutException ignored){continue;}catch(IOException ignored){continue;}
         if(uri==null)continue;
-        synchronized(this){if(listener!=owned)return;owned.close();listener=null;state=null;nonce=null;verifier=null;busy=true;}
+        synchronized(this){if(listener!=owned)return;owned.close();listener=null;state=null;nonce=null;verifier=null;}
         try{
           if(uri.getQueryParameter("error")!=null)throw new LabError("Acesso recusado ou não concedido; nenhum código trocado.");
           String issued=uri.getQueryParameter("client_id");
@@ -116,10 +125,12 @@ public class RealActivity extends Activity {
             record.put("client_id",issued);save();
           }else if(issued!=null&&!client.equals(issued))throw new LabError("Cliente divergente; concessão rejeitada.");
           String code=uri.getQueryParameter("code");if(code==null||code.isEmpty())throw new LabError("Código ausente; inicie nova autorização.");
+          queue(()->{
           JSONObject tokens=new JSONObject(http(AUTH+"/api/accounts/oauth/token","POST",form("grant_type","authorization_code","client_id",record.getString("client_id"),"code",code,"code_verifier",pv,"redirect_uri",callback,"resource",API),null,"application/x-www-form-urlencoded"));
           install(tokens,expectedNonce,false);
           note="Concessão recebida e identidade verificada; credencial cifrada no aparelho. Catálogo e pedido ainda não executados.";
-        }catch(Exception e){note=safe(e);}finally{busy=false;active=null;}
+          });
+        }catch(Exception e){note=safe(e);}
         return;
       }}catch(Exception e){synchronized(this){if(listener==owned){try{owned.close();}catch(Exception ignored){}listener=null;note=safe(e);}}}
     }
@@ -182,7 +193,7 @@ public class RealActivity extends Activity {
     void send(HttpURLConnection c,String body,String type)throws Exception{byte[] data=body.getBytes(StandardCharsets.UTF_8);c.setDoOutput(true);c.setFixedLengthStreamingMode(data.length);c.setRequestProperty("Content-Type",type);try(OutputStream out=c.getOutputStream()){out.write(data);}}
     String http(String url,String method,String body,String bearer,String type)throws Exception{
       HttpURLConnection c=open(url,method,bearer);
-      try{if(body!=null)send(c,body,type);int code=c.getResponseCode();if(code<200||code>=300)throw new LabError("HTTP "+code+" em "+(url.contains("/oauth/token")?"troca/renovação":url.endsWith("models")?"catálogo":"serviço")+". Sem repetição automática; não ativar cobrança adicional.");try(InputStream in=c.getInputStream()){ByteArrayOutputStream bytes=new ByteArrayOutputStream();byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){if(bytes.size()+n>1048576)throw new LabError("Resposta excede o limite do ensaio.");bytes.write(b,0,n);}return bytes.toString("UTF-8");}}finally{c.disconnect();}
+      try{if(body!=null)send(c,body,type);int code=c.getResponseCode();if(code<200||code>=300)throw new LabError("HTTP "+code+" em "+(url.contains("/oauth/token")?"troca/renovação":url.endsWith("models")?"catálogo":"serviço")+". Sem repetição automática; não ativar cobrança adicional.");try(InputStream in=c.getInputStream()){ByteArrayOutputStream bytes=new ByteArrayOutputStream();byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){if(bytes.size()+n>1048576)throw new LabError("Resposta excede o limite do ensaio.");bytes.write(b,0,n);}return bytes.toString("UTF-8");}}catch(UnknownHostException e){throw new LabError("DNS falhou em "+(url.contains("/oauth/token")?"troca/renovação":url.contains("jwks")?"JWKS":url.endsWith("models")?"catálogo":"discovery")+". Host oficial: "+c.getURL().getHost()+". Sem repetição automática.");}finally{c.disconnect();}
     }
     static String form(String...values)throws Exception{StringBuilder s=new StringBuilder();for(int i=0;i<values.length;i+=2){if(s.length()>0)s.append('&');s.append(URLEncoder.encode(values[i],"UTF-8")).append('=').append(URLEncoder.encode(values[i+1],"UTF-8"));}return s.toString();}
     static String random(){byte[] b=new byte[32];new SecureRandom().nextBytes(b);return b64(b);}

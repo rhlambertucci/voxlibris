@@ -70,3 +70,26 @@ Código de protocolo escrito para a bancada, sem copiar o plugin OpenCode/DevKit
 ## Continuidade
 
 Próximo portão: autorização específica para instalar a versão preparada, registrar/login real como VoxLibris, com login conduzido pelo leitor, e consultar o catálogo. Escolher modelo antes do único pedido sintético. Sem escolha de provedor/modelo por presunção, sem servidor próprio, sem caminhos de outro cliente, sem créditos pagos. Não fechar a issue; não lançar decisão conclusiva no mapa.
+
+## Execução autorizada e diagnóstico do ciclo de vida
+
+Após a entrega parcial inicial, o leitor respondeu **“Sim”** à autorização específica para instalar o APK preparado, registrar como VoxLibris, conduzir o login no S24 FE e consultar o catálogo **sem inferência**. Essa autorização não inclui enviar o pedido sintético.
+
+O leitor concluiu duas rodadas no navegador e informou o retorno. O callback foi aceito pelo APK, que conservou o client ID emitido antes da troca. Entretanto, a troca do código falhou com UnknownHostException; na segunda rodada, a instrumentação sanitizada localizou a falha no token endpoint auth.openai.com. Nenhuma credencial de acesso foi instalada nessas duas rodadas. A concessão pelo navegador, sozinha, não foi tratada como login integral comprovado.
+
+### Reprodução sem credenciais e diagnóstico
+
+1. DNS do sistema resolveu auth.openai.com e api.openai.com; permissão INTERNET do APK concedida. Restrição global de dados em segundo plano reportada como desativada. Nenhuma configuração foi alterada.
+2. No próprio APK, discovery público respondeu e catálogo sem bearer devolveu 401, esperado para esta consulta sem autorização.
+3. POST ao token endpoint com somente `grant_type=voxlibris_invalid_diagnostic`, sem client ID/código/token, respondeu com 400/401 em primeiro plano e numa saída curta ao fundo.
+4. A mesma chamada pública após **20 s** no fundo reproduziu a falha de DNS. Estado do próprio APK: LAST_ACTIVITY; netpolicy mostrou `blocked=APP_BACKGROUND, allowed=NONE, effective=APP_BACKGROUND`. Serial, UID, identificadores de concessão e tokens não são publicados.
+
+Conclusão sustentada pela reprodução e pelo estado do sistema: a troca estava tentando usar rede quando o APK já se encontrava efetivamente bloqueado em segundo plano. Isso não demonstra uma regra universal de todos os Android nem revela qual configuração OEM originou a política. [Referência de ciclo de vida Android](https://developer.android.com/guide/components/activities/process-lifecycle), reconsultada em 24/10/2026, orienta evitar trabalho de processos em cache; o bloqueio observado acima é evidência do aparelho.
+
+### Correção e conferência sem credenciais
+
+Versão **0.3-foreground-exchange**, APK SHA-256 `2AB920322F36990A34361B74B69DF4C88F0A08BA2D8DB3393F1B6D5B3E0E9B14`, compilada, assinada e instalada no S24 FE. O callback agora valida o retorno e conserva o registro emitido, mas mantém a troca pendente somente em memória. Não faz rede de troca no listener. O leitor volta ao APK e a ação **Concluir conexão após voltar ao app** executa a troca em primeiro plano. Não houve adição de serviço, backend, biblioteca ou alteração de configuração do telefone.
+
+Conferência no mesmo aparelho: diagnóstico público colocado na mesma fila após 20 s no fundo; ao retornar, estado **“retorno recebido; concluir no app”**, sem chamada de troca no fundo. Ao concluir em primeiro plano, o POST público obteve a resposta 400/401 esperada. Isso valida a fila e a retomada, não uma concessão real.
+
+Nova autorização no navegador foi aberta com a correção, dentro da autorização humana já concedida. No momento deste registro, aguarda retorno do leitor e conclusão no APK. Catálogo autenticado, credencial validada, renovação/revogação real e inferência continuam pendentes. Não registrar este diagnóstico como decisão conclusiva de viabilidade nem fechar a issue.

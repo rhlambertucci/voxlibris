@@ -4,11 +4,11 @@ Ticket: [Validar acesso OpenAI pelo VoxLibris no S24 FE](https://github.com/rhla
 
 Branch isolada: `prototype/openai-s24fe`, baseada em `5e611c84b558f574c52eafcaf71c68cb60954b7f`. Não integrar nem abrir PR. Nenhum código de outros protótipos foi copiado. Interface nativa simples para uma bancada, sem adoção de arquitetura de produção.
 
-## Etapa simulada aprovada; etapa real preparada, não autorizada
+## Etapa simulada aprovada; registro/login e catálogo autorizados
 
 - `demo.html`: modelo de estado independente, em memória, para abrir por duplo clique. Botões livres e cinco percursos guiados. Não é o código Android nem evidência de seu ciclo de vida.
 - `MainActivity.java`: bancada de dublês. Listener temporário em `127.0.0.1`, navegador externo e callback `/auth/callback`. Concessão, troca, identidade, nonce, renovação e respostas desta tela são fictícios. Não inserir credenciais nela.
-- `RealActivity.java`: preparação executável da etapa real, acessível por botão separado na versão 0.2. Contém protocolo de registro, verificação OIDC RS256/JWKS, cofre cifrado, catálogo, um pedido sintético, renovação manual e revogação. **Ainda sem validação com o serviço. Não acionar login antes da autorização específica na conversa.** Abrir a tela não inicia conexão.
+- `RealActivity.java`: etapa real acessível por botão separado. Contém protocolo de registro, verificação OIDC RS256/JWKS, cofre cifrado, catálogo, um pedido sintético, renovação manual e revogação. Registro/login e catálogo foram autorizados pelo leitor nesta conversa; **inferência ainda não autorizada**. Abrir a tela não inicia conexão.
 - Keystore: gravação/releitura de um marcador fixo, explicitamente fictício, usando AES-GCM e AtomicFile em `noBackupFilesDir`. O botão de renovação substitui esse marcador; não implementa OAuth refresh. Apagar o marcador não revoga concessão remota.
 - A tela de dublês não chama OpenAI. A tela real pode chamar os endpoints oficiais por ações explícitas. Nenhuma delas lê perfil do leitor ou arquivos de livros. O navegador é um aplicativo separado e pode ter seu tráfego habitual.
 - Timeout absoluto de 120 segundos. A tentativa vive no processo, sobrevive à recriação de Activity e é descartada na morte do processo. O retorno ao APK é manual pelo seletor de aplicativos; o protótipo não demonstra retorno automático do navegador.
@@ -44,7 +44,15 @@ O HTML também permite explorar parâmetros duplicados, callback duplicado e rev
 
 ## Portão para a etapa real
 
-A etapa de dublês foi executada no S24 FE e aprovada pelo leitor nesta sessão. A versão 0.1 continua instalada no aparelho; a versão 0.2 foi compilada e conferida sem login no emulador. Agora obter autorização específica para instalar a versão preparada, registro **VoxLibris**, login conduzido pelo leitor e consulta do catálogo. O modelo deve ser escolhido explicitamente a partir do catálogo autorizado da conta, antes de enviar um único pedido sintético. Não antecipar essas ações. Não inspecionar/capturar a tela do navegador durante login real; operar somente o estado sanitizado do app após o retorno.
+A etapa de dublês foi executada no S24 FE e aprovada pelo leitor nesta sessão. Em seguida, o leitor autorizou explicitamente instalar a etapa real, registrar como **VoxLibris**, conduzir o login e consultar o catálogo, sem inferência. A versão 0.3 foi instalada para corrigir a troca de código em segundo plano. O modelo deve ser escolhido explicitamente a partir do catálogo autorizado da conta antes de autorizar e enviar o único pedido sintético. Não antecipar esse envio. Não inspecionar/capturar a tela do navegador durante login real; operar somente o estado sanitizado do app após o retorno.
+
+### Callback e rede em segundo plano
+
+No S24 FE, a troca no callback enquanto o navegador estava visível falhou com UnknownHostException. Um POST público sem credenciais reproduziu a falha após 20 segundos no fundo; o sistema registrou bloqueio efetivo APP_BACKGROUND. DNS/HTTPS e POST do mesmo endpoint funcionaram no primeiro plano e durante uma saída curta. Não alterar Data Saver, economia de bateria, permissões ou rede para contornar o estado.
+
+A versão 0.3 recebe e valida o callback, guarda o registro emitido e mantém o código/verificador/nonce somente em memória. **Não inicia a troca de código no fundo.** Voltar ao app e tocar em **Concluir conexão após voltar ao app** executa a troca em primeiro plano. Morte do processo descarta o código; o registro emitido permanece para reautorizar. O botão não repete código já tentado. Uma nova autorização é necessária se ele expirar.
+
+O diagnóstico local reproduzível **Diagnóstico: aguardar retorno ao app** espera 20 s no fundo e coloca uma chamada pública na mesma fila de conclusão, sem código/token real. Após voltar e concluir, o endpoint devolve a recusa esperada ao grant diagnóstico inválido. Isso valida a fila/ciclo de vida, sem validar OAuth. Os botões de diagnóstico são exclusivos desta bancada descartável.
 
 Texto sintético proposto: `Responda somente: Ensaio VoxLibris concluído.` Sem livros, perfil, ferramentas ou anexos. Requisição proposta: `input` em array, `store:false`, `stream:true`, sem campos não suportados. Nenhum teto de saída garantido, pois `max_output_tokens` é excluído desta preview. Sem retries ou fallback pago. Registrar consumo observável antes/depois e parar em exigência de cobrança adicional ou condição incompatível.
 

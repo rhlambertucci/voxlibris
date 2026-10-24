@@ -1,67 +1,69 @@
 # Ensaio SIWC no S24 FE — descartável
 
-Ticket: [Validar acesso OpenAI pelo VoxLibris no S24 FE](https://github.com/rhlambertucci/voxlibris/issues/20).
+Ticket: [Validar acesso OpenAI pelo VoxLibris no S24 FE](https://github.com/rhlambertucci/voxlibris/issues/20). Branch `prototype/openai-s24fe`, isolada a partir de `5e611c84b558f574c52eafcaf71c68cb60954b7f`. Sem PR ou merge.
 
-Branch isolada: `prototype/openai-s24fe`, baseada em `5e611c84b558f574c52eafcaf71c68cb60954b7f`. Não integrar nem abrir PR. Nenhum código de outros protótipos foi copiado. Interface nativa simples para uma bancada, sem adoção de arquitetura de produção.
+**Estado:** dublês aprovados; registro próprio, login, catálogo, pedido sintético único, renovação e revogação exercitados. Sessão encerrada e tokens apagados. Aguardando parecer humano final e aprovação de encerramento. Ver [RESULTS.md](RESULTS.md) para evidências, fontes e limites.
 
-## Etapa simulada aprovada; registro/login e catálogo autorizados
+## Artefatos
 
-- `demo.html`: modelo de estado independente, em memória, para abrir por duplo clique. Botões livres e cinco percursos guiados. Não é o código Android nem evidência de seu ciclo de vida.
-- `MainActivity.java`: bancada de dublês. Listener temporário em `127.0.0.1`, navegador externo e callback `/auth/callback`. Concessão, troca, identidade, nonce, renovação e respostas desta tela são fictícios. Não inserir credenciais nela.
-- `RealActivity.java`: etapa real acessível por botão separado. Contém protocolo de registro, verificação OIDC RS256/JWKS, cofre cifrado, catálogo, um pedido sintético, renovação manual e revogação. Registro/login e catálogo foram autorizados pelo leitor nesta conversa; **inferência ainda não autorizada**. Abrir a tela não inicia conexão.
-- Keystore: gravação/releitura de um marcador fixo, explicitamente fictício, usando AES-GCM e AtomicFile em `noBackupFilesDir`. O botão de renovação substitui esse marcador; não implementa OAuth refresh. Apagar o marcador não revoga concessão remota.
-- A tela de dublês não chama OpenAI. A tela real pode chamar os endpoints oficiais por ações explícitas. Nenhuma delas lê perfil do leitor ou arquivos de livros. O navegador é um aplicativo separado e pode ter seu tráfego habitual.
-- Timeout absoluto de 120 segundos. A tentativa vive no processo, sobrevive à recriação de Activity e é descartada na morte do processo. O retorno ao APK é manual pelo seletor de aplicativos; o protótipo não demonstra retorno automático do navegador.
+- `demo.html`: modelo puro de estados em memória, para abrir por duplo clique. Botões livres e cinco percursos guiados. Não acessa rede nem comprova ciclo de vida Android.
+- `MainActivity.java`: tela de dublês, callback loopback e marcador de armazenamento fictício. Não inserir credenciais nessa tela.
+- `RealActivity.java`: protocolo real em tela separada. Registro próprio, PKCE/state/nonce, ID token RS256/JWKS, cofre cifrado, catálogo, modelo explicitamente selecionado, pedido único, renovação manual e revogação. Sem bibliotecas externas, OpenCode ou DevKit incorporados.
+- `AndroidManifest.xml` e `res/xml/`: pacote exclusivo, sem backup declarado e com exclusões de transferência/backup. O cofre fica em noBackupFilesDir. Exclusão declarada não substitui teste de restauração/transferência.
+
+Bancada em Java não altera a decisão Kotlin/Compose de produção. Código descartável não é SDK nem arquitetura pronta para integrar.
 
 ## Construir e instalar
 
-Requer Windows PowerShell, JDK 17 no PATH, Android SDK em `%LOCALAPPDATA%/Android/Sdk`, plataforma 36, build-tools 36.0.0 e a chave Android debug local padrão já existente. Não instala dependências e não cria chave privada no repositório.
+Windows PowerShell, JDK 17 no PATH, SDK em `%LOCALAPPDATA%/Android/Sdk`, plataforma 36, build-tools 36.0.0 e chave Android debug local padrão já existente. Sem instalação de dependências ou chave privada no repositório.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File prototypes/openai-s24fe/build.ps1
 $labAdb = "$env:LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
 & $labAdb devices -l
-# Substituir SERIAL pelo aparelho correto; nunca instalar indiscriminadamente.
+# Usar o aparelho explicitamente escolhido; nunca instalar indiscriminadamente.
 & $labAdb -s SERIAL install -r prototypes/openai-s24fe/build/voxlibris-siwc-lab.apk
 & $labAdb -s SERIAL shell am start -n org.voxlibris.siwclab/.MainActivity
 ```
 
-Pacote exclusivo: `org.voxlibris.siwclab`; não substitui os demais protótipos. O APK fica em `build/`, ignorado no Git. Os arquivos de construção podem ser refeitos sem recursos de voz ou livros. Assinatura debug não é distribuição de produção.
+Versão executada: 0.4-resume-exchange, package `org.voxlibris.siwclab`. APK em `build/`, ignorado pelo Git; hash no relatório. A assinatura é debug, sem distribuição de produção. Não substitui os outros protótipos do projeto.
 
-## Roteiro no aparelho
+## Dublês
 
-1. Abrir navegador simulado, escolher **Conceder (fictício)** e voltar ao app. Esperado: uma troca fictícia, conexão fictícia disponível e listener fechado. Recarregar o callback antigo não deve produzir segunda troca.
-2. Recomeçar e escolher **Recusar**; repetir com **Retorno com state incorreto**. Esperado: tentativa encerrada e contador de trocas inalterado. Uma conexão fictícia anterior permanece separada da tentativa recusada.
-3. Escolher **Reautorizar cliente simulado já registrado**, depois **Cliente divergente (reautorização)**. Esperado: rejeição e registro anterior preservado.
-4. Abrir nova tentativa e escolher **Código expirado**. Esperado: registro fictício conservado antes da troca fracassada; reautorizar em nova tentativa.
-5. Abrir tentativa, voltar ao app sem aceitar e recriar a tela ou rotacionar o aparelho. Esperado: tentativa continua pendente enquanto o processo vive. Voltar ao navegador e conceder. Registrar rotação física separadamente do botão de recriação.
-6. Abrir tentativa e cancelar; repetir deixando expirar. Esperado: listener fechado; callback antigo sem efeito. O botão de expiração verifica a ação de encerramento; esperar 120 s verifica o relógio real.
-7. Abrir tentativa, matar o processo e reabrir. Esperado: tentativa antiga não restaurada. Para comprovação controlada, usar `adb -s SERIAL shell am force-stop org.voxlibris.siwclab`; remoção dos recentes não garante morte do processo.
-8. Executar guarda protegida e renovação fictícia. Esperado: cifra/releitura OK, sem inferência. Isso não prova persistência OAuth, rotação real de refresh, proteção por hardware nem restauração de backup.
-9. Com dublê conectado, simular resposta completa e falhas 401/403/429, incomplete, stream interrompido e falha após deltas. Esperado: falha explícita e sem repetição automática. Esses botões não exercitam transporte HTTP/SSE real.
+1. Abrir navegador simulado, conceder ficticiamente e voltar ao app: uma troca fictícia e listener fechado. Retorno repetido não deve produzir outra troca.
+2. Repetir com recusa, state incorreto, client ID divergente na reautorização e código expirado. Conferir contador/registro. Uma conexão anterior permanece separada de nova tentativa recusada.
+3. Abrir tentativa, voltar sem concluir e recriar Activity; comparar com force-stop/reabertura, que deve descartar a tentativa antiga. Rotação física e recriação por botão são provas distintas.
+4. Cancelar ou expirar a tentativa: listener fechado. O botão de expiração não comprova relógio real de timeout. A tela fictícia usa 120 s.
+5. Guardar/renovar marcador fictício e simular falhas de resposta. Esses botões não exercitam OAuth refresh, JWT ou HTTP/SSE reais.
 
-O HTML também permite explorar parâmetros duplicados, callback duplicado e revogação simulada. Divergências entre modelos devem ser avaliadas antes de construir a etapa real.
+O verificador da tela real também tem botão OIDC sem rede: assinatura fictícia válida e alterações em issuer/audience/subject/nonce/expiração/assinatura. Publicar só resultados sanitizados.
 
-## Portão para a etapa real
+## Login real e ciclo de vida
 
-A etapa de dublês foi executada no S24 FE e aprovada pelo leitor nesta sessão. Em seguida, o leitor autorizou explicitamente instalar a etapa real, registrar como **VoxLibris**, conduzir o login e consultar o catálogo, sem inferência. A versão 0.3 foi instalada para corrigir a troca de código em segundo plano. O modelo deve ser escolhido explicitamente a partir do catálogo autorizado da conta antes de autorizar e enviar o único pedido sintético. Não antecipar esse envio. Não inspecionar/capturar a tela do navegador durante login real; operar somente o estado sanitizado do app após o retorno.
+Somente mediante autorização humana específica. A rodada atual já foi autorizada e concluída; isso não é autorização permanente para novos ensaios.
 
-### Callback e rede em segundo plano
+- Abrir a tela real não conecta. Continue with ChatGPT inicia registro/login. Usar VoxLibris como nome real, host próprio da instalação e registro emitido pelo serviço, sem identificadores de outros clientes.
+- O callback é `http://127.0.0.1:<porta>/auth/callback`. Validar state, recusa, client ID e código; conservar client ID antes de tentar a troca. Não aceitar callback duplicado como nova troca.
+- Aguardar até 10 minutos pelo navegador. Ao ver retorno recebido, voltar à **tela real** pelo seletor de aplicativos, sem remover o app dos recentes. A troca continua automaticamente após a retomada; há botão manual alternativo. A tentativa fica em memória e é descartada na morte do processo.
+- Não fazer a troca no listener enquanto o navegador está visível: no aparelho, após algum tempo no fundo, o Android bloqueou a rede e causou UnknownHostException. A correção e sua reprodução estão no relatório. Não alterar configurações do telefone para contornar o bloqueio.
+- Manter o app visível durante operações de rede. Não inspecionar/capturar o navegador durante autenticação. Operar somente o estado sanitizado do protótipo depois do retorno. Não puxar cofre ou backup pelo ADB.
 
-No S24 FE, a troca no callback enquanto o navegador estava visível falhou com UnknownHostException. Um POST público sem credenciais reproduziu a falha após 20 segundos no fundo; o sistema registrou bloqueio efetivo APP_BACKGROUND. DNS/HTTPS e POST do mesmo endpoint funcionaram no primeiro plano e durante uma saída curta. Não alterar Data Saver, economia de bateria, permissões ou rede para contornar o estado.
+O diagnóstico público de 20 s no fundo usa grant inválido sem client ID/código/token e a mesma fila de conclusão. É ferramenta da bancada, não inferência ou comprovação OAuth. Os botões de diagnóstico não devem integrar produção. A primeira conferência automática da versão 0.4 foi interrompida por remove task; a comprovação posterior veio do fluxo real.
 
-A versão 0.4 recebe e valida o callback, guarda o registro emitido e mantém o código/verificador/nonce somente em memória. **Não inicia a troca de código no fundo.** Ao voltar à tela real, a conclusão acontece automaticamente após a retomada; o botão **Concluir conexão após voltar ao app** permanece como alternativa. Janela de espera do navegador: 10 minutos. Morte do processo descarta o código; o registro emitido permanece para reautorizar. Uma nova autorização é necessária se o código expirar. Voltar ao app pelos recentes; não removê-lo dos recentes durante a tentativa.
+## Pedido único e restrição de cobrança
 
-O diagnóstico local **Diagnóstico: aguardar retorno ao app** espera 20 s no fundo e coloca uma chamada pública na mesma fila de conclusão, sem código/token real. Na versão 0.3, voltar e concluir produziu a recusa esperada ao grant diagnóstico inválido. A primeira conferência automática da versão 0.4 foi interrompida por encerramento com motivo remove task; depois o fluxo OAuth real foi concluído no próprio aparelho com a versão 0.4. Os botões de diagnóstico são exclusivos desta bancada descartável.
+O leitor autorizou GPT-6-Luna e o texto `Responda somente: Ensaio VoxLibris concluído.`, após confirmar créditos para apps desativados no ChatGPT. O pedido já foi realizado. Não repetir, trocar de modelo, apagar a guarda ou enviar dados reais silenciosamente.
 
-Texto sintético proposto: `Responda somente: Ensaio VoxLibris concluído.` Sem livros, perfil, ferramentas ou anexos. Requisição proposta: `input` em array, `store:false`, `stream:true`, sem campos não suportados. Nenhum teto de saída garantido, pois `max_output_tokens` é excluído desta preview. Sem retries ou fallback implementado no APK. **Antes de enviar, confirmar no ChatGPT, Configurações > Uso, que a opção de permitir créditos para apps após esgotar a franquia está desativada.** O cliente não consegue garantir isso pela simples ausência de fallback próprio. [Controle documentado](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), reconsultado em 24/10/2026. Registrar consumo observável antes/depois e parar em exigência de cobrança adicional ou condição incompatível.
+Em nova rodada, antes de qualquer envio, confirmar em ChatGPT > Configurações > Uso que o controle de créditos para apps após esgotar a franquia está desativado. [Controle documentado](https://learn.chatgpt.com/docs/sign-in-with-chatgpt). Ausência de fallback no APK não prova a política da conta. Parar em cobrança adicional ou condição incompatível.
 
-Preparação implementada: PKCE/state/nonce, assinatura RS256/issuer/audience/expiração/nonce e identidade via JWKS, scope concedido, client ID gravado antes da troca, guarda protegida e atômica, operações serializadas, refresh manual com credencial rotacionada cifrada enquanto aguarda validação e revogação usando discovery. O verificador foi exercitado com tokens fictícios assinados no emulador; isso não é auditoria independente ou prova do serviço. A etapa real limita-se a um registro/identidade por instalação. Um callback com state estranho é ignorado até callback válido, cancelamento ou timeout, diferentemente da simulação que encerra ao selecionar essa falha.
+O usuário deve escolher o modelo do catálogo autenticado e revisar o diálogo com o texto exato. Payload: input em array, store:false e stream:true; sem livros, perfil, histórico, ferramentas ou anexos. Não usar campos não suportados pela preview, inclusive max_output_tokens; não há teto garantido de saída. Sem retries de aplicação.
 
-Um marcador cifrado impede segundo pedido mesmo após reabrir o processo. O pedido consome essa oportunidade antes da rede; falha anterior ao envio também exige parar e reavaliar, sem reenvio nesta rodada. Refresh e exclusão local não geram inferência; exclusão não confirmada no servidor é mostrada como tal. Timeout local de leitura do pedido: 90 s, sem promessa de limitar cobrança remota ou confirmar cancelamento no servidor. A etapa real não implementa todas as opções de contas do produto SIWC.
+O marcador cifrado impede segundo pedido nesta instalação mesmo após reinício/falha e é conservado na saída. Ele é gravado antes da rede: uma falha anterior ao envio também obriga parar e reavaliar. Só response.completed comprova conclusão; falha/incomplete/interrupção preserva o resultado anterior. Cancelar/desconectar localmente não certifica cancelamento ou cobrança no servidor.
 
-Confirmar política aplicável e não presumir ZDR ou ausência de treinamento por `store:false`. O app mostra resultados sanitizados; login e credenciais permanecem no aparelho, fora de APK/logs/Git/backups. Não pedir tokens no chat. Não capturar backups nem puxar arquivos de dados da etapa real pelo ADB.
+## Credenciais, renovação e saída
 
-## Evidência e decisão
+Cofre AES-GCM com AndroidKeyStore e AtomicFile. Identidade/tokens/grants/expiração são guardados juntos. Operações serializadas; refresh manual pode conservar a resposta rotacionada cifrada enquanto aguarda validação, sem repetir refresh consumido. Nunca registrar tokens, auth codes, client/host/account IDs reais em logs, repositório ou relatório.
 
-Ver [RESULTS.md](RESULTS.md). Este ensaio não está concluído pelo simples build ou por êxito em emulador. Parecer humano, concessão real, consumo, política de dados e limites ainda precisam de registro. Não fechar o ticket nem atualizar o índice de decisões fechadas sem aprovação humana.
+Renovar não inicia inferência. Sair tenta revogar a sessão renovável com endpoint do discovery; depois apaga tokens locais. Se a revogação não for confirmada, mostrar essa incerteza e orientar desconectar nas configurações do ChatGPT. Registro do cliente/host e trava de pedido não são apagados como se fossem tokens. Estado final desta rodada: revogação confirmada e sem credencial local.
+
+store:false não prova ZDR nem ausência de treinamento. Política aplicável a dados reais, qualidade literária, veracidade bibliográfica, backup/transferência, consumo semanal e distribuição ampla não foram aprovados por este ensaio. Encaminhar pendências à consolidação; não criar implementação de produção ou fechar o ticket sem aprovação humana.

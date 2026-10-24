@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-23T21:13:41.563210-03:00",
+  "stage": "before-30min",
+  "battery": "  AC powered: false\n  USB powered: true\n  Wireless powered: false\n  status: 2\n  health: 2\n  level: 93\n  voltage: 4227\n  temperature: 363",
+  "thermal": "IsStatusOverride: false\r\nThermalEventListeners:\r\n\tcallbacks: 3\r\n\tkilled: false\r\n\tbroadcasts count: -1\r\nThermalStatusListeners:\r\n\tcallbacks: 8\r\n\tkilled: false\r\n\tbroadcasts count: -1\r\nThermal Status: 0\r\nCached temperatures:\r\n\tTemperature{mValue=0.0, mType=2, mName=SUBBAT, mStatus=0}\r\n\tTemperature{mValue=54.4, mType=0, mName=AP, mStatus=0}\r\n\tTemperature{mValue=44.3, mType=12, mName=CP, mStatus=0}\r\n\tTemperature{mValue=46.2, mType=5, mName=PA, mStatus=0}\r\n\tTemperature{mValue=32.7, mType=2, mName=BAT, mStatus=0}\r\n\tTemperature{mValue=30.1, mType=4, mName=USB, mStatus=0}\r\n\tTemperature{mValue=37.7, mType=3, mName=SKIN, mStatus=0}\r\nHAL Ready: true\r\nHAL connection:\r\n\tThermalHAL AIDL 3  connected: yes\r\nCurrent temperatures from HAL:\r\n\tTemperature{mValue=39.1, mType=0, mName=AP, mStatus=0}\r\n\tTemperature{mValue=36.5, mType=2, mName=BAT, mStatus=0}\r\n\tTemperature{mValue=38.8, mType=12, mName=CP, mStatus=0}\r\n\tTemperature{mValue=38.9, mType=5, mName=PA, mStatus=0}\r\n\tTemperature{mValue=36.8, mType=3, mName=SKIN, mStatus=0}\r\n\tTemperature{mValue=0.0, mType=2, mName=SUBBAT, mStatus=0}\r\n\tTemperature{mValue=32.3, mType=4, mName=USB, mStatus=0}\r\nCurrent cooling devices from HAL:\r\nTemperature static thresholds from HAL:\r\n\tTemperatureThreshold{mType=2, mName=BAT, mHotThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, 55.0, 85.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\r\n\tTemperatureThreshold{mType=3, mName=SKIN, mHotThrottlingThresholds=[38.0, 40.0, 42.0, 45.0, 47.0, 60.0, 90.0], mColdThrottlingThresholds=[NaN, NaN, NaN, NaN, NaN, NaN, NaN]}\r\nTemperature headroom thresholds:\r\n[NaN, 0.8333333, 0.9, 1.0, 1.0666667, 1.5, 2.5]",
+  "cpu": {
+    "0": {
+      "scaling_cur_freq": "1152000",
+      "scaling_max_freq": "1959000",
+      "cpuinfo_max_freq": "1959000"
+    },
+    "4": {
+      "scaling_cur_freq": "1152000",
+      "scaling_max_freq": "2592000",
+      "cpuinfo_max_freq": "2592000"
+    },
+    "7": {
+      "scaling_cur_freq": "672000",
+      "scaling_max_freq": "2900000",
+      "cpuinfo_max_freq": "2900000"
+    }
+  }
+}

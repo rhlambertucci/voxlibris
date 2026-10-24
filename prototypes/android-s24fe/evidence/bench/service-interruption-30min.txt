@@ -1,0 +1,7 @@
+User report: screen turned off only; app not explicitly stopped.
+Foreground preparation check after interruption: FAIL; dumpsys activity services reported (nothing).
+
+10-23 21:27:49.279 W/ActivityManager( 1618): Stopping service due to app idle: u0a457 -13m59s316ms org.voxlibris.experiment/.NarrationService
+10-23 21:27:49.281 D/EdgeLightingManager( 1618): hideForNotification : packageName = org.voxlibris.experiment
+10-23 21:27:49.295 I/MediaSessionStack( 1618): removeSession | record: org.voxlibris.experiment/VoxLibrisExperiment/239 (userId=0)
+10-23 21:27:50.266 D/FreecessController( 1618): FZ : org.voxlibris.experiment(10457) [24971] reason: LEV

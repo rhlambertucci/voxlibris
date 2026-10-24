@@ -1,0 +1,55 @@
+{
+  "manifest": {
+    "label": "30min",
+    "minutes": 30,
+    "speed": 1.15,
+    "sample_rate": 24000,
+    "format": "PCM 16-bit mono WAV",
+    "files": 6,
+    "chunks": 101,
+    "audio_seconds": 1802.5499999999993,
+    "wall_ms": 1450097.113945,
+    "rtf": 0.8044698421375277,
+    "bytes": 86522664,
+    "created_at_ms": 1792802281078
+  },
+  "files": [
+    {
+      "file": "000.wav",
+      "bytes": 15141644,
+      "audio_seconds": 315.45,
+      "sha256": "351b2aa728cb9a90f89fd18e1454cba049fa7b50fa2fbbd5f2abef6dad1d7a16"
+    },
+    {
+      "file": "001.wav",
+      "bytes": 15472844,
+      "audio_seconds": 322.35,
+      "sha256": "6838b58517c5f0cc6cc98ffef349a51be876cf38ddc4b3bf3b74a33044f2d8e9"
+    },
+    {
+      "file": "002.wav",
+      "bytes": 15108044,
+      "audio_seconds": 314.75,
+      "sha256": "bbcab496bacdb30b4f9863c360259693812edb71671962e921ac674d274c85bb"
+    },
+    {
+      "file": "003.wav",
+      "bytes": 14740844,
+      "audio_seconds": 307.1,
+      "sha256": "8c95f184ce5544b496ad9b82111f6830876d385ffa0aea0e765dbc813acd20af"
+    },
+    {
+      "file": "004.wav",
+      "bytes": 15045644,
+      "audio_seconds": 313.45,
+      "sha256": "c1488467a9974533029d9d54c7c0e9b935e249ae2a772eaac86a3ab11631bab6"
+    },
+    {
+      "file": "005.wav",
+      "bytes": 11013644,
+      "audio_seconds": 229.45,
+      "sha256": "65a8555f72c43ac857894d1fc3841142f58b0df88ab7d7270248d1d1f07b0548"
+    }
+  ],
+  "wav_headers_verified": true
+}

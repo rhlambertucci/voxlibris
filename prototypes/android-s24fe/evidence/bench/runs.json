@@ -268,5 +268,160 @@
       "seconds": 25
     },
     "events": 3593
+  },
+  {
+    "kind": "prepare",
+    "at": "2026-10-23T20:46:32.875881-03:00",
+    "log": "raw\\20261023-204632-prepare.jsonl",
+    "summary": {
+      "synthesis_chunks": 16,
+      "rtf_median": 0.746,
+      "rtf_p95": 1.425,
+      "rtf_max": 1.99,
+      "pss_peak_kb": 778274,
+      "end": {
+        "event": "prepare_end",
+        "session": "1792798916175-prepare-5min",
+        "wall_time_ms": 1792799191491,
+        "monotonic_ns": 469267776350576,
+        "label": "5min",
+        "files": 1,
+        "chunks": 16,
+        "audio_seconds": 315.44999999999993,
+        "wall_ms": 274326.932383,
+        "rtf": 0.869636812119195,
+        "bytes": 15141644,
+        "sampled_peak_pss_kb": 778266,
+        "pss_before_release_kb": 764681,
+        "pss_after_release_kb": 399065,
+        "native_after_release_bytes": 24990384,
+        "engine_released": true,
+        "synthesis_error": ""
+      }
+    },
+    "extra": {
+      "minutes": 5,
+      "label": "5min",
+      "speed": 1.15
+    },
+    "events": 286
+  },
+  {
+    "kind": "prepare",
+    "at": "2026-10-23T21:13:21.269845-03:00",
+    "log": "raw\\20261023-211321-prepare.jsonl",
+    "summary": {
+      "synthesis_chunks": 34,
+      "rtf_median": 0.773,
+      "rtf_p95": 2.255,
+      "rtf_max": 16.711,
+      "pss_peak_kb": 880287,
+      "end": {
+        "event": "prepare_end",
+        "session": "1792799447186-prepare-chapter",
+        "wall_time_ms": 1792800754576,
+        "monotonic_ns": 470830861513310,
+        "label": "chapter",
+        "files": 2,
+        "chunks": 34,
+        "audio_seconds": 613.975,
+        "wall_ms": 1306405.823281,
+        "rtf": 2.12778341672055,
+        "bytes": 29470888,
+        "sampled_peak_pss_kb": 880287,
+        "pss_before_release_kb": 879255,
+        "pss_after_release_kb": 390631,
+        "native_after_release_bytes": 25265136,
+        "engine_released": true,
+        "synthesis_error": ""
+      }
+    },
+    "extra": {
+      "minutes": 10,
+      "label": "chapter",
+      "speed": 1.15,
+      "recovered_after_interruption": true,
+      "notes": "Um trecho de 500,9 s inclui lacuna de 446,1 s na amostragem; causa não confirmada. Não usar como referência limpa de desempenho sustentado."
+    },
+    "events": 760
+  },
+  {
+    "kind": "prepare",
+    "at": "2026-10-23T21:37:59.914186-03:00",
+    "log": "raw\\20261023-213759-prepare.jsonl",
+    "summary": {
+      "synthesis_chunks": 101,
+      "rtf_median": 0.754,
+      "rtf_p95": 0.796,
+      "rtf_max": 9.105,
+      "pss_peak_kb": 976869,
+      "end": {
+        "event": "prepare_end",
+        "session": "1792800829999-prepare-30min",
+        "wall_time_ms": 1792802281081,
+        "monotonic_ns": 472357366446435,
+        "label": "30min",
+        "files": 6,
+        "chunks": 101,
+        "audio_seconds": 1802.5499999999993,
+        "wall_ms": 1450097.113945,
+        "rtf": 0.8044698421375277,
+        "bytes": 86522664,
+        "sampled_peak_pss_kb": 976869,
+        "pss_before_release_kb": 949923,
+        "pss_after_release_kb": 110723,
+        "native_after_release_bytes": 30546128,
+        "engine_released": true,
+        "synthesis_error": ""
+      }
+    },
+    "extra": {
+      "minutes": 30,
+      "label": "30min",
+      "speed": 1.15,
+      "background_continuity_passed": false,
+      "notes": "O Android encerrou o serviço por inatividade e o Freecess congelou o processo após apagar a tela. A síntese retomou com o app visível e chegou ao alvo; não é aprovação do preparo em segundo plano."
+    },
+    "events": 1190
+  },
+  {
+    "kind": "playback",
+    "at": "2026-10-23T22:09:01.570784-03:00",
+    "log": "raw\\20261023-220900-playback.jsonl",
+    "summary": {
+      "synthesis_chunks": 0,
+      "rtf_median": null,
+      "rtf_p95": null,
+      "rtf_max": null,
+      "pss_peak_kb": 76112,
+      "end": {
+        "event": "session_end",
+        "session": "1792802334947-prepared-30min",
+        "wall_time_ms": 1792804136975,
+        "monotonic_ns": 474213260572880,
+        "reason": "duration_reached",
+        "played_frames": 86522400,
+        "listened_seconds_estimate": 1802.55,
+        "first_presentation_estimate_ms": 193.059726,
+        "underrun_events_observed": 0,
+        "starvation_observed_ms": 1651878.386578,
+        "sampled_peak_pss_kb": 76112,
+        "cycles": 2,
+        "engine_loaded_at_end": false,
+        "synthesis_error": "",
+        "physical_audibility_verified": false
+      }
+    },
+    "extra": {
+      "folder": "30min",
+      "speed": 2.0,
+      "seconds": 1800,
+      "screen_off_samples": 875,
+      "sample_count": 884,
+      "screen_off_continuity_passed": true,
+      "loop": true,
+      "notes": "Reprodução por duas passagens dos WAV preparados, sem carregar o motor; tela apagada após os primeiros segundos. Velocidade 2,0× do arquivo, sem calibração para a fala-base."
+    },
+    "events": 172154
   }
 ]

@@ -69,9 +69,13 @@ def wait_for_session(before, timeout):
         if not fresh:
             continue
         candidate = fresh[-1]
-        events = read_log(candidate)
+        # Playback emits many buffer-backpressure events. Poll only the tail so
+        # observation does not repeatedly transfer a growing log over USB.
+        payload = device.adb('exec-out', 'run-as', device.PACKAGE, 'tail', '-n', '20',
+                             f'files/logs/{candidate}')
+        events = [json.loads(line) for line in payload.splitlines() if line.strip()]
         if any(event['event'] in TERMINAL for event in events) or any('error' in event['event'] for event in events):
-            return candidate, events
+            return candidate, read_log(candidate)
     raise RuntimeError('Sessão sem evento final; verifique o aparelho.')
 
 
@@ -148,13 +152,35 @@ def first_audio(args):
     return runs
 
 
+def fresh_process():
+    """Mata a atividade antes de enviar um novo comando.
+
+    Sem isso o `am start` com FLAG_ACTIVITY_SINGLE_TOP entrega o comando a uma
+    instância já viva, que reexecuta o intent antigo em vez do novo.
+    """
+    device.adb('shell', 'am', 'force-stop', device.PACKAGE)
+    time.sleep(4)
+
+
+def require(events, kind, action, **fields):
+    match = next((event for event in events
+                  if event['event'] == action
+                  and all(event.get(key) == value for key, value in fields.items())), None)
+    if match is None:
+        session = next((event.get('session') for event in events), None)
+        raise SystemExit(f'sessão devolvida não é de {kind} (sessão {session}); '
+                         'o aparelho rodou outro comando')
+
+
 def prepare(args):
     device.device()
     timeout = args.minutes * 60 / 0.3 + 900
+    fresh_process()
     _, events = launch('prepare-bench', timeout=timeout,
                        ints={'prepare_minutes': args.minutes},
                        floats={'prepare_speed': args.speed},
                        strings={'prepare_label': args.label})
+    require(events, 'preparo', 'prepare_start')
     run = persist('prepare', events, {'minutes': args.minutes, 'label': args.label, 'speed': args.speed})
     end = run['summary']['end'] or {}
     print(f"preparo {args.label}: {end.get('audio_seconds', 0) / 60:.1f} min de áudio, "
@@ -166,11 +192,13 @@ def prepare(args):
 
 def playback(args):
     device.device()
+    fresh_process()
     _, events = launch('play-prepared', timeout=args.seconds + 900,
                        strings={'prepared_folder': args.folder},
                        floats={'prepared_speed': args.speed},
                        bools={'prepared_loop': args.loop},
                        ints={'limit_seconds': args.seconds})
+    require(events, 'reprodução', 'session_start', mode='prepared')
     run = persist('playback', events, {'folder': args.folder, 'speed': args.speed, 'seconds': args.seconds})
     end = run['summary']['end'] or {}
     print(f"reprodução {args.folder} a {args.speed}×: "
@@ -201,16 +229,19 @@ def report(_args):
              f'- Frio (motor descarregado): mediana {median(cold)} ms em {len(cold)} tentativas',
              f'- Quente (motor carregado): mediana {median(hot)} ms em {len(hot)} tentativas', '',
              '## Preparação', '',
-             '| Rótulo | Áudio preparado | Parede | RTF mediana | RTF máx | PSS pico | PSS após liberar |',
-             '|---|---|---|---|---|---|---|']
+             '| Rótulo | Áudio preparado | Parede | RTF total | RTF mediana | RTF máx | PSS pico | PSS após liberar |',
+             '|---|---|---|---|---|---|---|---|']
     for run in runs:
         if run['kind'] != 'prepare':
             continue
         end = run['summary']['end'] or {}
         lines.append(f'| {run["extra"]["label"]} | {end.get("audio_seconds", 0) / 60:.1f} min | '
-                     f'{end.get("wall_ms", 0) / 1000:.0f} s | {run["summary"]["rtf_median"]} | '
+                     f'{end.get("wall_ms", 0) / 1000:.0f} s | {end.get("rtf", 0):.3f} | {run["summary"]["rtf_median"]} | '
                      f'{run["summary"]["rtf_max"]} | {end.get("sampled_peak_pss_kb", 0) / 1024:.0f} MiB | '
                      f'{end.get("pss_after_release_kb", 0) / 1024:.0f} MiB |')
+    for run in runs:
+        if run['extra'].get('notes'):
+            lines += ['', f'- Observação ({run["kind"]}, {run["extra"].get("label", run["extra"].get("folder", ""))}): {run["extra"]["notes"]}']
     lines += ['', '## Reprodução do áudio preparado', '']
     for run in runs:
         if run['kind'] != 'playback':
@@ -219,10 +250,18 @@ def report(_args):
         lines.append(f'- {run["extra"]["folder"]} a {run["extra"]["speed"]}×: '
                      f'{end.get("listened_seconds_estimate", 0) / 60:.1f} min, '
                      f'{end.get("underrun_events_observed")} faltas, '
-                     f'{end.get("starvation_observed_ms", 0):.0f} ms de fome, '
+                     f'{end.get("starvation_observed_ms", 0):.0f} ms de contrapressão (buffer cheio), '
                      f'PSS pico {end.get("sampled_peak_pss_kb", 0) / 1024:.0f} MiB, '
                      f'motor na RAM no fim: {"sim" if end.get("engine_loaded_at_end") else "não"}')
-    lines += ['', 'Aceite auditivo e físico continuam manuais.']
+    lines += ['', '## Limites da interpretação', '',
+              '- USB conectado: percentual de bateria não mede energia total nem autonomia.',
+              '- Preparação usa speed nominal 1,15 do Kokoro; isso não equivale a 1,15× real calibrado.',
+              '- O rótulo chapter corresponde a uma meta de 10 minutos sobre o corpus cíclico, não a um capítulo completo.',
+              '- Reprodução usa 2,0× sobre o arquivo preparado. A velocidade relativa à síntese 1,0× depende da velocidade real desse arquivo.',
+              '- O orquestrador reinicia o processo antes da reprodução. O teste demonstra reprodução sem motor; a liberação no processo de síntese é documentada separadamente pelo prepare_end.',
+              '- PSS no S24 FE não comprova compatibilidade com aparelhos de 4 GB de RAM.',
+              '- Frequência instantânea baixa e temperatura alta, isoladamente, não comprovam throttling.',
+              '- physical_audibility_verified permanece false; aceite auditivo continua manual.']
     (EVIDENCE / 'bench-results.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
     print(f'Relatório: {EVIDENCE / "bench-results.md"}')
 

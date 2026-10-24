@@ -2,7 +2,7 @@
 
 Ticket: [Validar acesso OpenAI pelo VoxLibris no S24 FE](https://github.com/rhlambertucci/voxlibris/issues/20). Branch `prototype/openai-s24fe`, isolada a partir de `5e611c84b558f574c52eafcaf71c68cb60954b7f`. Sem PR ou merge.
 
-**Estado:** dublês aprovados; registro próprio, login, catálogo, pedido sintético único, renovação e revogação exercitados. Sessão encerrada e tokens apagados. Aguardando parecer humano final e aprovação de encerramento. Ver [RESULTS.md](RESULTS.md) para evidências, fontes e limites.
+**Estado:** dublês aprovados; registro próprio, login, catálogo, pedido sintético único, renovação e revogação exercitados. Sessão encerrada e tokens apagados. Resultado e limites aprovados pelo leitor; encerramento autorizado nesta sessão. Ver [RESULTS.md](RESULTS.md) para evidências, fontes e limites.
 
 ## Artefatos
 

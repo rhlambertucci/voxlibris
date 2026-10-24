@@ -1,6 +1,6 @@
 # Relatório do ensaio SIWC — VoxLibris no S24 FE
 
-Data: 24/10/2026. Ticket: [Validar acesso OpenAI pelo VoxLibris no S24 FE](https://github.com/rhlambertucci/voxlibris/issues/20). **Ensaio técnico entregue; aguardando parecer humano final e autorização para encerrar.**
+Data: 24/10/2026. Ticket: [Validar acesso OpenAI pelo VoxLibris no S24 FE](https://github.com/rhlambertucci/voxlibris/issues/20). **Resultado e limites aprovados pelo leitor; encerramento autorizado nesta sessão.**
 
 ## Resposta à pergunta
 
@@ -26,7 +26,7 @@ Esse resultado comprova acesso técnico nesta conta/instalação e neste aparelh
 3. Antes do pedido, o agente verificou que o APK ainda mostrava zero pedidos. O leitor respondeu **“Sim”** à confirmação conjunta de créditos para apps desativados e autorização de **um único pedido sintético com GPT-6-Luna, sem dados de leitura**. A frase que o leitor havia escrito antes não foi tomada como autorização nem como resultado do serviço.
 4. O agente selecionou GPT-6-Luna no catálogo, conferiu o diálogo com modelo e texto exatos e acionou uma vez o envio. Não houve segundo pedido.
 
-O aceite global e o encerramento deste ticket ainda não foram concedidos. Aprovar o envio não foi tratado como aprovar o encerramento.
+Após receber o relatório consolidado, o leitor respondeu **“Sim”** à aprovação do resultado com os limites registrados e à autorização de encerramento. Essa aprovação foi obtida separadamente da autorização do pedido sintético; não autoriza enviar dados reais ou novos pedidos.
 
 ## Evidências observadas
 
@@ -80,7 +80,7 @@ A página oficial atual mostra controle de créditos para apps após esgotar a f
 - Código e armazenamento da bancada não são implementação ou auditoria de produção. Nenhuma dependência relevante foi adotada; licenças do OpenCode/DevKit não foram assumidas para código copiado, pois não houve incorporação desses projetos.
 - A consolidação deve preservar essas pendências em [Consolidar critérios de aceite e limites da primeira versão](https://github.com/rhlambertucci/voxlibris/issues/12), graduando as decisões/ensaios adicionais necessários antes de uma Spec. Este relatório não resolve aquela questão pelo leitor.
 
-**Proposta ao leitor:** aceitar o ensaio como comprovação de acesso técnico autorizado com pedido sintético, preservando os limites acima, e autorizar o encerramento deste ticket. Até essa resposta, issue aberta e sem entrada no índice de decisões fechadas do mapa.
+**Parecer humano final:** resultado aceito como comprovação de acesso técnico autorizado com pedido sintético, preservando os limites acima; encerramento deste ticket aprovado expressamente. O mapa recebe somente o resumo e o contexto para esta resolução. As pendências da consolidação permanecem em escopo.
 
 ## Fontes primárias
 

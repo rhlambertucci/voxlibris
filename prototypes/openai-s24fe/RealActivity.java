@@ -27,7 +27,8 @@ public class RealActivity extends Activity {
   Spinner picker;
   CheckBox consent;
   final android.os.Handler ui=new android.os.Handler();
-  final Runnable paint=new Runnable(){public void run(){status.setText(session.status());ui.postDelayed(this,500);}};
+  long resumedAt;
+  final Runnable paint=new Runnable(){public void run(){if(session.foreground&&session.pendingExchange!=null&&!session.busy&&android.os.SystemClock.elapsedRealtime()-resumedAt>1000)session.finishLogin();status.setText(session.status());ui.postDelayed(this,500);}};
   public void onCreate(Bundle b){super.onCreate(b);
     if(session==null)session=new Session(getApplicationContext());
     LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(24,48,24,40);
@@ -58,7 +59,7 @@ public class RealActivity extends Activity {
   }
   void setModels(){List<String> values=new ArrayList<>();values.add("Escolha explicitamente um modelo");values.addAll(session.names);picker.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,values));}
   void button(LinearLayout box,String label,Runnable action){Button b=new Button(this);b.setText(label);b.setAllCaps(false);box.addView(b);b.setOnClickListener(v->action.run());}
-  protected void onResume(){super.onResume();session.foreground=true;ui.post(paint);}
+  protected void onResume(){super.onResume();resumedAt=android.os.SystemClock.elapsedRealtime();session.foreground=true;ui.post(paint);}
   protected void onPause(){session.foreground=false;super.onPause();ui.removeCallbacks(paint);}
 
   interface Job{void run()throws Exception;}
@@ -71,7 +72,7 @@ public class RealActivity extends Activity {
     volatile String note="Nenhum login iniciado. Tentativas antigas não são restauradas.",outcome="Nenhum pedido",output="";
     volatile boolean busy=false,abort=false;
     volatile boolean foreground=false;
-    Job pendingExchange;
+    volatile Job pendingExchange;
     volatile HttpURLConnection active;
     volatile ServerSocket listener;
     String state,nonce,verifier,redirect,pendingClient;
@@ -80,7 +81,7 @@ public class RealActivity extends Activity {
     Session(Context context){this.context=context;store=new AtomicFile(new File(context.getNoBackupFilesDir(),"siwc-protected"));try{record=load();}catch(Exception e){record=null;note="Não foi possível ler o cofre; ações reais bloqueadas. Não substituir credenciais.";}}
     synchronized String status(){return "Conexão: "+(record!=null&&record.has("access_token")?"credencial guardada":"sem credencial")+"\nTentativa: "+(listener!=null?"aguardando navegador":pendingExchange!=null?"retorno recebido; concluir no app":"sem listener")+"\nAtividade: "+(busy?"em andamento":"aguardando leitor")+"\nPedidos iniciados neste processo: "+sent+"\nResultado: "+outcome+"\n\n"+note+(output.isEmpty()?"":"\n\nResposta sintética: "+output);}
     synchronized void work(Job job){if(busy||listener!=null||pendingExchange!=null){note="Aguarde a operação atual ou conclua/cancele o login pendente.";return;}if(record==null){note="Cofre indisponível; pare o ensaio.";return;}busy=true;new Thread(()->{try{job.run();}catch(Exception e){note=safe(e);}finally{busy=false;active=null;}},"voxlibris-siwc").start();}
-    synchronized void queue(Job job){pendingExchange=job;note="Retorno recebido. Volte ao app e toque em Concluir conexão. Nenhuma troca de código iniciada no fundo.";}
+    synchronized void queue(Job job){pendingExchange=job;note="Retorno recebido. Volte ao app: a conexão continuará com a tela visível. Nenhuma troca de código iniciada no fundo.";}
     synchronized void finishLogin(){if(!foreground||busy){note="Aguarde e mantenha o aplicativo visível.";return;}Job job=pendingExchange;if(job==null){note="Nenhum retorno pendente para concluir.";return;}pendingExchange=null;work(job);}
     String safe(Exception e){return e instanceof LabError?e.getMessage():"Operação interrompida ("+e.getClass().getSimpleName()+"). Sem repetição automática; nenhum detalhe de credencial exibido.";}
     void probeToken()throws Exception{try{http(AUTH+"/api/accounts/oauth/token","POST","grant_type=voxlibris_invalid_diagnostic",null,"application/x-www-form-urlencoded");note="POST diagnóstico respondeu; nenhuma credencial enviada.";}catch(LabError e){if(e.getMessage().startsWith("HTTP 400")||e.getMessage().startsWith("HTTP 401")){note="POST diagnóstico: endpoint respondeu (400/401 esperado). Sem código, login, token ou inferência.";}else throw e;}}
@@ -91,14 +92,14 @@ public class RealActivity extends Activity {
       try{
         if(!record.has("host")){record.put("host","urn:uuid:"+UUID.randomUUID());save();}
         state=random();nonce=random();verifier=random();pendingClient=record.optString("client_id","dynamic_agent_client");
-        ServerSocket socket=new ServerSocket(0,4,InetAddress.getByName("127.0.0.1"));socket.setSoTimeout(180000);listener=socket;
+        ServerSocket socket=new ServerSocket(0,4,InetAddress.getByName("127.0.0.1"));socket.setSoTimeout(600000);listener=socket;
         redirect="http://127.0.0.1:"+socket.getLocalPort()+"/auth/callback";
         Uri.Builder url=Uri.parse(AUTH+"/api/accounts/authorize").buildUpon().appendQueryParameter("client_id",pendingClient).appendQueryParameter("ext_agent_host_id",record.getString("host")).appendQueryParameter("response_type","code").appendQueryParameter("redirect_uri",redirect).appendQueryParameter("scope","openid profile email offline_access resource.invoke chatgpt.tokens.use.direct").appendQueryParameter("resource",API).appendQueryParameter("state",state).appendQueryParameter("nonce",nonce).appendQueryParameter("code_challenge_method","S256").appendQueryParameter("code_challenge",b64(MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(StandardCharsets.US_ASCII))));
         if(pendingClient.equals("dynamic_agent_client"))url.appendQueryParameter("agent_name_hint","VoxLibris");
         else if(record.has("id_token"))url.appendQueryParameter("id_token_hint",record.getString("id_token"));
         final String expectedState=state,expectedNonce=nonce,pv=verifier,callback=redirect,client=pendingClient;
         new Thread(()->receive(socket,expectedState,expectedNonce,pv,callback,client),"voxlibris-callback").start();
-        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->{synchronized(this){if(listener==socket){cancel();note="Login expirado; inicie uma tentativa nova.";}}},180000);
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->{synchronized(this){if(listener==socket){cancel();note="Login expirado após 10 minutos; inicie uma tentativa nova.";}}},600000);
         note="Login aberto no navegador. Confira nome VoxLibris e permissão de uso do plano. Volte ao app após o retorno.";
         activity.startActivity(new Intent(Intent.ACTION_VIEW,url.build()));
       }catch(Exception e){cancel();note=safe(e);}

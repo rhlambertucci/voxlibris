@@ -4,7 +4,7 @@ Data: 24/10/2026. Ticket: [Validar acesso OpenAI pelo VoxLibris no S24 FE](https
 
 ## Pergunta e limites
 
-Acesso autorizado pelo próprio VoxLibris à API pública com uso do plano, sem servidor próprio nem cobrança adicional. O material atual prepara o ensaio e verifica dublês no emulador e no aparelho. **Ainda não responde à pergunta de viabilidade real.** Não houve registro, login, consulta autenticada de catálogo, inferência, consumo deliberado de franquia ou gasto.
+Acesso autorizado pelo próprio VoxLibris à API pública com uso do plano, sem servidor próprio nem cobrança adicional. Dublês, login com identidade/permissão verificadas e catálogo autenticado foram demonstrados no S24 FE. **Inferência e viabilidade integral ainda não demonstradas.** Nenhum pedido de IA foi enviado; não houve ativação de cobrança paga. Os registros abaixo distinguem a preparação inicial das rodadas posteriores autorizadas.
 
 ## Documentação reconsultada
 
@@ -69,7 +69,7 @@ Código de protocolo escrito para a bancada, sem copiar o plugin OpenCode/DevKit
 
 ## Continuidade
 
-Próximo portão: autorização específica para instalar a versão preparada, registrar/login real como VoxLibris, com login conduzido pelo leitor, e consultar o catálogo. Escolher modelo antes do único pedido sintético. Sem escolha de provedor/modelo por presunção, sem servidor próprio, sem caminhos de outro cliente, sem créditos pagos. Não fechar a issue; não lançar decisão conclusiva no mapa.
+Próximo portão atual: escolha explícita do modelo e autorização para o único pedido sintético. Registro/login e catálogo já foram autorizados e demonstrados nas rodadas posteriores descritas abaixo. Sem escolha final de provedor/modelo por presunção, sem servidor próprio, sem caminhos de outro cliente, sem créditos pagos. Não fechar a issue; não lançar decisão conclusiva no mapa.
 
 ## Execução autorizada e diagnóstico do ciclo de vida
 
@@ -93,3 +93,26 @@ Versão **0.3-foreground-exchange**, APK SHA-256 `2AB920322F36990A34361B74B69DF4
 Conferência no mesmo aparelho: diagnóstico público colocado na mesma fila após 20 s no fundo; ao retornar, estado **“retorno recebido; concluir no app”**, sem chamada de troca no fundo. Ao concluir em primeiro plano, o POST público obteve a resposta 400/401 esperada. Isso valida a fila e a retomada, não uma concessão real.
 
 Nova autorização no navegador foi aberta com a correção, dentro da autorização humana já concedida. No momento deste registro, aguarda retorno do leitor e conclusão no APK. Catálogo autenticado, credencial validada, renovação/revogação real e inferência continuam pendentes. Não registrar este diagnóstico como decisão conclusiva de viabilidade nem fechar a issue.
+
+## Resultado da retomada — login e catálogo demonstrados
+
+A tentativa da versão 0.3 expirou sem callback recebido dentro dos 3 minutos. Na versão **0.4-resume-exchange**, a janela foi ampliada para 10 minutos, e a fila de troca passa a ser concluída automaticamente quando a tela real é retomada, após breve intervalo para o primeiro plano. O botão manual continua disponível. APK compilado/assinado: SHA-256 `BA8B0A9AF81A2F02D57CF52B6267E4FFC36C332C4DE762E90172345FD697CBDF`.
+
+Uma conferência pública da versão 0.4 foi interrompida: o ActivityManager registrou encerramento do processo com o motivo **remove task**. Isso não foi tratado como falha de rede corrigida nem como teste positivo. O leitor foi orientado a voltar ao app sem removê-lo dos recentes. Nenhuma hipótese sobre quem removeu a tarefa foi assumida.
+
+Depois, o leitor concluiu o fluxo de autorização no navegador e informou **“Voltei e deixei o VoxLibris aberto”**. O estado sanitizado do APK confirmou:
+
+- **Concessão recebida e identidade verificada; credencial cifrada no aparelho.** O caminho executado verifica assinatura RS256 via JWKS oficial, issuer, audience, expiração, nonce, identidade selecionada quando existente e scope `chatgpt.tokens.use.direct`, antes de instalar o conjunto de credenciais.
+- **Catálogo consultado. Escolha explicitamente o modelo; nenhum pedido enviado.** A chamada autenticada foi para a API pública `/v1/models`, não backend-api de outro cliente.
+- Modelos exibidos no seletor dessa conta, na ordem do servidor: GPT-6.1-Sol, GPT-6-Astra, GPT-6-Sol, GPT-6-Luna, GPT-5.6-Sol, GPT-5.6-Terra e GPT-5.6-Luna. São opções observadas, não seleção ou recomendação definitiva.
+- Após force-stop e reabertura, o app voltou a indicar **credencial guardada**, confirmando releitura do cofre cifrado em novo processo sem novo login. Nenhum arquivo de credenciais foi extraído pelo ADB.
+- O catálogo foi consultado novamente com sucesso depois dessa reabertura, usando a credencial relida.
+- Contador de pedidos de IA: **0**. Não houve chamada a `/v1/responses`, seleção de modelo para inferência, compra de créditos ou ativação de API paga.
+
+O navegador de login não foi inspecionado ou capturado pelo agente. Somente estados sanitizados da própria bancada foram observados. Tokens, códigos, IDs reais do cliente/host/conta e serial do telefone não são publicados. A conta/instalação foi admitida nesta rodada, mas isso não comprova distribuição ampla, qualidade literária, confirmação bibliográfica, privacidade integral, consumo ou inferência.
+
+Renovação e revogação reais, restauração/transferência, política de dados aplicável e consumo continuam pendentes. Antes do único pedido sintético: escolher modelo e obter autorização própria. Issue permanece aberta.
+
+### Controle de créditos antes do pedido
+
+A página oficial [Sign in with ChatGPT](https://learn.chatgpt.com/docs/sign-in-with-chatgpt), reaberta em 24/10/2026, apresenta em Configurações > Uso um controle que permite aos apps usar créditos após o fim da franquia. O cookbook também distingue uso incluído e créditos disponíveis. Portanto, ausência de fallback pago no código não prova que a política da conta impedirá uso de créditos. O leitor precisa confirmar esse controle desativado antes do pedido, ou o ensaio para. Nenhuma configuração da conta foi presumida ou alterada pelo agente. Proposta de modelo para o texto sintético: GPT-6-Luna, observado no catálogo e permitido na lista local; ainda sem escolha ou autorização do leitor para envio.

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>VoxLibris · ensaio sem credenciais</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif;line-height:1.5;background:#faf9f5;color:#222}
+*{box-sizing:border-box}body{max-width:1000px;margin:auto;padding:32px 24px}h1{font-size:clamp(26px,5vw,40px);line-height:1.15;margin:12px 0}h2{font-size:22px;margin:28px 0 12px}p{max-width:72ch}small{font-size:14px}button{font:inherit;background:#fff;color:#222;border:1px solid #72716c;border-radius:6px;min-height:48px;padding:10px 15px;cursor:pointer}button:hover,button[aria-selected=true]{background:#e1eee8;border-color:#205d47}button:focus-visible{outline:3px solid #205d47;outline-offset:3px}.actions{display:flex;flex-wrap:wrap;gap:8px}dl{display:grid;grid-template-columns:minmax(130px,1fr) 2fr;margin:0;gap:10px 20px}dt{font-weight:600}dd{margin:0;overflow-wrap:anywhere}.state{border-block:1px solid #a6a49c;padding:20px 0}#notice{font-weight:600;color:#205d47}#steps{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.fine{color:#555} @media(prefers-color-scheme:dark){:root{background:#1c201e;color:#f3f1e9}button{background:#252e29;color:#f3f1e9}button:hover,button[aria-selected=true]{background:#304e40}#notice{color:#a3d6bd}.fine{color:#ccc}}@media(max-width:520px){body{padding:24px 16px}dl{grid-template-columns:1fr;gap:3px}dd{margin-bottom:12px}}
+</style>
+<body><small>PROTÓTIPO DESCARTÁVEL · ETAPA SEM CREDENCIAIS</small>
+<h1>Conectar, voltar, recuperar.</h1>
+<p>O que deve acontecer quando o leitor volta do navegador, recusa o acesso ou perde a tentativa? Explore o comportamento proposto. Esta página simula a lógica em memória: não abre login, não acessa a internet e não comprova funcionamento no Android.</p>
+<section aria-labelledby="state-title"><h2 id="state-title">Estado do ensaio</h2><div class="state" aria-live="polite"><dl id="state"></dl><p id="notice"></p></div></section>
+<h2>Experimentar livremente</h2><div class="actions" id="actions"></div>
+<h2>Percursos guiados</h2><div role="tablist" aria-label="Cenários" class="actions" id="tabs"></div>
+<section role="tabpanel" id="scenario"><p id="description"></p><div id="steps"></div><small>Iniciar outro percurso reinicia o estado. Os botões livres continuam disponíveis.</small></section>
+<p class="fine">Sem dados de livros, tokens, conta ou armazenamento persistente. Validação OIDC, renovação e respostas aqui são dublês. O APK separado exercita navegador/loopback e guarda de um dado fictício com Android Keystore. Login e pedido reais exigem autorização posterior.</p>
+<script>
+// Pure model. No DOM, IO or real credentials.
+const initial=()=>({pending:false,listener:false,client:false,connected:false,exchanges:0,requests:0,previous:'Lista anterior preservada',result:'Nenhum',notice:'Nenhuma tentativa antiga restaurada.'});
+function transition(old,action){const s={...old};
+ const stop=note=>{s.pending=false;s.listener=false;s.notice=note};
+ if(action==='reset'||action==='death')return {...initial(),notice:action==='death'?'Processo novo: tentativa perdida. Comece novamente.':'Estado inicial.'};
+ if(action==='begin'){s.pending=true;s.listener=true;s.notice='Navegador simulado aberto; callback local aguardado.'}
+ if(action==='rotate')s.notice='Tela recriada; tentativa em memória do processo preservada.';
+ if(['accept','expired','denied','wrong','duplicate'].includes(action)){
+   if(!s.pending){s.notice='Sem tentativa válida; callback ignorado e nenhuma troca realizada.';return s}
+   if(action==='wrong')stop('State divergente: rejeitado antes da troca.');
+   if(action==='denied')stop('Leitor recusou; nenhuma troca ou inferência.');
+   if(action==='duplicate')stop('Parâmetros de callback duplicados: rejeitados.');
+   if(action==='accept'||action==='expired'){s.client=true;s.exchanges++;stop(action==='expired'?'Código expirado. Registro fictício conservado para nova autorização.':'Callback aceito; identidade e permissão aprovadas pelo DUBLÊ.');if(action==='accept')s.connected=true}
+ }
+ if(action==='cancel'||action==='timeout')stop(action==='cancel'?'Cancelada; listener fechado.':'Tempo esgotado; listener fechado.');
+ if(['completed','interrupted','failed','incomplete','401','403','429'].includes(action)){
+   if(!s.connected){s.notice='Conecte o dublê primeiro. Nenhum pedido.';return s}
+   s.requests++;s.result=action;s.notice=action==='completed'?'DUBLÊ response.completed: resposta aceita.':'Falha simulada: lista anterior preservada; sem repetição automática.';
+   if(action==='completed')s.previous='Lista simulada atualizada';
+ }
+ if(action==='revoke'){s.connected=false;s.notice='Dublê revogado; sem novo pedido.'}
+ return s;
+}
+const labels={begin:'Abrir navegador',accept:'Aceitar retorno',rotate:'Recriar tela',death:'Morrer e reabrir',denied:'Recusar acesso',wrong:'Retorno inválido',duplicate:'Parâmetros duplicados',expired:'Código expirado',cancel:'Cancelar',timeout:'Esgotar tempo',completed:'Resposta completa',failed:'Falha após deltas',incomplete:'Resposta incompleta',interrupted:'Stream interrompido','401':'Erro 401','403':'Erro 403','429':'Erro 429',revoke:'Revogar (dublê)',reset:'Reiniciar'};
+const scenarios=[
+ ['Volta do navegador','A tela pode ser recriada sem perder a tentativa, enquanto o processo continua vivo. O retorno duplicado não deve trocar o código outra vez.',['begin','rotate','accept','accept','completed']],
+ ['Recusa e proteção','A recusa ou o retorno inválido encerra a tentativa sem trocar código. Não deve haver pedido sem conexão.',['begin','denied','completed','begin','wrong']],
+ ['Morte do processo','Uma tentativa pendente não volta à vida depois da morte do processo. Um retorno tardio é ignorado.',['begin','death','accept','begin','accept']],
+ ['Registro e recuperação','Um código expirado pode exigir nova autorização, conservando o registro já emitido.',['begin','expired','begin','accept']],
+ ['Resposta interrompida','Texto parcial não é resposta completa. Preserve o resultado anterior e espere nova solicitação do leitor.',['begin','accept','completed','failed','429','interrupted']]
+];
+let current=initial();
+function act(name){current=transition(current,name);render()}
+function render(){const fields={'Tentativa':current.pending?'Aguardando retorno':'Encerrada','Listener simulado':current.listener?'Aberto, somente loopback':'Fechado','Registro fictício':current.client?'Conservado':'Nenhum','Conexão fictícia':current.connected?'Disponível':'Indisponível','Trocas fictícias':current.exchanges,'Pedidos simulados':current.requests,'Lista':current.previous,'Último resultado':current.result,'Pedidos reais':0};document.getElementById('state').replaceChildren(...Object.entries(fields).flatMap(([k,v])=>{let dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;return [dt,dd]}));document.getElementById('notice').textContent=current.notice}
+function button(label,click){const b=document.createElement('button');b.textContent=label;b.onclick=click;return b}
+Object.entries(labels).forEach(([name,label])=>document.getElementById('actions').append(button(label,()=>act(name))));
+scenarios.forEach(([title,description,steps],i)=>{let tab=button(title,()=>select(i));tab.setAttribute('role','tab');tab.id='tab-'+i;tab.setAttribute('aria-controls','scenario');document.getElementById('tabs').append(tab)});
+function select(i){current=initial();render();document.querySelectorAll('[role=tab]').forEach((x,j)=>{x.setAttribute('aria-selected',String(i===j));x.tabIndex=i===j?0:-1});document.getElementById('scenario').setAttribute('aria-labelledby','tab-'+i);document.getElementById('description').textContent=scenarios[i][1];document.getElementById('steps').replaceChildren(...scenarios[i][2].map((step,j)=>button((j+1)+'. '+labels[step],()=>act(step))));}
+document.getElementById('tabs').onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...document.querySelectorAll('[role=tab]')];let i=tabs.indexOf(document.activeElement);i=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;select(i);tabs[i].focus()};
+select(0);
+</script></body></html>

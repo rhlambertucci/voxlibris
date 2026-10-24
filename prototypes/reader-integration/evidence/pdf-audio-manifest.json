@@ -1,0 +1,127 @@
+{
+  "engine_identity": "sherpa1.13.8\/kokoro-fp32\/pm_alex43\/pt-br\/speed1.0\/rms-23\/opus32000\/v1\/ae0dcf646081d3b52f9779706c713b5ca135c1453895487c8991db799b8be4a5",
+  "model_inputs": {
+    "model.onnx": "b40f62b166ac8164b0627ef48a0b358eda0985e272fb03ef5252e7206305da11",
+    "voices.bin": "1c5a5b983d3d50d8586d437a51f3faa2da7919ce76a013c081e65671a3447c29",
+    "tokens.txt": "6ebb6bb288f20f3ae8d004d3c2ca27697da27c037d75e81a60e2a6a663f95425"
+  },
+  "file_sha256": "cfcab1f4aa890b1a86ce5418fdc0dc150188ee3ddaa7a6b89ea903d621e74004",
+  "container": "ogg-repaged-discardable-v1",
+  "canonical_speed": 1,
+  "segments": [
+    {
+      "sentence": 0,
+      "file": "s0.compact.ogg",
+      "duration_ms": 2557,
+      "base_start_ms": 0,
+      "input_sha256": "dae4c77ca24bb9918cb2064b36be4526aefefcf23d4a722e5a3b0dad781fc9be",
+      "opus_sha256": "4cdd4669a40ec076294e0a1ba6bab5ed6e48375e60951d3102645f349cc719ec",
+      "source": {
+        "id": 0,
+        "block_id": 0,
+        "text": "CAPÍTULO I A menina abriu a janela.",
+        "normalized_start_utf16": 0,
+        "normalized_end_utf16": 35,
+        "source_start_utf16": 0,
+        "source_end_utf16": 35,
+        "source_text": "CAPÍTULO I A menina abriu a janela.",
+        "page": 1
+      }
+    },
+    {
+      "sentence": 1,
+      "file": "s1.compact.ogg",
+      "duration_ms": 1857,
+      "base_start_ms": 2557,
+      "input_sha256": "69a55b9672933b3a86974bdd66a2b7f8a8098888f4ebbd2b1c53b13b97866462",
+      "opus_sha256": "2da265475479a4a0dccc1e2dc864ef03a59964a734d58c1391004b55622e7a49",
+      "source": {
+        "id": 1,
+        "block_id": 0,
+        "text": "A chuva tinha acabado.",
+        "normalized_start_utf16": 36,
+        "normalized_end_utf16": 58,
+        "source_start_utf16": 36,
+        "source_end_utf16": 58,
+        "source_text": "A chuva tinha acabado.",
+        "page": 1
+      }
+    },
+    {
+      "sentence": 2,
+      "file": "s2.compact.ogg",
+      "duration_ms": 1317,
+      "base_start_ms": 4414,
+      "input_sha256": "c6cd7947009e14317d940895907098eca12a20268f9aa8daf72fa8f41dd57bd6",
+      "opus_sha256": "9a6dc876b2cf26c89191361632d779ee2c4394b2cadb865302f60c1c3ae5c57a",
+      "source": {
+        "id": 2,
+        "block_id": 0,
+        "text": "- Você voltou?",
+        "normalized_start_utf16": 59,
+        "normalized_end_utf16": 73,
+        "source_start_utf16": 59,
+        "source_end_utf16": 73,
+        "source_text": "- Você voltou?",
+        "page": 1
+      }
+    },
+    {
+      "sentence": 3,
+      "file": "s3.compact.ogg",
+      "duration_ms": 1617,
+      "base_start_ms": 5731,
+      "input_sha256": "1a183a391a98d5328e5081a48439937e2aaa2e75ce6f40b51137b93f8856d629",
+      "opus_sha256": "7eece6795a2dd600aea0432ceb4d610563aaa30ec654bf3c51492ec0a9da9d1e",
+      "source": {
+        "id": 3,
+        "block_id": 0,
+        "text": "- perguntou Joana.",
+        "normalized_start_utf16": 74,
+        "normalized_end_utf16": 92,
+        "source_start_utf16": 74,
+        "source_end_utf16": 92,
+        "source_text": "- perguntou Joana.",
+        "page": 1
+      }
+    },
+    {
+      "sentence": 4,
+      "file": "s4.compact.ogg",
+      "duration_ms": 957,
+      "base_start_ms": 7348,
+      "input_sha256": "23b2e15d9cae327c96c23c1d97b4a49ec59071b6725d8483d748c68619f89157",
+      "opus_sha256": "6b3f54ce4f179ea3f9ba128bda7c687369c673a4be6172b1fc8a4aac38cbacfc",
+      "source": {
+        "id": 4,
+        "block_id": 0,
+        "text": "- Voltei.",
+        "normalized_start_utf16": 93,
+        "normalized_end_utf16": 102,
+        "source_start_utf16": 93,
+        "source_end_utf16": 102,
+        "source_text": "- Voltei.",
+        "page": 1
+      }
+    },
+    {
+      "sentence": 5,
+      "file": "s5.compact.ogg",
+      "duration_ms": 2217,
+      "base_start_ms": 8305,
+      "input_sha256": "1a3e7202d42ba6d8f9b516620f8879476e810e0b1e1fb1651f2f8d563626c121",
+      "opus_sha256": "5631f834ad02a6704cc9361019ee3ca9472ec30481a843ba295d9cdb2f326970",
+      "source": {
+        "id": 5,
+        "block_id": 0,
+        "text": "O coração ficou em São Paulo.",
+        "normalized_start_utf16": 103,
+        "normalized_end_utf16": 132,
+        "source_start_utf16": 103,
+        "source_end_utf16": 132,
+        "source_text": "O coração ficou em São Paulo.",
+        "page": 1
+      }
+    }
+  ]
+}

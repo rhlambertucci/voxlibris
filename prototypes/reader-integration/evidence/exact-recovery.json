@@ -1,0 +1,73 @@
+{
+  "before": {
+    "file": "vinculo.epub",
+    "hash": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+    "status": "Ponto compartilhado: O regresso",
+    "mode": "Acompanhar",
+    "dark": true,
+    "font": 20,
+    "busy": false,
+    "point": {
+      "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+      "sentence": 20,
+      "locator": {
+        "href": "capitulo2.xhtml",
+        "type": "application/xhtml+xml",
+        "locations": {
+          "cssSelector": "#p8",
+          "progression": 0.3333333333333333,
+          "totalProgression": 0.7777777777777778
+        },
+        "text": {
+          "before": "O regressoNo dia seguinte, Joana voltou para São Paulo. ",
+          "highlight": "Levou consigo a carta.",
+          "after": ""
+        }
+      },
+      "segment_offset_ms": 422
+    },
+    "sentences": 23,
+    "prepared": 21,
+    "playing": false,
+    "speed": 1,
+    "media_index": 18,
+    "media_position_ms": 422,
+    "duration_ms": 1780
+  },
+  "after": {
+    "file": "vinculo.epub",
+    "hash": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+    "status": "13 blocos · 23 sentenças · 21 preparadas",
+    "mode": "Texto",
+    "dark": true,
+    "font": 20,
+    "busy": false,
+    "point": {
+      "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+      "sentence": 20,
+      "locator": {
+        "href": "capitulo2.xhtml",
+        "type": "application/xhtml+xml",
+        "locations": {
+          "cssSelector": "#p8",
+          "progression": 0.3333333333333333,
+          "totalProgression": 0.7777777777777778
+        },
+        "text": {
+          "before": "O regressoNo dia seguinte, Joana voltou para São Paulo. ",
+          "highlight": "Levou consigo a carta."
+        }
+      },
+      "segment_offset_ms": 422
+    },
+    "sentences": 23,
+    "prepared": 21,
+    "playing": false,
+    "speed": 1,
+    "media_index": 18,
+    "media_position_ms": 422,
+    "duration_ms": 1780
+  },
+  "same_sentence": true,
+  "same_offset": true
+}

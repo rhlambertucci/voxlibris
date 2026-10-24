@@ -1,0 +1,60 @@
+{
+  "before": {
+    "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+    "sentence": 13,
+    "locator": {
+      "href": "capitulo1.xhtml",
+      "type": "application/xhtml+xml",
+      "locations": {
+        "cssSelector": "#p5",
+        "progression": 0.625,
+        "totalProgression": 0.5416666666666666
+      },
+      "text": {
+        "before": "nela estava aberta. Mas a segunda tinha uma carta.",
+        "highlight": "A visita ao Dr. Álvaro seria às 9h. Ele contou a notícia a Joana1.",
+        "after": ""
+      }
+    },
+    "segment_offset_ms": 0
+  },
+  "opened": {
+    "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+    "sentence": 13,
+    "locator": {
+      "href": "capitulo1.xhtml",
+      "type": "application/xhtml+xml",
+      "locations": {
+        "cssSelector": "#p5",
+        "progression": 0.625,
+        "totalProgression": 0.5416666666666666
+      },
+      "text": {
+        "before": "nela estava aberta. Mas a segunda tinha uma carta.",
+        "highlight": "A visita ao Dr. Álvaro seria às 9h. Ele contou a notícia a Joana1.",
+        "after": ""
+      }
+    },
+    "segment_offset_ms": 0
+  },
+  "after": {
+    "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+    "sentence": 13,
+    "locator": {
+      "href": "capitulo1.xhtml",
+      "type": "application/xhtml+xml",
+      "locations": {
+        "cssSelector": "#p5",
+        "progression": 0.625,
+        "totalProgression": 0.5416666666666666
+      },
+      "text": {
+        "before": "nela estava aberta. Mas a segunda tinha uma carta.",
+        "highlight": "A visita ao Dr. Álvaro seria às 9h. Ele contou a notícia a Joana1.",
+        "after": ""
+      }
+    },
+    "segment_offset_ms": 0
+  },
+  "same_sentence": true
+}

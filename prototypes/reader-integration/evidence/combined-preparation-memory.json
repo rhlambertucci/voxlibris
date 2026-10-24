@@ -1,0 +1,570 @@
+[
+  {
+    "wall_ms": 1792847511926,
+    "processes": [
+      {
+        "pid": 30225,
+        "process": "org.voxlibris.readerlab/u0a458",
+        "pss_kb": 222982
+      },
+      {
+        "pid": 30309,
+        "process": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a458i156",
+        "pss_kb": 49159
+      }
+    ],
+    "sum_pss_kb": 272141,
+    "state": {
+      "file": "vinculo.epub",
+      "hash": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+      "status": "13 blocos · 23 sentenças · 16 preparadas",
+      "mode": "Texto",
+      "dark": true,
+      "font": 20,
+      "busy": true,
+      "point": {
+        "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+        "sentence": 2,
+        "locator": {
+          "href": "capitulo1.xhtml",
+          "type": "application/xhtml+xml",
+          "locations": {
+            "cssSelector": "html > body > h1",
+            "progression": 0,
+            "totalProgression": 0.3333333333333333
+          },
+          "text": {
+            "before": "",
+            "highlight": "A carta",
+            "after": ""
+          }
+        },
+        "segment_offset_ms": 0
+      },
+      "sentences": 23,
+      "prepared": 16,
+      "playing": false,
+      "speed": 1,
+      "media_index": 0,
+      "media_position_ms": 0,
+      "duration_ms": 980
+    }
+  },
+  {
+    "wall_ms": 1792847515467,
+    "processes": [
+      {
+        "pid": 30225,
+        "process": "org.voxlibris.readerlab/u0a458",
+        "pss_kb": 645581
+      },
+      {
+        "pid": 30309,
+        "process": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a458i156",
+        "pss_kb": 49667
+      }
+    ],
+    "sum_pss_kb": 695248,
+    "state": {
+      "file": "vinculo.epub",
+      "hash": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+      "status": "Preparando 2/21 · O Sr. Bento chegou às oito.",
+      "mode": "Texto",
+      "dark": true,
+      "font": 20,
+      "busy": true,
+      "point": {
+        "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+        "sentence": 0,
+        "locator": {
+          "href": "creditos.xhtml",
+          "type": "application/xhtml+xml",
+          "locations": {
+            "cssSelector": "h1"
+          },
+          "text": {
+            "highlight": "Créditos"
+          }
+        },
+        "segment_offset_ms": 0
+      },
+      "sentences": 23,
+      "prepared": 16,
+      "playing": false,
+      "speed": 1,
+      "media_index": 0,
+      "media_position_ms": 0,
+      "duration_ms": 980
+    }
+  },
+  {
+    "wall_ms": 1792847519080,
+    "processes": [
+      {
+        "pid": 30225,
+        "process": "org.voxlibris.readerlab/u0a458",
+        "pss_kb": 635767
+      },
+      {
+        "pid": 30309,
+        "process": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a458i156",
+        "pss_kb": 51864
+      }
+    ],
+    "sum_pss_kb": 687631,
+    "state": {
+      "file": "vinculo.epub",
+      "hash": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+      "status": "Preparando 3/21 · A lembrança era extraordinária.",
+      "mode": "Texto",
+      "dark": true,
+      "font": 20,
+      "busy": true,
+      "point": {
+        "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+        "sentence": 0,
+        "locator": {
+          "href": "creditos.xhtml",
+          "type": "application/xhtml+xml",
+          "locations": {
+            "cssSelector": "h1"
+          },
+          "text": {
+            "highlight": "Créditos"
+          }
+        },
+        "segment_offset_ms": 0
+      },
+      "sentences": 23,
+      "prepared": 16,
+      "playing": false,
+      "speed": 1,
+      "media_index": 0,
+      "media_position_ms": 0,
+      "duration_ms": 980
+    }
+  },
+  {
+    "wall_ms": 1792847522586,
+    "processes": [
+      {
+        "pid": 30225,
+        "process": "org.voxlibris.readerlab/u0a458",
+        "pss_kb": 638309
+      },
+      {
+        "pid": 30309,
+        "process": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a458i156",
+        "pss_kb": 51857
+      }
+    ],
+    "sum_pss_kb": 690166,
+    "state": {
+      "file": "vinculo.epub",
+      "hash": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+      "status": "Preparando 5/21 · — perguntou Joana.",
+      "mode": "Texto",
+      "dark": true,
+      "font": 20,
+      "busy": true,
+      "point": {
+        "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+        "sentence": 0,
+        "locator": {
+          "href": "creditos.xhtml",
+          "type": "application/xhtml+xml",
+          "locations": {
+            "cssSelector": "h1"
+          },
+          "text": {
+            "highlight": "Créditos"
+          }
+        },
+        "segment_offset_ms": 0
+      },
+      "sentences": 23,
+      "prepared": 16,
+      "playing": false,
+      "speed": 1,
+      "media_index": 0,
+      "media_position_ms": 0,
+      "duration_ms": 980
+    }
+  },
+  {
+    "wall_ms": 1792847526220,
+    "processes": [
+      {
+        "pid": 30225,
+        "process": "org.voxlibris.readerlab/u0a458",
+        "pss_kb": 653957
+      },
+      {
+        "pid": 30309,
+        "process": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a458i156",
+        "pss_kb": 50941
+      }
+    ],
+    "sum_pss_kb": 704898,
+    "state": {
+      "file": "vinculo.epub",
+      "hash": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+      "status": "Preparando 8/21 · Depois guardou o guarda-chuva.",
+      "mode": "Texto",
+      "dark": true,
+      "font": 20,
+      "busy": true,
+      "point": {
+        "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+        "sentence": 0,
+        "locator": {
+          "href": "creditos.xhtml",
+          "type": "application/xhtml+xml",
+          "locations": {
+            "cssSelector": "h1"
+          },
+          "text": {
+            "highlight": "Créditos"
+          }
+        },
+        "segment_offset_ms": 0
+      },
+      "sentences": 23,
+      "prepared": 16,
+      "playing": false,
+      "speed": 1,
+      "media_index": 0,
+      "media_position_ms": 0,
+      "duration_ms": 980
+    }
+  },
+  {
+    "wall_ms": 1792847529676,
+    "processes": [
+      {
+        "pid": 30225,
+        "process": "org.voxlibris.readerlab/u0a458",
+        "pss_kb": 654543
+      },
+      {
+        "pid": 30309,
+        "process": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a458i156",
+        "pss_kb": 50941
+      }
+    ],
+    "sum_pss_kb": 705484,
+    "state": {
+      "file": "vinculo.epub",
+      "hash": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+      "status": "Preparando 9/21 · A janela estava aberta.",
+      "mode": "Texto",
+      "dark": true,
+      "font": 20,
+      "busy": true,
+      "point": {
+        "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+        "sentence": 0,
+        "locator": {
+          "href": "creditos.xhtml",
+          "type": "application/xhtml+xml",
+          "locations": {
+            "cssSelector": "h1"
+          },
+          "text": {
+            "highlight": "Créditos"
+          }
+        },
+        "segment_offset_ms": 0
+      },
+      "sentences": 23,
+      "prepared": 16,
+      "playing": false,
+      "speed": 1,
+      "media_index": 0,
+      "media_position_ms": 0,
+      "duration_ms": 980
+    }
+  },
+  {
+    "wall_ms": 1792847533539,
+    "processes": [
+      {
+        "pid": 30225,
+        "process": "org.voxlibris.readerlab/u0a458",
+        "pss_kb": 655255
+      },
+      {
+        "pid": 30309,
+        "process": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a458i156",
+        "pss_kb": 50941
+      }
+    ],
+    "sum_pss_kb": 706196,
+    "state": {
+      "file": "vinculo.epub",
+      "hash": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+      "status": "Preparando 11/21 · Mas a segunda tinha uma carta.",
+      "mode": "Texto",
+      "dark": true,
+      "font": 20,
+      "busy": true,
+      "point": {
+        "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+        "sentence": 0,
+        "locator": {
+          "href": "creditos.xhtml",
+          "type": "application/xhtml+xml",
+          "locations": {
+            "cssSelector": "h1"
+          },
+          "text": {
+            "highlight": "Créditos"
+          }
+        },
+        "segment_offset_ms": 0
+      },
+      "sentences": 23,
+      "prepared": 16,
+      "playing": false,
+      "speed": 1,
+      "media_index": 0,
+      "media_position_ms": 0,
+      "duration_ms": 980
+    }
+  },
+  {
+    "wall_ms": 1792847537210,
+    "processes": [
+      {
+        "pid": 30225,
+        "process": "org.voxlibris.readerlab/u0a458",
+        "pss_kb": 673055
+      },
+      {
+        "pid": 30309,
+        "process": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a458i156",
+        "pss_kb": 50983
+      }
+    ],
+    "sum_pss_kb": 724038,
+    "state": {
+      "file": "vinculo.epub",
+      "hash": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+      "status": "Preparando 12/21 · A visita ao Dr. Álvaro seria às 9h. Ele contou a notíci",
+      "mode": "Texto",
+      "dark": true,
+      "font": 20,
+      "busy": true,
+      "point": {
+        "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+        "sentence": 0,
+        "locator": {
+          "href": "creditos.xhtml",
+          "type": "application/xhtml+xml",
+          "locations": {
+            "cssSelector": "h1"
+          },
+          "text": {
+            "highlight": "Créditos"
+          }
+        },
+        "segment_offset_ms": 0
+      },
+      "sentences": 23,
+      "prepared": 16,
+      "playing": false,
+      "speed": 1,
+      "media_index": 0,
+      "media_position_ms": 0,
+      "duration_ms": 980
+    }
+  },
+  {
+    "wall_ms": 1792847541436,
+    "processes": [
+      {
+        "pid": 30225,
+        "process": "org.voxlibris.readerlab/u0a458",
+        "pss_kb": 673328
+      },
+      {
+        "pid": 30309,
+        "process": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a458i156",
+        "pss_kb": 51022
+      }
+    ],
+    "sum_pss_kb": 724350,
+    "state": {
+      "file": "vinculo.epub",
+      "hash": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+      "status": "Preparando 12/21 · A visita ao Dr. Álvaro seria às 9h. Ele contou a notíci",
+      "mode": "Texto",
+      "dark": true,
+      "font": 20,
+      "busy": true,
+      "point": {
+        "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+        "sentence": 0,
+        "locator": {
+          "href": "creditos.xhtml",
+          "type": "application/xhtml+xml",
+          "locations": {
+            "cssSelector": "h1"
+          },
+          "text": {
+            "highlight": "Créditos"
+          }
+        },
+        "segment_offset_ms": 0
+      },
+      "sentences": 23,
+      "prepared": 16,
+      "playing": false,
+      "speed": 1,
+      "media_index": 0,
+      "media_position_ms": 0,
+      "duration_ms": 980
+    }
+  },
+  {
+    "wall_ms": 1792847545054,
+    "processes": [
+      {
+        "pid": 30225,
+        "process": "org.voxlibris.readerlab/u0a458",
+        "pss_kb": 677724
+      },
+      {
+        "pid": 30309,
+        "process": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a458i156",
+        "pss_kb": 51072
+      }
+    ],
+    "sum_pss_kb": 728796,
+    "state": {
+      "file": "vinculo.epub",
+      "hash": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+      "status": "Preparando 14/21 · E fechou a porta.",
+      "mode": "Texto",
+      "dark": true,
+      "font": 20,
+      "busy": true,
+      "point": {
+        "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+        "sentence": 0,
+        "locator": {
+          "href": "creditos.xhtml",
+          "type": "application/xhtml+xml",
+          "locations": {
+            "cssSelector": "h1"
+          },
+          "text": {
+            "highlight": "Créditos"
+          }
+        },
+        "segment_offset_ms": 0
+      },
+      "sentences": 23,
+      "prepared": 16,
+      "playing": false,
+      "speed": 1,
+      "media_index": 0,
+      "media_position_ms": 0,
+      "duration_ms": 980
+    }
+  },
+  {
+    "wall_ms": 1792847549168,
+    "processes": [
+      {
+        "pid": 30225,
+        "process": "org.voxlibris.readerlab/u0a458",
+        "pss_kb": 676591
+      },
+      {
+        "pid": 30309,
+        "process": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a458i156",
+        "pss_kb": 50554
+      }
+    ],
+    "sum_pss_kb": 727145,
+    "state": {
+      "file": "vinculo.epub",
+      "hash": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+      "status": "Preparando 15/21 · No fim da rua, a chuva começou.",
+      "mode": "Texto",
+      "dark": true,
+      "font": 20,
+      "busy": true,
+      "point": {
+        "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+        "sentence": 0,
+        "locator": {
+          "href": "creditos.xhtml",
+          "type": "application/xhtml+xml",
+          "locations": {
+            "cssSelector": "h1"
+          },
+          "text": {
+            "highlight": "Créditos"
+          }
+        },
+        "segment_offset_ms": 0
+      },
+      "sentences": 23,
+      "prepared": 16,
+      "playing": false,
+      "speed": 1,
+      "media_index": 0,
+      "media_position_ms": 0,
+      "duration_ms": 980
+    }
+  },
+  {
+    "wall_ms": 1792847553867,
+    "processes": [
+      {
+        "pid": 30225,
+        "process": "org.voxlibris.readerlab/u0a458",
+        "pss_kb": 678824
+      },
+      {
+        "pid": 30309,
+        "process": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a458i156",
+        "pss_kb": 49424
+      }
+    ],
+    "sum_pss_kb": 728248,
+    "state": {
+      "file": "vinculo.epub",
+      "hash": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+      "status": "Preparando 18/21 · No dia seguinte, Joana voltou para São Paulo.",
+      "mode": "Texto",
+      "dark": true,
+      "font": 20,
+      "busy": true,
+      "point": {
+        "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+        "sentence": 0,
+        "locator": {
+          "href": "creditos.xhtml",
+          "type": "application/xhtml+xml",
+          "locations": {
+            "cssSelector": "h1"
+          },
+          "text": {
+            "highlight": "Créditos"
+          }
+        },
+        "segment_offset_ms": 0
+      },
+      "sentences": 23,
+      "prepared": 16,
+      "playing": false,
+      "speed": 1,
+      "media_index": 0,
+      "media_position_ms": 0,
+      "duration_ms": 980
+    }
+  }
+]

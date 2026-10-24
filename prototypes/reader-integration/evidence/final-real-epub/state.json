@@ -1,0 +1,35 @@
+{
+  "file": "dom-casmurro.epub",
+  "hash": "8b62a3766ca35d903e02c5ad67f9ac0f253f70c9ff885459df2c01621642b9ee",
+  "status": "1943 blocos · 4984 sentenças · 0 preparadas",
+  "mode": "Acompanhar",
+  "dark": true,
+  "font": 20,
+  "busy": false,
+  "point": {
+    "file_sha256": "8b62a3766ca35d903e02c5ad67f9ac0f253f70c9ff885459df2c01621642b9ee",
+    "sentence": 227,
+    "locator": {
+      "href": "OEBPS/Dom_Casmurro_Miolo-5.xhtml",
+      "type": "application/xhtml+xml",
+      "locations": {
+        "cssSelector": "#_idParaDest-1",
+        "progression": 0.002840909090909091,
+        "totalProgression": 0.04733187134502924
+      },
+      "text": {
+        "before": "",
+        "highlight": "CAPÍTULO I",
+        "after": ""
+      }
+    },
+    "segment_offset_ms": 0
+  },
+  "sentences": 4984,
+  "prepared": 0,
+  "playing": false,
+  "speed": 2,
+  "media_index": 0,
+  "media_position_ms": 0,
+  "duration_ms": -9223372036854775807
+}

@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Extração local de PDF</title>
+<p id="status">Extraindo PDF neste Android…</p>
+<script type="module">
+import * as pdfjs from './pdfjs/pdf.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdfjs/pdf.worker.mjs', location.href).href;
+try {
+  const url = new URL('/inputs/' + new URLSearchParams(location.search).get('file'), location.href);
+  const task = pdfjs.getDocument({url: url.href, isEvalSupported:false});
+  const doc = await task.promise;
+  Lab.started(JSON.stringify({pages:doc.numPages, version:pdfjs.version, userAgent:navigator.userAgent}));
+  for (let page=1; page<=doc.numPages; page++) {
+    const pdfPage = await doc.getPage(page);
+    const content = await pdfPage.getTextContent();
+    Lab.page(JSON.stringify({page, view:pdfPage.view, items:content.items.filter(x=>'str' in x).map((x,i)=>({
+      index:i,str:x.str,transform:x.transform,width:x.width,height:x.height,hasEOL:x.hasEOL,dir:x.dir
+    }))}));
+    pdfPage.cleanup();
+  }
+  await task.destroy(); Lab.finished();
+} catch(error) { Lab.failed(String(error.stack||error)); }
+</script>

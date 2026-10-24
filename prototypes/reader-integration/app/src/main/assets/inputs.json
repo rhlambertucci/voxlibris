@@ -1,0 +1,34 @@
+{
+  "scope": "DISCARDABLE; identities only, not device evidence",
+  "readium": "3.1.2",
+  "pdfjs": "6.4.299",
+  "media3": "1.7.1",
+  "sherpa": "1.13.8",
+  "tts_inputs": {
+    "model.onnx": "b40f62b166ac8164b0627ef48a0b358eda0985e272fb03ef5252e7206305da11",
+    "voices.bin": "1c5a5b983d3d50d8586d437a51f3faa2da7919ce76a013c081e65671a3447c29",
+    "tokens.txt": "6ebb6bb288f20f3ae8d004d3c2ca27697da27c037d75e81a60e2a6a663f95425"
+  },
+  "files": {
+    "casos-controlados.epub": {
+      "bytes": 1294,
+      "sha256": "9393360dbeda6f062061feb7cd332c6eba957e1e3dd4b52f1d72cc35118a9db1"
+    },
+    "casos-controlados.pdf": {
+      "bytes": 4219,
+      "sha256": "cfcab1f4aa890b1a86ce5418fdc0dc150188ee3ddaa7a6b89ea903d621e74004"
+    },
+    "dom-casmurro.epub": {
+      "bytes": 643331,
+      "sha256": "8b62a3766ca35d903e02c5ad67f9ac0f253f70c9ff885459df2c01621642b9ee"
+    },
+    "dom-casmurro.pdf": {
+      "bytes": 682286,
+      "sha256": "775c71da29da503f415687e4e68de03218b3d3955ed4c7ded5948b32b5a98d9c"
+    },
+    "vinculo.epub": {
+      "bytes": 4040,
+      "sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d"
+    }
+  }
+}

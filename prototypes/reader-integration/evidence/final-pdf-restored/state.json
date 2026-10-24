@@ -1,0 +1,21 @@
+{
+  "file": "casos-controlados.pdf",
+  "hash": "cfcab1f4aa890b1a86ce5418fdc0dc150188ee3ddaa7a6b89ea903d621e74004",
+  "status": "13 blocos · 29 sentenças · 6 preparadas",
+  "mode": "Texto",
+  "dark": true,
+  "font": 20,
+  "busy": false,
+  "point": {
+    "file_sha256": "cfcab1f4aa890b1a86ce5418fdc0dc150188ee3ddaa7a6b89ea903d621e74004",
+    "sentence": 26,
+    "segment_offset_ms": 0
+  },
+  "sentences": 29,
+  "prepared": 6,
+  "playing": false,
+  "speed": 1,
+  "media_index": 0,
+  "media_position_ms": 0,
+  "duration_ms": 2560
+}

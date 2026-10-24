@@ -1,0 +1,706 @@
+{
+  "engine_identity": "sherpa1.13.8\/kokoro-fp32\/pm_alex43\/pt-br\/speed1.0\/rms-23\/opus32000\/v1\/ae0dcf646081d3b52f9779706c713b5ca135c1453895487c8991db799b8be4a5",
+  "model_inputs": {
+    "model.onnx": "b40f62b166ac8164b0627ef48a0b358eda0985e272fb03ef5252e7206305da11",
+    "voices.bin": "1c5a5b983d3d50d8586d437a51f3faa2da7919ce76a013c081e65671a3447c29",
+    "tokens.txt": "6ebb6bb288f20f3ae8d004d3c2ca27697da27c037d75e81a60e2a6a663f95425"
+  },
+  "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+  "container": "ogg-repaged-discardable-v1",
+  "canonical_speed": 1,
+  "segments": [
+    {
+      "sentence": 2,
+      "file": "s2.compact.ogg",
+      "duration_ms": 977,
+      "base_start_ms": 0,
+      "input_sha256": "1e020965c16c7e64f58ba555461aeb7a5c829fa131f81b6c33bc7307647a1add",
+      "opus_sha256": "b20dab2e514777fab1d70aafded0a099a3e54504cd218f9e3780e770ad163c69",
+      "source": {
+        "id": 2,
+        "block_id": 2,
+        "text": "A carta",
+        "normalized_start_utf16": 0,
+        "normalized_end_utf16": 7,
+        "source_start_utf16": 0,
+        "source_end_utf16": 7,
+        "source_text": "A carta",
+        "locator": {
+          "href": "capitulo1.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "html > body > h1",
+            "progression": 0,
+            "totalProgression": 0.3333333333333333
+          },
+          "text": {
+            "before": "",
+            "highlight": "A carta",
+            "after": ""
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 3,
+      "file": "s3.compact.ogg",
+      "duration_ms": 3057,
+      "base_start_ms": 977,
+      "input_sha256": "7da58b7af1904dedca3e79f8c6068340ee81af5433f876dd26f5eda76a7ca6e2",
+      "opus_sha256": "2c89131dde7430ffc338bdf2775859d920de6987846404f83fbcb87c42b6abd0",
+      "source": {
+        "id": 3,
+        "block_id": 3,
+        "text": "O Sr. Bento chegou às oito.",
+        "normalized_start_utf16": 0,
+        "normalized_end_utf16": 27,
+        "source_start_utf16": 0,
+        "source_end_utf16": 27,
+        "source_text": "O Sr. Bento chegou às oito.",
+        "locator": {
+          "href": "capitulo1.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p1",
+            "progression": 0.125,
+            "totalProgression": 0.375
+          },
+          "text": {
+            "before": "A carta",
+            "highlight": "O Sr. Bento chegou às oito.",
+            "after": " A lembrança era extraordinária."
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 4,
+      "file": "s4.compact.ogg",
+      "duration_ms": 2237,
+      "base_start_ms": 4034,
+      "input_sha256": "0cfdd53a4d223817136de1ea444c664048e04f73ce191f4c0924adad15d8bb13",
+      "opus_sha256": "a10a19d23f899cdf7f3adb4d9d91a75ccb9e88dc88519f50bf29190185189d51",
+      "source": {
+        "id": 4,
+        "block_id": 3,
+        "text": "A lembrança era extraordinária.",
+        "normalized_start_utf16": 28,
+        "normalized_end_utf16": 59,
+        "source_start_utf16": 28,
+        "source_end_utf16": 59,
+        "source_text": "A lembrança era extraordinária.",
+        "locator": {
+          "href": "capitulo1.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p1",
+            "progression": 0.125,
+            "totalProgression": 0.375
+          },
+          "text": {
+            "before": "A cartaO Sr. Bento chegou às oito. ",
+            "highlight": "A lembrança era extraordinária.",
+            "after": ""
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 5,
+      "file": "s5.compact.ogg",
+      "duration_ms": 1317,
+      "base_start_ms": 6271,
+      "input_sha256": "538417f3027074c53c204e1146fe496769bcf42541af73e33befba64016b0fa8",
+      "opus_sha256": "143dd0b0c5b1b3f3b630ea6b2ebe96b515642da1d74015bd8e1dd7204d8f86b9",
+      "source": {
+        "id": 5,
+        "block_id": 4,
+        "text": "— Você voltou?",
+        "normalized_start_utf16": 0,
+        "normalized_end_utf16": 14,
+        "source_start_utf16": 0,
+        "source_end_utf16": 14,
+        "source_text": "— Você voltou?",
+        "locator": {
+          "href": "capitulo1.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p2",
+            "progression": 0.25,
+            "totalProgression": 0.41666666666666663
+          },
+          "text": {
+            "before": "to chegou às oito. A lembrança era extraordinária.",
+            "highlight": "— Você voltou?",
+            "after": " — perguntou Joana. — Voltei, sim!"
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 6,
+      "file": "s6.compact.ogg",
+      "duration_ms": 1617,
+      "base_start_ms": 7588,
+      "input_sha256": "6e2842c9aa70901b076b085cd1a82c9a9115520985ff621be1ef5e76cf1dca53",
+      "opus_sha256": "7f837d12c6c03069b19747ec5d32a30c51feec8f66bab8d0bc7c7ea06551d045",
+      "source": {
+        "id": 6,
+        "block_id": 4,
+        "text": "— perguntou Joana.",
+        "normalized_start_utf16": 15,
+        "normalized_end_utf16": 33,
+        "source_start_utf16": 15,
+        "source_end_utf16": 33,
+        "source_text": "— perguntou Joana.",
+        "locator": {
+          "href": "capitulo1.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p2",
+            "progression": 0.25,
+            "totalProgression": 0.41666666666666663
+          },
+          "text": {
+            "before": "to chegou às oito. A lembrança era extraordinária.— Você voltou? ",
+            "highlight": "— perguntou Joana.",
+            "after": " — Voltei, sim!"
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 7,
+      "file": "s7.compact.ogg",
+      "duration_ms": 1237,
+      "base_start_ms": 9205,
+      "input_sha256": "535bb56ef705b8903eed7e92c2c3ebca3596af5b895319fd41da73538afa9a7a",
+      "opus_sha256": "f4e0413a73dd75b959d7ef24deef758c4559870ea75023bac15feaf3775376b6",
+      "source": {
+        "id": 7,
+        "block_id": 4,
+        "text": "— Voltei, sim!",
+        "normalized_start_utf16": 34,
+        "normalized_end_utf16": 48,
+        "source_start_utf16": 34,
+        "source_end_utf16": 48,
+        "source_text": "— Voltei, sim!",
+        "locator": {
+          "href": "capitulo1.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p2",
+            "progression": 0.25,
+            "totalProgression": 0.41666666666666663
+          },
+          "text": {
+            "before": "to chegou às oito. A lembrança era extraordinária.— Você voltou? — perguntou Joana. ",
+            "highlight": "— Voltei, sim!",
+            "after": ""
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 8,
+      "file": "s8.compact.ogg",
+      "duration_ms": 2577,
+      "base_start_ms": 10442,
+      "input_sha256": "62757f44fe0ee9d7d86745d4bf3839b01434f3b7a4d3c2a2defc85519e8d62c3",
+      "opus_sha256": "26594c149ce4833dc520639cff03b2ff949699f721df40982181f2b97fdb61bf",
+      "source": {
+        "id": 8,
+        "block_id": 5,
+        "text": "Ele abriu a carta e leu: “Não vá embora.”",
+        "normalized_start_utf16": 0,
+        "normalized_end_utf16": 41,
+        "source_start_utf16": 0,
+        "source_end_utf16": 41,
+        "source_text": "Ele abriu a carta e leu: “Não vá embora.”",
+        "locator": {
+          "href": "capitulo1.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p3",
+            "progression": 0.375,
+            "totalProgression": 0.4583333333333333
+          },
+          "text": {
+            "before": "a.— Você voltou? — perguntou Joana. — Voltei, sim!",
+            "highlight": "Ele abriu a carta e leu: “Não vá embora.”",
+            "after": " Depois guardou o guarda-chuva."
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 9,
+      "file": "s9.compact.ogg",
+      "duration_ms": 2237,
+      "base_start_ms": 13019,
+      "input_sha256": "4d7292c5ccae176abd5a9c32c6e44c18bcecaa43ab499eedabdb815f19500b79",
+      "opus_sha256": "6ae790eff46203a311bc5f8f6e653137b10ad5a80f8d6cd0fe7369fe70299ea6",
+      "source": {
+        "id": 9,
+        "block_id": 5,
+        "text": "Depois guardou o guarda-chuva.",
+        "normalized_start_utf16": 42,
+        "normalized_end_utf16": 72,
+        "source_start_utf16": 42,
+        "source_end_utf16": 72,
+        "source_text": "Depois guardou o guarda-chuva.",
+        "locator": {
+          "href": "capitulo1.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p3",
+            "progression": 0.375,
+            "totalProgression": 0.4583333333333333
+          },
+          "text": {
+            "before": "a.— Você voltou? — perguntou Joana. — Voltei, sim!Ele abriu a carta e leu: “Não vá embora.” ",
+            "highlight": "Depois guardou o guarda-chuva.",
+            "after": ""
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 10,
+      "file": "s10.compact.ogg",
+      "duration_ms": 1837,
+      "base_start_ms": 15256,
+      "input_sha256": "a41016f0314016ccf27bb4bd939167112a370e731f35005aa82b4c7e999ecba1",
+      "opus_sha256": "1d8560ed84c26dbdfb7b6f2ae9fe4094d10e5ca66c58b1a472098721fb2f62d0",
+      "source": {
+        "id": 10,
+        "block_id": 6,
+        "text": "A janela estava aberta.",
+        "normalized_start_utf16": 0,
+        "normalized_end_utf16": 23,
+        "source_start_utf16": 0,
+        "source_end_utf16": 23,
+        "source_text": "A janela estava aberta.",
+        "locator": {
+          "href": "capitulo1.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p4",
+            "progression": 0.5,
+            "totalProgression": 0.5
+          },
+          "text": {
+            "before": "u: “Não vá embora.” Depois guardou o guarda-chuva.",
+            "highlight": "A janela estava aberta.",
+            "after": " A janela estava aberta. Mas a segunda tinha uma carta."
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 11,
+      "file": "s11.compact.ogg",
+      "duration_ms": 1837,
+      "base_start_ms": 17093,
+      "input_sha256": "cb3bec69cd5e76160973658b01161ce7fcaed1825afa11a9260bbe73e6af7e16",
+      "opus_sha256": "5bae33ab4b47aa8b0ebab774af2b2c80b2e8ae2ff2459e0514e443a3513e8906",
+      "source": {
+        "id": 11,
+        "block_id": 6,
+        "text": "A janela estava aberta.",
+        "normalized_start_utf16": 24,
+        "normalized_end_utf16": 47,
+        "source_start_utf16": 24,
+        "source_end_utf16": 47,
+        "source_text": "A janela estava aberta.",
+        "locator": {
+          "href": "capitulo1.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p4",
+            "progression": 0.5,
+            "totalProgression": 0.5
+          },
+          "text": {
+            "before": "u: “Não vá embora.” Depois guardou o guarda-chuva.A janela estava aberta. ",
+            "highlight": "A janela estava aberta.",
+            "after": " Mas a segunda tinha uma carta."
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 12,
+      "file": "s12.compact.ogg",
+      "duration_ms": 2117,
+      "base_start_ms": 18930,
+      "input_sha256": "82b27b7606710aa1f2b76c5b281e85bd55585b81663a35b14b065e9c742e7292",
+      "opus_sha256": "69552a208e8e62e2a21e4893b61ab94a50c58368c69a8f653fa7be1cede53f01",
+      "source": {
+        "id": 12,
+        "block_id": 6,
+        "text": "Mas a segunda tinha uma carta.",
+        "normalized_start_utf16": 48,
+        "normalized_end_utf16": 78,
+        "source_start_utf16": 48,
+        "source_end_utf16": 78,
+        "source_text": "Mas a segunda tinha uma carta.",
+        "locator": {
+          "href": "capitulo1.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p4",
+            "progression": 0.5,
+            "totalProgression": 0.5
+          },
+          "text": {
+            "before": "u: “Não vá embora.” Depois guardou o guarda-chuva.A janela estava aberta. A janela estava aberta. ",
+            "highlight": "Mas a segunda tinha uma carta.",
+            "after": ""
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 13,
+      "file": "s13.compact.ogg",
+      "duration_ms": 6357,
+      "base_start_ms": 21047,
+      "input_sha256": "fe38d2027de97350d4d71ad3b69b3f3885465507479f48122f974ad8945a8c36",
+      "opus_sha256": "0c1a93b5cad4760374a6fbef381009d5e2589e44921b2a687ae98b4d93996583",
+      "source": {
+        "id": 13,
+        "block_id": 7,
+        "text": "A visita ao Dr. Álvaro seria às 9h. Ele contou a notícia a Joana1.",
+        "normalized_start_utf16": 0,
+        "normalized_end_utf16": 66,
+        "source_start_utf16": 0,
+        "source_end_utf16": 66,
+        "source_text": "A visita ao Dr. Álvaro seria às 9h. Ele contou a notícia a Joana1.",
+        "locator": {
+          "href": "capitulo1.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p5",
+            "progression": 0.625,
+            "totalProgression": 0.5416666666666666
+          },
+          "text": {
+            "before": "nela estava aberta. Mas a segunda tinha uma carta.",
+            "highlight": "A visita ao Dr. Álvaro seria às 9h. Ele contou a notícia a Joana1.",
+            "after": ""
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 14,
+      "file": "s14.compact.ogg",
+      "duration_ms": 2637,
+      "base_start_ms": 27404,
+      "input_sha256": "993ad5e1a6590c6439debea2fb2780fa145ab5c01216e45f94cff8fee693cf54",
+      "opus_sha256": "2fe602a149bfaa5b4e6901f30c162df445c07717ecf61a979c813298916aae7c",
+      "source": {
+        "id": 14,
+        "block_id": 8,
+        "text": "O menino repetiu: “Amanhã voltarei.”",
+        "normalized_start_utf16": 0,
+        "normalized_end_utf16": 36,
+        "source_start_utf16": 0,
+        "source_end_utf16": 36,
+        "source_text": "O menino repetiu: “Amanhã voltarei.”",
+        "locator": {
+          "href": "capitulo1.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p6",
+            "progression": 0.75,
+            "totalProgression": 0.5833333333333333
+          },
+          "text": {
+            "before": "Álvaro seria às 9h. Ele contou a notícia a Joana1.",
+            "highlight": "O menino repetiu: “Amanhã voltarei.”",
+            "after": " E fechou a porta."
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 15,
+      "file": "s15.compact.ogg",
+      "duration_ms": 1517,
+      "base_start_ms": 30041,
+      "input_sha256": "ae674274f4a5320d3f1e0e0d4ff585f6c4761248af0f643b4decef50aafef507",
+      "opus_sha256": "15219c9c618652468ae1c1bc6d70792111bcef22302c3fe77dcffd7d60853956",
+      "source": {
+        "id": 15,
+        "block_id": 8,
+        "text": "E fechou a porta.",
+        "normalized_start_utf16": 37,
+        "normalized_end_utf16": 54,
+        "source_start_utf16": 37,
+        "source_end_utf16": 54,
+        "source_text": "E fechou a porta.",
+        "locator": {
+          "href": "capitulo1.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p6",
+            "progression": 0.75,
+            "totalProgression": 0.5833333333333333
+          },
+          "text": {
+            "before": "Álvaro seria às 9h. Ele contou a notícia a Joana1.O menino repetiu: “Amanhã voltarei.” ",
+            "highlight": "E fechou a porta.",
+            "after": ""
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 16,
+      "file": "s16.compact.ogg",
+      "duration_ms": 2317,
+      "base_start_ms": 31558,
+      "input_sha256": "275da91362e91be8598d69deb556e1543c8d9de13312d4b39a0ad8d5867241e7",
+      "opus_sha256": "61862c50de7f4e167d07feee1c1f53892722d94102cae5587a80db5fd1fc0b9b",
+      "source": {
+        "id": 16,
+        "block_id": 9,
+        "text": "No fim da rua, a chuva começou.",
+        "normalized_start_utf16": 0,
+        "normalized_end_utf16": 31,
+        "source_start_utf16": 0,
+        "source_end_utf16": 31,
+        "source_text": "No fim da rua, a chuva começou.",
+        "locator": {
+          "href": "capitulo1.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p7",
+            "progression": 0.875,
+            "totalProgression": 0.625
+          },
+          "text": {
+            "before": "nino repetiu: “Amanhã voltarei.” E fechou a porta.",
+            "highlight": "No fim da rua, a chuva começou.",
+            "after": " Ninguém disse mais nada."
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 17,
+      "file": "s17.compact.ogg",
+      "duration_ms": 2217,
+      "base_start_ms": 33875,
+      "input_sha256": "0f65b2ace50164247e34b7e39b363900aac49551a221749d70037f9f940ffbdf",
+      "opus_sha256": "1625c0ecb2867855a76794c6b33ebb03131ccf57684627aba4a024e9a620278d",
+      "source": {
+        "id": 17,
+        "block_id": 9,
+        "text": "Ninguém disse mais nada.",
+        "normalized_start_utf16": 32,
+        "normalized_end_utf16": 56,
+        "source_start_utf16": 32,
+        "source_end_utf16": 56,
+        "source_text": "Ninguém disse mais nada.",
+        "locator": {
+          "href": "capitulo1.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p7",
+            "progression": 0.875,
+            "totalProgression": 0.625
+          },
+          "text": {
+            "before": "nino repetiu: “Amanhã voltarei.” E fechou a porta.No fim da rua, a chuva começou. ",
+            "highlight": "Ninguém disse mais nada.",
+            "after": ""
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 18,
+      "file": "s18.compact.ogg",
+      "duration_ms": 1237,
+      "base_start_ms": 36092,
+      "input_sha256": "070e4c29b0c3a12afb94c14aa79ab1ee789bab0435099dc021e05dcda1a8704d",
+      "opus_sha256": "e3a1fa9825d505bc05ba70b2b413c93469c87a1e814808fbc01a0f25866ce0ed",
+      "source": {
+        "id": 18,
+        "block_id": 10,
+        "text": "O regresso",
+        "normalized_start_utf16": 0,
+        "normalized_end_utf16": 10,
+        "source_start_utf16": 0,
+        "source_end_utf16": 10,
+        "source_text": "O regresso",
+        "locator": {
+          "href": "capitulo2.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "html > body > h1",
+            "progression": 0,
+            "totalProgression": 0.6666666666666666
+          },
+          "text": {
+            "before": "",
+            "highlight": "O regresso",
+            "after": ""
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 19,
+      "file": "s19.compact.ogg",
+      "duration_ms": 3157,
+      "base_start_ms": 37329,
+      "input_sha256": "d525ab3c3b0cded35b122dd3d55e153d1691732c69bf1c97c9963e2f077d9208",
+      "opus_sha256": "a8588bfd3b00811ada85f43714640ebef35f799a337f988de5e7d64d042a8e2f",
+      "source": {
+        "id": 19,
+        "block_id": 11,
+        "text": "No dia seguinte, Joana voltou para São Paulo.",
+        "normalized_start_utf16": 0,
+        "normalized_end_utf16": 45,
+        "source_start_utf16": 0,
+        "source_end_utf16": 45,
+        "source_text": "No dia seguinte, Joana voltou para São Paulo.",
+        "locator": {
+          "href": "capitulo2.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p8",
+            "progression": 0.3333333333333333,
+            "totalProgression": 0.7777777777777778
+          },
+          "text": {
+            "before": "O regresso",
+            "highlight": "No dia seguinte, Joana voltou para São Paulo.",
+            "after": " Levou consigo a carta."
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 20,
+      "file": "s20.compact.ogg",
+      "duration_ms": 1777,
+      "base_start_ms": 40486,
+      "input_sha256": "364464209bc1fafc6918e876d85c8c1d4be44ab8202cddd7561079306e2f11d2",
+      "opus_sha256": "0b1ee070e69750a1199ef95437e786129895e95c8f6afefad655a87d0c040d92",
+      "source": {
+        "id": 20,
+        "block_id": 11,
+        "text": "Levou consigo a carta.",
+        "normalized_start_utf16": 46,
+        "normalized_end_utf16": 68,
+        "source_start_utf16": 46,
+        "source_end_utf16": 68,
+        "source_text": "Levou consigo a carta.",
+        "locator": {
+          "href": "capitulo2.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p8",
+            "progression": 0.3333333333333333,
+            "totalProgression": 0.7777777777777778
+          },
+          "text": {
+            "before": "O regressoNo dia seguinte, Joana voltou para São Paulo. ",
+            "highlight": "Levou consigo a carta.",
+            "after": ""
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 21,
+      "file": "s21.compact.ogg",
+      "duration_ms": 3237,
+      "base_start_ms": 42263,
+      "input_sha256": "34b9799bf2f6058da593a27344562d1b0e795d358e6f015fbe5a8a69997dd34c",
+      "opus_sha256": "6778c40f9d4ae3b4b00bd96db9d71268be8f4601bae91674331209221f237b1b",
+      "source": {
+        "id": 21,
+        "block_id": 12,
+        "text": "O Sr. Bento esperou em silêncio.",
+        "normalized_start_utf16": 0,
+        "normalized_end_utf16": 32,
+        "source_start_utf16": 0,
+        "source_end_utf16": 32,
+        "source_text": "O Sr. Bento esperou em silêncio.",
+        "locator": {
+          "href": "capitulo2.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p9",
+            "progression": 0.6666666666666666,
+            "totalProgression": 0.8888888888888888
+          },
+          "text": {
+            "before": "oana voltou para São Paulo. Levou consigo a carta.",
+            "highlight": "O Sr. Bento esperou em silêncio.",
+            "after": " A janela estava aberta."
+          }
+        },
+        "page": 0
+      }
+    },
+    {
+      "sentence": 22,
+      "file": "s22.compact.ogg",
+      "duration_ms": 1837,
+      "base_start_ms": 45500,
+      "input_sha256": "2d7b276a9773631ed32a49e62e271f3ba1f2187e7c51217c61b899bfe2703c6e",
+      "opus_sha256": "cb0e9ab2351cb4a2088f6dbda1d6d082b4f62be3b1d17f2e3ae4eef8c138bab1",
+      "source": {
+        "id": 22,
+        "block_id": 12,
+        "text": "A janela estava aberta.",
+        "normalized_start_utf16": 33,
+        "normalized_end_utf16": 56,
+        "source_start_utf16": 33,
+        "source_end_utf16": 56,
+        "source_text": "A janela estava aberta.",
+        "locator": {
+          "href": "capitulo2.xhtml",
+          "type": "application\/xhtml+xml",
+          "locations": {
+            "cssSelector": "#p9",
+            "progression": 0.6666666666666666,
+            "totalProgression": 0.8888888888888888
+          },
+          "text": {
+            "before": "oana voltou para São Paulo. Levou consigo a carta.O Sr. Bento esperou em silêncio. ",
+            "highlight": "A janela estava aberta.",
+            "after": ""
+          }
+        },
+        "page": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+.gradle/
+.kotlin/
+**/build/
+local.properties
+app/libs/
+app/src/main/assets/pdfjs/
+app/src/main/assets/corpus/
+local/
+__pycache__/

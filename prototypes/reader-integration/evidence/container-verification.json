@@ -1,0 +1,70 @@
+{
+  "file_sha256": "cfcab1f4aa890b1a86ce5418fdc0dc150188ee3ddaa7a6b89ea903d621e74004",
+  "segments": [
+    {
+      "sentence": 0,
+      "original_bytes": 13085,
+      "compact_bytes": 9683,
+      "duration_ms": 2560,
+      "compact_duration_ms": 2560,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=ebbc82ca0a16433037cda616507412522708f40e73e14cca9ad48bfa9d5c0d28"
+    },
+    {
+      "sentence": 1,
+      "original_bytes": 9532,
+      "compact_bytes": 7048,
+      "duration_ms": 1860,
+      "compact_duration_ms": 1860,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=4ace05d9e1171d979c32854352bea0f4eae3cd3f5a68bdefb8c557b6058f7104"
+    },
+    {
+      "sentence": 2,
+      "original_bytes": 6730,
+      "compact_bytes": 4975,
+      "duration_ms": 1320,
+      "compact_duration_ms": 1320,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=488cd2280ca3092f49b7fb5f28ec6692f393a81e93320a777a8d23797251e874"
+    },
+    {
+      "sentence": 3,
+      "original_bytes": 8303,
+      "compact_bytes": 6143,
+      "duration_ms": 1620,
+      "compact_duration_ms": 1620,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=e0d5a76cfda47b4b11d349ab50f8389b4e1bb163fdb694aa18cf45384e9b1ff9"
+    },
+    {
+      "sentence": 4,
+      "original_bytes": 4934,
+      "compact_bytes": 3638,
+      "duration_ms": 960,
+      "compact_duration_ms": 960,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=e50f05dbfefbae6e2d6f0a1323b7cd85c2d3d3c4642c34e65816390b17a1ff20"
+    },
+    {
+      "sentence": 5,
+      "original_bytes": 11460,
+      "compact_bytes": 8517,
+      "duration_ms": 2220,
+      "compact_duration_ms": 2220,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=45dd60d5c334344b394b729c49182a0cb1a30e7612be28ddaa12bc1f7d5123d9"
+    }
+  ],
+  "seconds": 10.54,
+  "original_bytes": 54044,
+  "compact_bytes": 40004,
+  "original_file_kbps": 41.02011385199241,
+  "compact_file_kbps": 30.363567362428846
+}

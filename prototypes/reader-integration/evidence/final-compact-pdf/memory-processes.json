@@ -1,0 +1,16 @@
+{
+  "wall_ms": 1792849288955,
+  "processes": [
+    {
+      "pid": 18954,
+      "process": "org.voxlibris.readerlab/u0a458",
+      "pss_kb": 211075
+    },
+    {
+      "pid": 19023,
+      "process": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a458i165",
+      "pss_kb": 46289
+    }
+  ],
+  "sum_pss_kb": 257364
+}

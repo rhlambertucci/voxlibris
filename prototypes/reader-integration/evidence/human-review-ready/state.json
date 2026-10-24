@@ -1,0 +1,35 @@
+{
+  "file": "vinculo.epub",
+  "hash": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+  "status": "13 blocos · 23 sentenças · 21 preparadas",
+  "mode": "Acompanhar",
+  "dark": false,
+  "font": 20,
+  "busy": false,
+  "point": {
+    "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+    "sentence": 3,
+    "locator": {
+      "href": "capitulo1.xhtml",
+      "type": "application/xhtml+xml",
+      "locations": {
+        "cssSelector": "#p1",
+        "progression": 0.125,
+        "totalProgression": 0.375
+      },
+      "text": {
+        "before": "A carta",
+        "highlight": "O Sr. Bento chegou às oito.",
+        "after": " A lembrança era extraordinária."
+      }
+    },
+    "segment_offset_ms": 0
+  },
+  "sentences": 23,
+  "prepared": 21,
+  "playing": false,
+  "speed": 1.15,
+  "media_index": 1,
+  "media_position_ms": 0,
+  "duration_ms": 3060
+}

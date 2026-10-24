@@ -1,0 +1,219 @@
+{
+  "segments": [
+    {
+      "sentence": 2,
+      "original_bytes": 5115,
+      "compact_bytes": 3792,
+      "duration_ms": 977,
+      "compact_duration_ms": 977,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=611aac9b4f56658926fd3f5790f6cf3bce473a8008ca2b641b09146eae8fe264"
+    },
+    {
+      "sentence": 3,
+      "original_bytes": 15458,
+      "compact_bytes": 11408,
+      "duration_ms": 3057,
+      "compact_duration_ms": 3057,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=994117c2d77ee70622c3f2e462660b17fdb2b0e5e57ad837b5ad27f0e40e3e13"
+    },
+    {
+      "sentence": 4,
+      "original_bytes": 11597,
+      "compact_bytes": 8627,
+      "duration_ms": 2237,
+      "compact_duration_ms": 2237,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=270b6045346d36ded1829b62b2fc2bb6f499d7d44e9bdb35c54418bc53ac69e1"
+    },
+    {
+      "sentence": 5,
+      "original_bytes": 6754,
+      "compact_bytes": 4999,
+      "duration_ms": 1317,
+      "compact_duration_ms": 1317,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=086e4b4ca9e9f1257243897d1a45ad2fe7c4a6ec8e643fecb3eb9461e73b194e"
+    },
+    {
+      "sentence": 6,
+      "original_bytes": 8316,
+      "compact_bytes": 6156,
+      "duration_ms": 1617,
+      "compact_duration_ms": 1617,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=1894eaf10897d369f1531337e39e59f13eee3b142b9f130e814e1242994958b4"
+    },
+    {
+      "sentence": 7,
+      "original_bytes": 6288,
+      "compact_bytes": 4641,
+      "duration_ms": 1237,
+      "compact_duration_ms": 1237,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=942f7c1b7bd2c053da6c6c134468262b462ffbfc5a64b8370d47d6efcd7d4a16"
+    },
+    {
+      "sentence": 8,
+      "original_bytes": 13520,
+      "compact_bytes": 10091,
+      "duration_ms": 2577,
+      "compact_duration_ms": 2577,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=8e0482dd2d0763db49e188481eff436d9f6e44032c61ac9becb978e944328aa4"
+    },
+    {
+      "sentence": 9,
+      "original_bytes": 11235,
+      "compact_bytes": 8265,
+      "duration_ms": 2237,
+      "compact_duration_ms": 2237,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=2c1829581bc616e26c8f22fa496bb7f89c2cd5df4678b4ca39430285b03316fb"
+    },
+    {
+      "sentence": 10,
+      "original_bytes": 9444,
+      "compact_bytes": 6987,
+      "duration_ms": 1837,
+      "compact_duration_ms": 1837,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=d6181157234baddb499d21031b0bba0c32e5a281ba0c144855aa65cc3a94386b"
+    },
+    {
+      "sentence": 11,
+      "original_bytes": 9438,
+      "compact_bytes": 6981,
+      "duration_ms": 1837,
+      "compact_duration_ms": 1837,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=4c72ed925bf8a2f53108b4b66203431784e652f281713736169f2ae324054b3c"
+    },
+    {
+      "sentence": 12,
+      "original_bytes": 10660,
+      "compact_bytes": 7852,
+      "duration_ms": 2117,
+      "compact_duration_ms": 2117,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=4bd45eeb4147cf019ffad1e24967c200b63bd07cd453b3ea4da2468a91a1447c"
+    },
+    {
+      "sentence": 13,
+      "original_bytes": 32465,
+      "compact_bytes": 24041,
+      "duration_ms": 6357,
+      "compact_duration_ms": 6357,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=2c1d7ede04e316083224d4288e21e1fc9010815650ca27c52ac58121a0c8a921"
+    },
+    {
+      "sentence": 14,
+      "original_bytes": 13731,
+      "compact_bytes": 10221,
+      "duration_ms": 2637,
+      "compact_duration_ms": 2637,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=562c8910aae2a63086fb5db35dc8edc1a62c127358d7e9cec7d63e6ba0d18d92"
+    },
+    {
+      "sentence": 15,
+      "original_bytes": 7712,
+      "compact_bytes": 5687,
+      "duration_ms": 1517,
+      "compact_duration_ms": 1517,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=9fb8b399bdcef3d12d815c1452cd3267df29cc4f228629e94299f14f9e325753"
+    },
+    {
+      "sentence": 16,
+      "original_bytes": 11625,
+      "compact_bytes": 8547,
+      "duration_ms": 2317,
+      "compact_duration_ms": 2317,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=53c374af4e7c4b6fcc84bf82401fb87aac1e8392034a454f5757f0cae4a29904"
+    },
+    {
+      "sentence": 17,
+      "original_bytes": 11380,
+      "compact_bytes": 8437,
+      "duration_ms": 2217,
+      "compact_duration_ms": 2217,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=60873e15e870f555bdebaf6d924f3b24f2a9af089cde2de8519c3339d3004b9e"
+    },
+    {
+      "sentence": 18,
+      "original_bytes": 6359,
+      "compact_bytes": 4712,
+      "duration_ms": 1237,
+      "compact_duration_ms": 1237,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=a1d624ee4a364ac6f942523eb5eb38dcb29dcc1261b5fabc0810ef41d89d265d"
+    },
+    {
+      "sentence": 19,
+      "original_bytes": 16149,
+      "compact_bytes": 11964,
+      "duration_ms": 3157,
+      "compact_duration_ms": 3157,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=218992c59e8871e3aadbd467a029d54572759ff0db74714c65220aae56ec0d0b"
+    },
+    {
+      "sentence": 20,
+      "original_bytes": 8861,
+      "compact_bytes": 6485,
+      "duration_ms": 1777,
+      "compact_duration_ms": 1777,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=ea755d825f8901f53d668d1c9db75fbf581810d3515797420dfab647ae028150"
+    },
+    {
+      "sentence": 21,
+      "original_bytes": 16387,
+      "compact_bytes": 12094,
+      "duration_ms": 3237,
+      "compact_duration_ms": 3237,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=06db15d32b0e35b26b1df06e317ae15f8e534fc2fcb7db1190d5dbbf72869f7e"
+    },
+    {
+      "sentence": 22,
+      "original_bytes": 9469,
+      "compact_bytes": 7012,
+      "duration_ms": 1837,
+      "compact_duration_ms": 1837,
+      "packets_equal": true,
+      "pcm_equal": true,
+      "decoded_sha256": "SHA256=2d850fbba8475bf6687fc24f06abc01daafe6230ddd9a4d2fca9c067681cd9a1"
+    }
+  ],
+  "seconds": 47.337,
+  "original_bytes": 241963,
+  "compact_bytes": 178999,
+  "original_file_kbps": 40.89198724042503,
+  "compact_file_kbps": 30.251008724676257
+}

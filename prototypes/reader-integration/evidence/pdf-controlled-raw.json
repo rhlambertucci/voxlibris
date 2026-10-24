@@ -1,0 +1,515 @@
+[
+  {
+    "page": 1,
+    "view": [
+      0,
+      0,
+      600,
+      800
+    ],
+    "items": [
+      {
+        "index": 0,
+        "str": "CAPÍTULO I",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          700
+        ],
+        "width": 66.684,
+        "height": 12,
+        "hasEOL": true,
+        "dir": "ltr"
+      },
+      {
+        "index": 1,
+        "str": "A menina abriu a janela. A chuva tinha acabado.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          670
+        ],
+        "width": 258.144,
+        "height": 12,
+        "hasEOL": true,
+        "dir": "ltr"
+      },
+      {
+        "index": 2,
+        "str": "- Você voltou? - perguntou Joana.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          645
+        ],
+        "width": 180.768,
+        "height": 12,
+        "hasEOL": true,
+        "dir": "ltr"
+      },
+      {
+        "index": 3,
+        "str": "- Voltei. O coração ficou em São Paulo.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          620
+        ],
+        "width": 210.096,
+        "height": 12,
+        "hasEOL": false,
+        "dir": "ltr"
+      }
+    ]
+  },
+  {
+    "page": 2,
+    "view": [
+      0,
+      0,
+      600,
+      800
+    ],
+    "items": [
+      {
+        "index": 0,
+        "str": "CADERNO DO VIAJANTE",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          770
+        ],
+        "width": 142.02,
+        "height": 12,
+        "hasEOL": true,
+        "dir": "ltr"
+      },
+      {
+        "index": 1,
+        "str": "A lembrança era extraor-",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          700
+        ],
+        "width": 132.708,
+        "height": 12,
+        "hasEOL": true,
+        "dir": "ltr"
+      },
+      {
+        "index": 2,
+        "str": "dinária. Ele guardou o guarda-chuva.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          680
+        ],
+        "width": 197.436,
+        "height": 12,
+        "hasEOL": true,
+        "dir": "ltr"
+      },
+      {
+        "index": 3,
+        "str": "O velho esperou em silêncio. [1] Depois saiu.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          650
+        ],
+        "width": 240.76800000000003,
+        "height": 12,
+        "hasEOL": true,
+        "dir": "ltr"
+      },
+      {
+        "index": 4,
+        "str": "[1] Silêncio: ausência de resposta.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          90
+        ],
+        "width": 182.76000000000002,
+        "height": 12,
+        "hasEOL": true,
+        "dir": "ltr"
+      },
+      {
+        "index": 5,
+        "str": "2",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          290,
+          30
+        ],
+        "width": 6.672,
+        "height": 12,
+        "hasEOL": false,
+        "dir": "ltr"
+      }
+    ]
+  },
+  {
+    "page": 3,
+    "view": [
+      0,
+      0,
+      600,
+      800
+    ],
+    "items": [
+      {
+        "index": 0,
+        "str": "CADERNO DO VIAJANTE",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          770
+        ],
+        "width": 142.02,
+        "height": 12,
+        "hasEOL": true,
+        "dir": "ltr"
+      },
+      {
+        "index": 1,
+        "str": "ESQUERDA: Maria chegou.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          700
+        ],
+        "width": 150.04800000000003,
+        "height": 12,
+        "hasEOL": false,
+        "dir": "ltr"
+      },
+      {
+        "index": 2,
+        "str": " ",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          205.04800000000003,
+          700
+        ],
+        "width": 119.95199999999997,
+        "height": 0,
+        "hasEOL": false,
+        "dir": "ltr"
+      },
+      {
+        "index": 3,
+        "str": "DIREITA: Paulo esperou.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          325,
+          700
+        ],
+        "width": 134.72400000000002,
+        "height": 12,
+        "hasEOL": true,
+        "dir": "ltr"
+      },
+      {
+        "index": 4,
+        "str": "Ela abriu a porta.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          680
+        ],
+        "width": 91.37999999999998,
+        "height": 12,
+        "hasEOL": false,
+        "dir": "ltr"
+      },
+      {
+        "index": 5,
+        "str": " ",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          146.38,
+          680
+        ],
+        "width": 178.62,
+        "height": 0,
+        "hasEOL": false,
+        "dir": "ltr"
+      },
+      {
+        "index": 6,
+        "str": "Ele acendeu a luz.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          325,
+          680
+        ],
+        "width": 98.72400000000002,
+        "height": 12,
+        "hasEOL": true,
+        "dir": "ltr"
+      },
+      {
+        "index": 7,
+        "str": "E encontrou uma carta.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          660
+        ],
+        "width": 124.72799999999998,
+        "height": 12,
+        "hasEOL": false,
+        "dir": "ltr"
+      },
+      {
+        "index": 8,
+        "str": " ",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          179.72800000000004,
+          660
+        ],
+        "width": 145.27199999999996,
+        "height": 0,
+        "hasEOL": false,
+        "dir": "ltr"
+      },
+      {
+        "index": 9,
+        "str": "E leu ate o fim.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          325,
+          660
+        ],
+        "width": 80.04000000000003,
+        "height": 12,
+        "hasEOL": true,
+        "dir": "ltr"
+      },
+      {
+        "index": 10,
+        "str": "3",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          290,
+          30
+        ],
+        "width": 6.672,
+        "height": 12,
+        "hasEOL": false,
+        "dir": "ltr"
+      }
+    ]
+  },
+  {
+    "page": 4,
+    "view": [
+      0,
+      0,
+      600,
+      800
+    ],
+    "items": [
+      {
+        "index": 0,
+        "str": "CADERNO DO VIAJANTE",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          770
+        ],
+        "width": 142.02,
+        "height": 12,
+        "hasEOL": true,
+        "dir": "ltr"
+      },
+      {
+        "index": 1,
+        "str": "Terceiro: a carta foi lida.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          660
+        ],
+        "width": 128.71200000000002,
+        "height": 12,
+        "hasEOL": true,
+        "dir": "ltr"
+      },
+      {
+        "index": 2,
+        "str": "Segundo: a porta foi aberta.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          680
+        ],
+        "width": 148.764,
+        "height": 12,
+        "hasEOL": true,
+        "dir": "ltr"
+      },
+      {
+        "index": 3,
+        "str": "Primeiro: Maria chegou.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          700
+        ],
+        "width": 127.368,
+        "height": 12,
+        "hasEOL": true,
+        "dir": "ltr"
+      },
+      {
+        "index": 4,
+        "str": "4",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          290,
+          30
+        ],
+        "width": 6.672,
+        "height": 12,
+        "hasEOL": false,
+        "dir": "ltr"
+      }
+    ]
+  },
+  {
+    "page": 5,
+    "view": [
+      0,
+      0,
+      600,
+      800
+    ],
+    "items": []
+  },
+  {
+    "page": 6,
+    "view": [
+      0,
+      0,
+      600,
+      800
+    ],
+    "items": [
+      {
+        "index": 0,
+        "str": "O guarda-",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          700
+        ],
+        "width": 54.023999999999994,
+        "height": 12,
+        "hasEOL": true,
+        "dir": "ltr"
+      },
+      {
+        "index": 1,
+        "str": "chuva ficou ali.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          55,
+          680
+        ],
+        "width": 79.36799999999998,
+        "height": 12,
+        "hasEOL": false,
+        "dir": "ltr"
+      }
+    ]
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "scope": "S24 FE physical, throwaway Android integration; not production or 4 GB validation",
+  "device": {
+    "model": "SM-S721B",
+    "android_sdk": 36
+  },
+  "versions": {
+    "readium": "3.1.2",
+    "pdfjs": "6.4.299",
+    "media3": "1.7.1",
+    "sherpa": "1.13.8",
+    "apk": "0.3-discardable-reader"
+  },
+  "apk_sha256": "fa6bd846e5733a0c6ad9ac9bf03b014a9263792e4688442060f5d6fbbfff6709",
+  "underrun_events_all_short_runs": 0,
+  "player_errors_all_short_runs": 0,
+  "max_app_pss_kb_all_instrumented_runs": 807555,
+  "max_app_plus_own_webview_pss_kb_sampled_preparation": 728796,
+  "pdf_real_pages": 177,
+  "pdf_real_mobile_desktop_whitespace_normalized_equal_pages": 177,
+  "pdf_real_warning_pages": [
+    85
+  ],
+  "epub_real_blocks": 1943,
+  "epub_real_sentences": 4984,
+  "human_verdict": {
+    "status": "approved_behavior",
+    "quote": "Está confortável e funciona como esperado",
+    "source": "User reply in this Wayfinder session after device walkthrough"
+  },
+  "issue_closure_authorized": false
+}

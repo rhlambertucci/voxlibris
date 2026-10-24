@@ -1,0 +1,35 @@
+{
+  "file": "vinculo.epub",
+  "hash": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+  "status": "13 blocos · 23 sentenças · 21 preparadas",
+  "mode": "Acompanhar",
+  "dark": true,
+  "font": 20,
+  "busy": false,
+  "point": {
+    "file_sha256": "b6757809072d6c8f5f564e007fedd0c7e86487480f7a6293dafb6ea236dee87d",
+    "sentence": 11,
+    "locator": {
+      "href": "capitulo1.xhtml",
+      "type": "application/xhtml+xml",
+      "locations": {
+        "cssSelector": "#p4",
+        "progression": 0.5,
+        "totalProgression": 0.5
+      },
+      "text": {
+        "before": "u: “Não vá embora.” Depois guardou o guarda-chuva.A janela estava aberta. ",
+        "highlight": "A janela estava aberta.",
+        "after": " Mas a segunda tinha uma carta."
+      }
+    },
+    "segment_offset_ms": 0
+  },
+  "sentences": 23,
+  "prepared": 21,
+  "playing": false,
+  "speed": 1,
+  "media_index": 9,
+  "media_position_ms": 0,
+  "duration_ms": 1840
+}

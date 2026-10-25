@@ -1,0 +1,9 @@
+Experimento VoxLibris: o perfil abaixo é inteiramente fictício, sem dados de uma pessoa real.
+
+Perfil declarado: gosta de romances de investigação com enigmas justos, ambientação histórica e personagens bem construídos. Prefere ritmo ágil e livros de até cerca de 400 páginas. Quer ampliar o repertório para ficção brasileira e ficção científica acessível. Evita terror, violência gráfica, violência sexual e finais/enigmas revelados na apresentação. Prioriza edições em português brasileiro; outros idiomas devem ser sinalizados.
+Indício fictício de histórico: uma leitura abandonada de fantasia longa. Não interprete isso como rejeição ao gênero. As preferências declaradas acima prevalecem.
+Acervo fictício (excluir da descoberta): O nome da rosa, de Umberto Eco; O assassinato de Roger Ackroyd, de Agatha Christie.
+Obra ficticiamente bloqueada para novas sugestões: O código Da Vinci, de Dan Brown.
+Sugestão fictícia já pendente (não repetir): A paciente silenciosa, de Alex Michaelides.
+
+Gere uma única lista: até três sugestões próximas dos interesses e até duas de ampliação. Ampliação também deve respeitar as restrições explícitas. Para cada uma: categoria, título, autor, apresentação breve sem spoilers e justificativa ligada a este perfil. Se houver incerteza sobre conteúdo sensível, extensão ou adequação, sinalize-a em vez de garantir. Não invente títulos, autores, ISBNs, links, edições ou confirmação de consulta. Inclua somente obras de cuja existência esteja suficientemente seguro; entregue menos resultados se necessário. Identifique edição em português brasileiro apenas quando souber; sinalize dúvida. Não afirme disponibilidade de compra/download sem verificação. Suas afirmações bibliográficas serão verificadas externamente após a resposta, sem novo pedido ao modelo. Não revele culpados, reviravoltas ou desfechos, nem nas justificativas. Responda em português brasileiro, com até 700 palavras.

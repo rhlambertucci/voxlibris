@@ -26,6 +26,18 @@ Este APK usa a chave de desenvolvimento local do Android. Atualizações de test
 - Temas Papel/Noturno guardados no Room. Formulário permanece em memória do ViewModel em rotação e falhas de gravação. Sair exige confirmação; rascunho ainda não salvo não é garantido após encerramento do processo.
 - Sem logs de conteúdo pessoal, integração online ou backend. Backup automático e transferência pelo sistema excluídos; exportação protegida será outra fatia da spec. Não desinstalar nem limpar dados para atualizar.
 
+## Integração contínua
+
+O workflow `.github/workflows/android.yml` roda em todo `pull_request` e em `workflow_dispatch`, com JDK 17, plataforma 36, build-tools 36.0.0 e cache do Gradle. Ele executa, a partir de `android/`, o mesmo comando local:
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest :app:lintDebug --console=plain
+```
+
+Equivalente POSIX usado no runner: `sh gradlew :app:testDebugUnitTest :app:lintDebug --console=plain`. O `gradlew` é versionado com bit executável (`100755`). Teste unitário quebrado ou erro de lint reprovam o check; avisos de lint não reprovam. O workflow não usa credenciais, não roda `connectedDebugAndroidTest` e não exige aparelho. Relatórios de teste e lint ficam no artefato `android-reports` quando a execução falha.
+
+As convenções de shell do projeto (PowerShell no Windows) estão em [`docs/agents/windows-powershell.md`](../docs/agents/windows-powershell.md).
+
 ## Verificações
 
 ```powershell

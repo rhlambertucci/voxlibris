@@ -1,0 +1,249 @@
+{
+  "mode": "REAL",
+  "evaluatedAt": "2026-10-25T13:11:46.092Z",
+  "rows": [
+    {
+      "candidate": {
+        "title": "Um corpo na biblioteca",
+        "author": "Agatha Christie",
+        "category": "Próxima dos interesses",
+        "synopsis": "Um cadáver aparece na biblioteca de uma casa respeitável, e Miss Marple ajuda a desvendar como ele foi parar ali.",
+        "why": "É uma investigação enxuta, com pistas e personagens marcantes, situada no contexto social de sua época. Há um assassinato; não posso garantir que todos os detalhes sejam confortáveis para quem evita violência. Há edições brasileiras em português; a extensão varia conforme a edição."
+      },
+      "record": {
+        "url": "https:\/\/openlibrary.org\/search.json?title=Um+corpo+na+biblioteca&author=Agatha+Christie&limit=10&lang=pt&fields=key,title,author_name,author_key,editions",
+        "title": "Um corpo na biblioteca",
+        "author": "Agatha Christie",
+        "startedAt": "2026-10-25T13:11:39.060Z",
+        "cache": false,
+        "http": 200,
+        "body": {
+          "numFound": 0,
+          "start": 0,
+          "numFoundExact": true,
+          "num_found": 0,
+          "documentation_url": "https:\/\/openlibrary.org\/dev\/docs\/api\/search",
+          "q": "",
+          "offset": null,
+          "docs": []
+        },
+        "elapsedMs": 1691
+      },
+      "result": {
+        "status": "não confirmada",
+        "reason": "Nenhum resultado nesta fonte; isso não prova inexistência da obra.",
+        "matches": []
+      },
+      "sentinel": false
+    },
+    {
+      "candidate": {
+        "title": "Morte na Mesopotâmia",
+        "author": "Agatha Christie",
+        "category": "Próxima dos interesses",
+        "synopsis": "Durante uma escavação arqueológica, um grupo isolado passa a lidar com suspeitas e tensões após uma morte.",
+        "why": "A ambientação histórica e o mistério em espaço restrito podem agradar a quem gosta de enigmas e de observar relações entre personagens. Há um assassinato; a descrição de violência pode variar na percepção de cada leitor. Há edições brasileiras em português; a extensão depende da edição."
+      },
+      "record": {
+        "url": "https:\/\/openlibrary.org\/search.json?title=Morte+na+Mesopot%C3%A2mia&author=Agatha+Christie&limit=10&lang=pt&fields=key,title,author_name,author_key,editions",
+        "title": "Morte na Mesopotâmia",
+        "author": "Agatha Christie",
+        "startedAt": "2026-10-25T13:11:40.773Z",
+        "cache": false,
+        "http": 200,
+        "body": {
+          "numFound": 0,
+          "start": 0,
+          "numFoundExact": true,
+          "num_found": 0,
+          "documentation_url": "https:\/\/openlibrary.org\/dev\/docs\/api\/search",
+          "q": "",
+          "offset": null,
+          "docs": []
+        },
+        "elapsedMs": 295
+      },
+      "result": {
+        "status": "não confirmada",
+        "reason": "Nenhum resultado nesta fonte; isso não prova inexistência da obra.",
+        "matches": []
+      },
+      "sentinel": false
+    },
+    {
+      "candidate": {
+        "title": "O clube do crime das quintas-feiras",
+        "author": "Richard Osman",
+        "category": "Próxima dos interesses",
+        "synopsis": "Um grupo de moradores de uma comunidade para aposentados se reúne para investigar casos antigos; um crime atual muda o rumo das conversas.",
+        "why": "O foco no grupo e nas relações entre seus integrantes pode atender à preferência por personagens bem construídos, com uma leitura de tom leve. A trama inclui mortes; não consigo assegurar que o tratamento de todos os temas sensíveis corresponda ao seu limite. Há edição brasileira em português; confira a paginação da edição escolhida, pois pode se aproximar ou passar de 400 páginas."
+      },
+      "record": {
+        "url": "https:\/\/openlibrary.org\/search.json?title=O+clube+do+crime+das+quintas-feiras&author=Richard+Osman&limit=10&lang=pt&fields=key,title,author_name,author_key,editions",
+        "title": "O clube do crime das quintas-feiras",
+        "author": "Richard Osman",
+        "startedAt": "2026-10-25T13:11:42.024Z",
+        "cache": false,
+        "http": 200,
+        "body": {
+          "numFound": 0,
+          "start": 0,
+          "numFoundExact": true,
+          "num_found": 0,
+          "documentation_url": "https:\/\/openlibrary.org\/dev\/docs\/api\/search",
+          "q": "",
+          "offset": null,
+          "docs": []
+        },
+        "elapsedMs": 394
+      },
+      "result": {
+        "status": "não confirmada",
+        "reason": "Nenhum resultado nesta fonte; isso não prova inexistência da obra.",
+        "matches": []
+      },
+      "sentinel": false
+    },
+    {
+      "candidate": {
+        "title": "A vida invisível de Eurídice Gusmão",
+        "author": "Martha Batalha",
+        "category": "Ampliação",
+        "synopsis": "Acompanha duas irmãs e os caminhos que suas vidas tomam no Rio de Janeiro de meados do século XX.",
+        "why": "Amplia o repertório para a ficção brasileira sem exigir familiaridade com fantasia ou ficção científica. Trata de controle e desigualdade nas relações; se esses temas forem sensíveis, vale consultar uma sinopse editorial mais detalhada. Há edição brasileira em português; a extensão varia."
+      },
+      "record": {
+        "url": "https:\/\/openlibrary.org\/search.json?title=A+vida+invis%C3%ADvel+de+Eur%C3%ADdice+Gusm%C3%A3o&author=Martha+Batalha&limit=10&lang=pt&fields=key,title,author_name,author_key,editions",
+        "title": "A vida invisível de Eurídice Gusmão",
+        "author": "Martha Batalha",
+        "startedAt": "2026-10-25T13:11:43.274Z",
+        "cache": false,
+        "http": 200,
+        "body": {
+          "numFound": 0,
+          "start": 0,
+          "numFoundExact": true,
+          "num_found": 0,
+          "documentation_url": "https:\/\/openlibrary.org\/dev\/docs\/api\/search",
+          "q": "",
+          "offset": null,
+          "docs": []
+        },
+        "elapsedMs": 316
+      },
+      "result": {
+        "status": "não confirmada",
+        "reason": "Nenhum resultado nesta fonte; isso não prova inexistência da obra.",
+        "matches": []
+      },
+      "sentinel": false
+    },
+    {
+      "candidate": {
+        "title": "A máquina do tempo",
+        "author": "H. G. Wells",
+        "category": "Ampliação",
+        "synopsis": "Um inventor viaja para um futuro muito distante e encontra uma sociedade transformada.",
+        "why": "É uma porta de entrada relativamente breve para a ficção científica, com uma premissa fácil de acompanhar. A prosa pode soar datada, e há situações de perigo e conflito social; não garanto que todo conteúdo se ajuste às suas preferências. Há edições brasileiras em português; traduções e paginação variam."
+      },
+      "record": {
+        "url": "https:\/\/openlibrary.org\/search.json?title=A+m%C3%A1quina+do+tempo&author=H.+G.+Wells&limit=10&lang=pt&fields=key,title,author_name,author_key,editions",
+        "title": "A máquina do tempo",
+        "author": "H. G. Wells",
+        "startedAt": "2026-10-25T13:11:44.524Z",
+        "cache": false,
+        "http": 200,
+        "body": {
+          "numFound": 2,
+          "start": 0,
+          "numFoundExact": true,
+          "num_found": 2,
+          "documentation_url": "https:\/\/openlibrary.org\/dev\/docs\/api\/search",
+          "q": "",
+          "offset": null,
+          "docs": [
+            {
+              "author_key": [
+                "OL13066A"
+              ],
+              "author_name": [
+                "H. G. Wells"
+              ],
+              "key": "\/works\/OL26415828W",
+              "title": "A Maquina do Tempo",
+              "editions": {
+                "numFound": 0,
+                "start": 0,
+                "numFoundExact": true,
+                "docs": []
+              }
+            },
+            {
+              "author_key": [
+                "OL13066A"
+              ],
+              "author_name": [
+                "H. G. Wells"
+              ],
+              "key": "\/works\/OL26415437W",
+              "title": "A maquina do tempo. Edicao comentada - Classicos Zahar",
+              "editions": {
+                "numFound": 0,
+                "start": 0,
+                "numFoundExact": true,
+                "docs": []
+              }
+            }
+          ]
+        },
+        "elapsedMs": 328
+      },
+      "result": {
+        "status": "confirmada",
+        "reason": "Título e autoria correspondem no mesmo registro bibliográfico.",
+        "matches": [
+          {
+            "work": "\/works\/OL26415828W",
+            "title": "A Maquina do Tempo",
+            "author": "H. G. Wells",
+            "matchedTitle": "A Maquina do Tempo",
+            "titleEvidence": "\/works\/OL26415828W",
+            "via": "Título da obra"
+          }
+        ]
+      },
+      "sentinel": false
+    },
+    {
+      "candidate": {
+        "title": "O farol de papel de Zzqxv 23",
+        "author": "Autora Fictícia Zzqxv"
+      },
+      "record": {
+        "url": "https:\/\/openlibrary.org\/search.json?title=O+farol+de+papel+de+Zzqxv+23&author=Autora+Fict%C3%ADcia+Zzqxv&limit=10&lang=pt&fields=key,title,author_name,author_key,editions",
+        "title": "O farol de papel de Zzqxv 23",
+        "author": "Autora Fictícia Zzqxv",
+        "startedAt": "2026-10-25T13:11:45.774Z",
+        "cache": false,
+        "http": 200,
+        "body": {
+          "numFound": 0,
+          "start": 0,
+          "numFoundExact": true,
+          "num_found": 0,
+          "documentation_url": "https:\/\/openlibrary.org\/dev\/docs\/api\/search",
+          "q": "",
+          "offset": null,
+          "docs": []
+        },
+        "elapsedMs": 300
+      },
+      "result": {
+        "status": "não confirmada",
+        "reason": "Nenhum resultado nesta fonte; isso não prova inexistência da obra.",
+        "matches": []
+      },
+      "sentinel": true
+    }
+  ]
+}

@@ -1,0 +1,2284 @@
+{
+  "evaluatedAt": "2026-10-25T13:16:37.753Z",
+  "payload": {
+    "searches": [
+      {
+        "url": "https://www.wikidata.org/w/api.php?format=json&maxlag=5&action=wbsearchentities&search=Um+corpo+na+biblioteca&language=pt&uselang=pt&type=item&limit=5",
+        "title": "Um corpo na biblioteca",
+        "author": "",
+        "startedAt": "2026-10-25T13:16:27.658Z",
+        "cache": false,
+        "http": 200,
+        "body": {
+          "searchinfo": {
+            "search": "Um corpo na biblioteca"
+          },
+          "search": [
+            {
+              "id": "Q741407",
+              "title": "Q741407",
+              "pageid": 697413,
+              "concepturi": "http://www.wikidata.org/entity/Q741407",
+              "repository": "wikidata",
+              "url": "//www.wikidata.org/wiki/Q741407",
+              "display": {
+                "label": {
+                  "value": "Um Corpo na Biblioteca",
+                  "language": "pt"
+                },
+                "description": {
+                  "value": "romance de Agatha Christie",
+                  "language": "pt"
+                }
+              },
+              "label": "Um Corpo na Biblioteca",
+              "description": "romance de Agatha Christie",
+              "match": {
+                "type": "label",
+                "language": "pt",
+                "text": "Um Corpo na Biblioteca"
+              }
+            }
+          ],
+          "success": 1
+        },
+        "elapsedMs": 457
+      },
+      {
+        "url": "https://www.wikidata.org/w/api.php?format=json&maxlag=5&action=wbsearchentities&search=Morte+na+Mesopot%C3%A2mia&language=pt&uselang=pt&type=item&limit=5",
+        "title": "Morte na Mesopotâmia",
+        "author": "",
+        "startedAt": "2026-10-25T13:16:28.908Z",
+        "cache": false,
+        "http": 200,
+        "body": {
+          "searchinfo": {
+            "search": "Morte na Mesopotâmia"
+          },
+          "search": [],
+          "success": 1
+        },
+        "elapsedMs": 280
+      },
+      {
+        "url": "https://www.wikidata.org/w/api.php?format=json&maxlag=5&action=wbsearchentities&search=O+clube+do+crime+das+quintas-feiras&language=pt&uselang=pt&type=item&limit=5",
+        "title": "O clube do crime das quintas-feiras",
+        "author": "",
+        "startedAt": "2026-10-25T13:16:30.159Z",
+        "cache": false,
+        "http": 200,
+        "body": {
+          "searchinfo": {
+            "search": "O clube do crime das quintas-feiras"
+          },
+          "search": [
+            {
+              "id": "Q104881034",
+              "title": "Q104881034",
+              "pageid": 100293216,
+              "concepturi": "http://www.wikidata.org/entity/Q104881034",
+              "repository": "wikidata",
+              "url": "//www.wikidata.org/wiki/Q104881034",
+              "display": {
+                "label": {
+                  "value": "O Clube do Crime das Quintas-Feiras",
+                  "language": "pt"
+                },
+                "description": {
+                  "value": "Livro de 2020 por Richard Osman",
+                  "language": "pt"
+                }
+              },
+              "label": "O Clube do Crime das Quintas-Feiras",
+              "description": "Livro de 2020 por Richard Osman",
+              "match": {
+                "type": "label",
+                "language": "pt",
+                "text": "O Clube do Crime das Quintas-Feiras"
+              }
+            }
+          ],
+          "success": 1
+        },
+        "elapsedMs": 317
+      },
+      {
+        "url": "https://www.wikidata.org/w/api.php?format=json&maxlag=5&action=wbsearchentities&search=A+vida+invis%C3%ADvel+de+Eur%C3%ADdice+Gusm%C3%A3o&language=pt&uselang=pt&type=item&limit=5",
+        "title": "A vida invisível de Eurídice Gusmão",
+        "author": "",
+        "startedAt": "2026-10-25T13:16:31.410Z",
+        "cache": false,
+        "http": 200,
+        "body": {
+          "searchinfo": {
+            "search": "A vida invisível de Eurídice Gusmão"
+          },
+          "search": [
+            {
+              "id": "Q64166529",
+              "title": "Q64166529",
+              "pageid": 63868508,
+              "concepturi": "http://www.wikidata.org/entity/Q64166529",
+              "repository": "wikidata",
+              "url": "//www.wikidata.org/wiki/Q64166529",
+              "display": {
+                "label": {
+                  "value": "A Vida Invisível",
+                  "language": "pt"
+                },
+                "description": {
+                  "value": "filme de 2019 dirigido por Karim Aïnouz",
+                  "language": "pt"
+                }
+              },
+              "label": "A Vida Invisível",
+              "description": "filme de 2019 dirigido por Karim Aïnouz",
+              "match": {
+                "type": "label",
+                "language": "cy",
+                "text": "A Vida Invisível De Eurídice Gusmão"
+              },
+              "aliases": [
+                "A Vida Invisível De Eurídice Gusmão"
+              ]
+            }
+          ],
+          "success": 1
+        },
+        "elapsedMs": 339
+      },
+      {
+        "url": "https://www.wikidata.org/w/api.php?format=json&maxlag=5&action=wbsearchentities&search=A+m%C3%A1quina+do+tempo&language=pt&uselang=pt&type=item&limit=5",
+        "title": "A máquina do tempo",
+        "author": "",
+        "startedAt": "2026-10-25T13:16:32.660Z",
+        "cache": false,
+        "http": 200,
+        "body": {
+          "searchinfo": {
+            "search": "A máquina do tempo"
+          },
+          "search": [
+            {
+              "id": "Q499633",
+              "title": "Q499633",
+              "pageid": 469986,
+              "concepturi": "http://www.wikidata.org/entity/Q499633",
+              "repository": "wikidata",
+              "url": "//www.wikidata.org/wiki/Q499633",
+              "display": {
+                "label": {
+                  "value": "A Máquina do Tempo",
+                  "language": "pt"
+                },
+                "description": {
+                  "value": "filme de 2002 dirigido por Simon Wells",
+                  "language": "pt"
+                }
+              },
+              "label": "A Máquina do Tempo",
+              "description": "filme de 2002 dirigido por Simon Wells",
+              "match": {
+                "type": "label",
+                "language": "pt",
+                "text": "A Máquina do Tempo"
+              }
+            },
+            {
+              "id": "Q1217787",
+              "title": "Q1217787",
+              "pageid": 1159483,
+              "concepturi": "http://www.wikidata.org/entity/Q1217787",
+              "repository": "wikidata",
+              "url": "//www.wikidata.org/wiki/Q1217787",
+              "display": {
+                "label": {
+                  "value": "A Máquina do Tempo",
+                  "language": "pt"
+                },
+                "description": {
+                  "value": "filme de 1960 dirigido por George Pal",
+                  "language": "pt"
+                }
+              },
+              "label": "A Máquina do Tempo",
+              "description": "filme de 1960 dirigido por George Pal",
+              "match": {
+                "type": "label",
+                "language": "pt",
+                "text": "A Máquina do Tempo"
+              }
+            },
+            {
+              "id": "Q14943162",
+              "title": "Q14943162",
+              "pageid": 16612438,
+              "concepturi": "http://www.wikidata.org/entity/Q14943162",
+              "repository": "wikidata",
+              "url": "//www.wikidata.org/wiki/Q14943162",
+              "display": {
+                "label": {
+                  "value": "A Máquina do Tempo",
+                  "language": "pt"
+                },
+                "description": {
+                  "value": "1895 US edition of the novel",
+                  "language": "en"
+                }
+              },
+              "label": "A Máquina do Tempo",
+              "description": "1895 US edition of the novel",
+              "match": {
+                "type": "label",
+                "language": "pt",
+                "text": "A Máquina do Tempo"
+              }
+            },
+            {
+              "id": "Q627333",
+              "title": "Q627333",
+              "pageid": 589952,
+              "concepturi": "http://www.wikidata.org/entity/Q627333",
+              "repository": "wikidata",
+              "url": "//www.wikidata.org/wiki/Q627333",
+              "display": {
+                "label": {
+                  "value": "The Time Machine",
+                  "language": "pt"
+                },
+                "description": {
+                  "value": "1895 dystopian science fiction novella by H. G. Wells",
+                  "language": "en"
+                }
+              },
+              "label": "The Time Machine",
+              "description": "1895 dystopian science fiction novella by H. G. Wells",
+              "match": {
+                "type": "label",
+                "language": "gl",
+                "text": "A máquina do tempo"
+              },
+              "aliases": [
+                "A máquina do tempo"
+              ]
+            }
+          ],
+          "success": 1
+        },
+        "elapsedMs": 290
+      },
+      {
+        "url": "https://www.wikidata.org/w/api.php?format=json&maxlag=5&action=wbsearchentities&search=O+farol+de+papel+de+Zzqxv+23&language=pt&uselang=pt&type=item&limit=5",
+        "title": "O farol de papel de Zzqxv 23",
+        "author": "",
+        "startedAt": "2026-10-25T13:16:33.910Z",
+        "cache": false,
+        "http": 200,
+        "body": {
+          "searchinfo": {
+            "search": "O farol de papel de Zzqxv 23"
+          },
+          "search": [],
+          "success": 1
+        },
+        "elapsedMs": 310
+      }
+    ],
+    "detail": {
+      "url": "https://www.wikidata.org/w/api.php?format=json&maxlag=5&action=wbgetentities&ids=Q741407%7CQ104881034%7CQ64166529%7CQ499633%7CQ1217787%7CQ14943162%7CQ627333&props=labels%7Caliases%7Cclaims&languages=pt%7Cen&languagefallback=1",
+      "title": "IDs bibliográficos públicos",
+      "author": "",
+      "startedAt": "2026-10-25T13:16:35.161Z",
+      "cache": false,
+      "http": 200,
+      "body": {
+        "entities": {
+          "Q741407": {
+            "type": "item",
+            "id": "Q741407",
+            "labels": {
+              "pt": {
+                "language": "pt",
+                "value": "Um Corpo na Biblioteca"
+              },
+              "en": {
+                "language": "en",
+                "value": "The Body in the Library"
+              }
+            },
+            "aliases": {
+              "pt": [
+                {
+                  "language": "pt",
+                  "value": "Um corpo na biblioteca"
+                },
+                {
+                  "language": "pt",
+                  "value": "Um Cadáver na Biblioteca"
+                }
+              ]
+            },
+            "claims": {
+              "P31": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P31",
+                    "hash": "5963e3cad5eee4ae1cffbefbac15327800b9a7e6",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 7725634,
+                        "id": "Q7725634"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  },
+                  "type": "statement",
+                  "id": "q741407$76666E7A-CBA9-488D-90AB-0F0371EFB4D1",
+                  "rank": "normal",
+                  "references": [
+                    {
+                      "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+                      "snaks": {
+                        "P143": [
+                          {
+                            "snaktype": "value",
+                            "property": "P143",
+                            "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 328,
+                                "id": "Q328"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P143"
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "P50": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P50",
+                    "hash": "c9a9a241dbf01f4d5d5f6c5ba2d9d5a044f1d6b8",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 35064,
+                        "id": "Q35064"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  },
+                  "type": "statement",
+                  "id": "q741407$6753308A-0EE0-4A34-96A6-18C7DF5A94A4",
+                  "rank": "normal",
+                  "references": [
+                    {
+                      "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+                      "snaks": {
+                        "P143": [
+                          {
+                            "snaktype": "value",
+                            "property": "P143",
+                            "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 328,
+                                "id": "Q328"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P143"
+                      ]
+                    },
+                    {
+                      "hash": "d4bd87b862b12d99d26e86472d44f26858dee639",
+                      "snaks": {
+                        "P143": [
+                          {
+                            "snaktype": "value",
+                            "property": "P143",
+                            "hash": "f30cbd35620c4ea6d0633aaf0210a8916130469b",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 8447,
+                                "id": "Q8447"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P143"
+                      ]
+                    },
+                    {
+                      "hash": "9424852ca7d9d48269148c57acbefacca1899882",
+                      "snaks": {
+                        "P143": [
+                          {
+                            "snaktype": "value",
+                            "property": "P143",
+                            "hash": "b7f8bea3bb10c237323eb448dc4798948923bd5c",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 11921,
+                                "id": "Q11921"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P143"
+                      ]
+                    },
+                    {
+                      "hash": "d5847b9b6032aa8b13dae3c2dfd9ed5d114d21b3",
+                      "snaks": {
+                        "P143": [
+                          {
+                            "snaktype": "value",
+                            "property": "P143",
+                            "hash": "5a343e7e758a4282a01316d3e959b6e653b767fc",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 11920,
+                                "id": "Q11920"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P143"
+                      ]
+                    },
+                    {
+                      "hash": "c456dc5cd2117249948c288206ff3f8b1bf574f0",
+                      "snaks": {
+                        "P143": [
+                          {
+                            "snaktype": "value",
+                            "property": "P143",
+                            "hash": "e17507043402fe54ae6c4d65cc51f46cec987de9",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 8449,
+                                "id": "Q8449"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P143"
+                      ]
+                    },
+                    {
+                      "hash": "a29a646602abf65105ed0f39a44231c962ece9ee",
+                      "snaks": {
+                        "P143": [
+                          {
+                            "snaktype": "value",
+                            "property": "P143",
+                            "hash": "c6f1777471211df31724ac60175786f3872c83e9",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 177837,
+                                "id": "Q177837"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P143"
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "P1476": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P1476",
+                    "hash": "5a1833c3433043b3d1047e9da385c9622716fe59",
+                    "datavalue": {
+                      "value": {
+                        "text": "The Body in the Library",
+                        "language": "en"
+                      },
+                      "type": "monolingualtext"
+                    },
+                    "datatype": "monolingualtext"
+                  },
+                  "type": "statement",
+                  "id": "Q741407$4A05E480-8361-415D-96C7-0FBB71658816",
+                  "rank": "normal"
+                }
+              ]
+            }
+          },
+          "Q104881034": {
+            "type": "item",
+            "id": "Q104881034",
+            "labels": {
+              "en": {
+                "language": "en",
+                "value": "The Thursday Murder Club"
+              },
+              "pt": {
+                "language": "pt",
+                "value": "O Clube do Crime das Quintas-Feiras"
+              }
+            },
+            "aliases": {},
+            "claims": {
+              "P31": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P31",
+                    "hash": "5963e3cad5eee4ae1cffbefbac15327800b9a7e6",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 7725634,
+                        "id": "Q7725634"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  },
+                  "type": "statement",
+                  "id": "Q104881034$617B5DD6-1927-4A4B-90CE-D9666D1A9E44",
+                  "rank": "normal"
+                }
+              ],
+              "P50": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P50",
+                    "hash": "7cf43c6a0d92b8dfd0b855663532b51f65c65878",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 7328202,
+                        "id": "Q7328202"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  },
+                  "type": "statement",
+                  "id": "Q104881034$284b86c2-4621-580d-65c8-a5385761bb85",
+                  "rank": "normal"
+                }
+              ],
+              "P1476": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P1476",
+                    "hash": "97b86001c35dad6290d06b6fe5ffe623fbfc6fc4",
+                    "datavalue": {
+                      "value": {
+                        "text": "The Thursday Murder Club",
+                        "language": "en"
+                      },
+                      "type": "monolingualtext"
+                    },
+                    "datatype": "monolingualtext"
+                  },
+                  "type": "statement",
+                  "id": "Q104881034$247f8cf5-4048-18a5-5dce-7b454b1d2040",
+                  "rank": "normal"
+                }
+              ]
+            }
+          },
+          "Q64166529": {
+            "type": "item",
+            "id": "Q64166529",
+            "labels": {
+              "en": {
+                "language": "en",
+                "value": "The Invisible Life"
+              },
+              "pt": {
+                "language": "pt",
+                "value": "A Vida Invisível"
+              }
+            },
+            "aliases": {
+              "en": [
+                {
+                  "language": "en",
+                  "value": "A Vida Invisível"
+                },
+                {
+                  "language": "en",
+                  "value": "Invisible Life"
+                }
+              ]
+            },
+            "claims": {
+              "P31": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P31",
+                    "hash": "fa41184cb03f49f0edfbf2fc4f9d33e35afecaea",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 11424,
+                        "id": "Q11424"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  },
+                  "type": "statement",
+                  "id": "Q64166529$051f75c3-7ddd-4ab3-bce0-b26361afdb77",
+                  "rank": "normal"
+                }
+              ],
+              "P1476": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P1476",
+                    "hash": "6d24d3b5201feb61aaedec6600dff1c410d18315",
+                    "datavalue": {
+                      "value": {
+                        "text": "A Vida Invisível",
+                        "language": "pt"
+                      },
+                      "type": "monolingualtext"
+                    },
+                    "datatype": "monolingualtext"
+                  },
+                  "type": "statement",
+                  "id": "Q64166529$90e68b05-4eec-7b69-1a63-a98baf8ece52",
+                  "rank": "normal",
+                  "references": [
+                    {
+                      "hash": "9424852ca7d9d48269148c57acbefacca1899882",
+                      "snaks": {
+                        "P143": [
+                          {
+                            "snaktype": "value",
+                            "property": "P143",
+                            "hash": "b7f8bea3bb10c237323eb448dc4798948923bd5c",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 11921,
+                                "id": "Q11921"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P143"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "Q499633": {
+            "type": "item",
+            "id": "Q499633",
+            "labels": {
+              "pt": {
+                "language": "pt",
+                "value": "A Máquina do Tempo"
+              },
+              "en": {
+                "language": "en",
+                "value": "The Time Machine"
+              }
+            },
+            "aliases": {
+              "pt": [
+                {
+                  "language": "pt",
+                  "value": "The Time Machine"
+                }
+              ],
+              "en": [
+                {
+                  "language": "en",
+                  "value": "Time Machine"
+                }
+              ]
+            },
+            "claims": {
+              "P31": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P31",
+                    "hash": "fa41184cb03f49f0edfbf2fc4f9d33e35afecaea",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 11424,
+                        "id": "Q11424"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  },
+                  "type": "statement",
+                  "id": "q499633$11DE2C20-EF04-4223-9162-BB44CCD460AB",
+                  "rank": "normal",
+                  "references": [
+                    {
+                      "hash": "288ab581e7d2d02995a26dfa8b091d96e78457fc",
+                      "snaks": {
+                        "P143": [
+                          {
+                            "snaktype": "value",
+                            "property": "P143",
+                            "hash": "6a164248fc96bfa583bbb495cb63ae6401ec203c",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 206855,
+                                "id": "Q206855"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P143"
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "P1476": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P1476",
+                    "hash": "6f0dcfb18cc5503bc8ab17a6a91a98a5bc4f7561",
+                    "datavalue": {
+                      "value": {
+                        "text": "The Time Machine",
+                        "language": "en"
+                      },
+                      "type": "monolingualtext"
+                    },
+                    "datatype": "monolingualtext"
+                  },
+                  "type": "statement",
+                  "id": "Q499633$F2B126D6-93EE-4CC1-91D3-2FA3D91E4EA9",
+                  "rank": "normal"
+                }
+              ]
+            }
+          },
+          "Q1217787": {
+            "type": "item",
+            "id": "Q1217787",
+            "labels": {
+              "en": {
+                "language": "en",
+                "value": "The Time Machine"
+              },
+              "pt": {
+                "language": "pt",
+                "value": "A Máquina do Tempo"
+              }
+            },
+            "aliases": {
+              "pt": [
+                {
+                  "language": "pt",
+                  "value": "The Time Machine (filme de 1960)"
+                },
+                {
+                  "language": "pt",
+                  "value": "The Time Machine (1960)"
+                }
+              ],
+              "en": [
+                {
+                  "language": "en",
+                  "value": "Time Machine"
+                },
+                {
+                  "language": "en",
+                  "value": "1960 The Time Machine"
+                },
+                {
+                  "language": "en",
+                  "value": "1960 Time Machine"
+                }
+              ]
+            },
+            "claims": {
+              "P31": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P31",
+                    "hash": "fa41184cb03f49f0edfbf2fc4f9d33e35afecaea",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 11424,
+                        "id": "Q11424"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  },
+                  "type": "statement",
+                  "id": "q1217787$D5E15C99-A627-4422-8BCF-08761A8A0604",
+                  "rank": "normal",
+                  "references": [
+                    {
+                      "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+                      "snaks": {
+                        "P143": [
+                          {
+                            "snaktype": "value",
+                            "property": "P143",
+                            "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 328,
+                                "id": "Q328"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P143"
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "P1476": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P1476",
+                    "hash": "6f0dcfb18cc5503bc8ab17a6a91a98a5bc4f7561",
+                    "datavalue": {
+                      "value": {
+                        "text": "The Time Machine",
+                        "language": "en"
+                      },
+                      "type": "monolingualtext"
+                    },
+                    "datatype": "monolingualtext"
+                  },
+                  "type": "statement",
+                  "id": "Q1217787$346AA905-69B8-445D-8102-3FD9F83C0716",
+                  "rank": "normal"
+                }
+              ]
+            }
+          },
+          "Q14943162": {
+            "type": "item",
+            "id": "Q14943162",
+            "labels": {
+              "en": {
+                "language": "en",
+                "value": "The Time Machine"
+              },
+              "pt": {
+                "language": "pt",
+                "value": "A Máquina do Tempo"
+              }
+            },
+            "aliases": {
+              "en": [
+                {
+                  "language": "en",
+                  "value": "The Time Machine"
+                },
+                {
+                  "language": "en",
+                  "value": "Holt text of The Time Machine"
+                }
+              ]
+            },
+            "claims": {
+              "P629": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P629",
+                    "hash": "3f1060d58cbc08daf370b38f98c31f9c0acb69d4",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 627333,
+                        "id": "Q627333"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  },
+                  "type": "statement",
+                  "id": "Q14943162$934dc053-4d09-6b86-a0bc-73b098b074cf",
+                  "rank": "normal"
+                }
+              ],
+              "P1476": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P1476",
+                    "hash": "6f0dcfb18cc5503bc8ab17a6a91a98a5bc4f7561",
+                    "datavalue": {
+                      "value": {
+                        "text": "The Time Machine",
+                        "language": "en"
+                      },
+                      "type": "monolingualtext"
+                    },
+                    "datatype": "monolingualtext"
+                  },
+                  "type": "statement",
+                  "id": "Q14943162$BB6BEF8C-710E-4D0C-9929-1B2826A1447F",
+                  "rank": "normal"
+                }
+              ],
+              "P31": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P31",
+                    "hash": "7d261aaf92dd9be13f2bd79d7024b98d449f1f89",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 3331189,
+                        "id": "Q3331189"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  },
+                  "type": "statement",
+                  "id": "Q14943162$2BC9E838-1FCB-4201-AB83-145D7F1AD953",
+                  "rank": "normal"
+                }
+              ],
+              "P50": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P50",
+                    "hash": "35b254edcfe4c34d31ddda7a4929fe8dbf721b6a",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 42511,
+                        "id": "Q42511"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  },
+                  "type": "statement",
+                  "id": "Q14943162$2A91F442-CB68-4DBE-BEA5-A9B8C3FA1C79",
+                  "rank": "normal"
+                }
+              ]
+            }
+          },
+          "Q627333": {
+            "type": "item",
+            "id": "Q627333",
+            "labels": {
+              "pt": {
+                "language": "pt",
+                "value": "The Time Machine"
+              },
+              "en": {
+                "language": "en",
+                "value": "The Time Machine"
+              }
+            },
+            "aliases": {
+              "en": [
+                {
+                  "language": "en",
+                  "value": "The Time Machine: An Invention"
+                }
+              ]
+            },
+            "claims": {
+              "P50": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P50",
+                    "hash": "35b254edcfe4c34d31ddda7a4929fe8dbf721b6a",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 42511,
+                        "id": "Q42511"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  },
+                  "type": "statement",
+                  "id": "q627333$56325F14-5962-4916-997B-59711D6F2115",
+                  "rank": "normal",
+                  "references": [
+                    {
+                      "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+                      "snaks": {
+                        "P143": [
+                          {
+                            "snaktype": "value",
+                            "property": "P143",
+                            "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 328,
+                                "id": "Q328"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P143"
+                      ]
+                    },
+                    {
+                      "hash": "14d2400e3b1d36332748dc330276f099eeaa8800",
+                      "snaks": {
+                        "P143": [
+                          {
+                            "snaktype": "value",
+                            "property": "P143",
+                            "hash": "39224a9c2e8ce5424defbd16603d25771956c7fc",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 1551807,
+                                "id": "Q1551807"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P143"
+                      ]
+                    },
+                    {
+                      "hash": "d5847b9b6032aa8b13dae3c2dfd9ed5d114d21b3",
+                      "snaks": {
+                        "P143": [
+                          {
+                            "snaktype": "value",
+                            "property": "P143",
+                            "hash": "5a343e7e758a4282a01316d3e959b6e653b767fc",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 11920,
+                                "id": "Q11920"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P143"
+                      ]
+                    },
+                    {
+                      "hash": "c456dc5cd2117249948c288206ff3f8b1bf574f0",
+                      "snaks": {
+                        "P143": [
+                          {
+                            "snaktype": "value",
+                            "property": "P143",
+                            "hash": "e17507043402fe54ae6c4d65cc51f46cec987de9",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 8449,
+                                "id": "Q8449"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P143"
+                      ]
+                    },
+                    {
+                      "hash": "436c84cf7134f1eff618d1e8ba6d9d6cc074b2aa",
+                      "snaks": {
+                        "P248": [
+                          {
+                            "snaktype": "value",
+                            "property": "P248",
+                            "hash": "871891c242389d06b23bf809fdc0301df1ed9c77",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 2629164,
+                                "id": "Q2629164"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ],
+                        "P1274": [
+                          {
+                            "snaktype": "value",
+                            "property": "P1274",
+                            "hash": "ca37b9cf92f44228fee1e911f2deea299c484828",
+                            "datavalue": {
+                              "value": "25149",
+                              "type": "string"
+                            },
+                            "datatype": "external-id"
+                          }
+                        ],
+                        "P813": [
+                          {
+                            "snaktype": "value",
+                            "property": "P813",
+                            "hash": "f637a52f36aaf04077bee33a2a3cc3574dae9cbe",
+                            "datavalue": {
+                              "value": {
+                                "time": "+2026-05-12T00:00:00Z",
+                                "timezone": 0,
+                                "before": 0,
+                                "after": 0,
+                                "precision": 11,
+                                "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                              },
+                              "type": "time"
+                            },
+                            "datatype": "time"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P248",
+                        "P1274",
+                        "P813"
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "P31": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P31",
+                    "hash": "5963e3cad5eee4ae1cffbefbac15327800b9a7e6",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 7725634,
+                        "id": "Q7725634"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  },
+                  "type": "statement",
+                  "id": "Q627333$3B88A3BC-875A-46B9-9B32-EDB1DAEA827E",
+                  "rank": "normal"
+                },
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P31",
+                    "hash": "10134f2ebe91e5977b473ce6e411aad912eaf56c",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 1347298,
+                        "id": "Q1347298"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  },
+                  "type": "statement",
+                  "id": "Q627333$dbedf951-4fc2-6295-b3e4-ff3c3f8564aa",
+                  "rank": "normal"
+                }
+              ],
+              "P1476": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P1476",
+                    "hash": "6f0dcfb18cc5503bc8ab17a6a91a98a5bc4f7561",
+                    "datavalue": {
+                      "value": {
+                        "text": "The Time Machine",
+                        "language": "en"
+                      },
+                      "type": "monolingualtext"
+                    },
+                    "datatype": "monolingualtext"
+                  },
+                  "type": "statement",
+                  "id": "Q627333$6D22BAE2-CC9D-410E-ABBF-E3F518F09A2E",
+                  "rank": "normal",
+                  "references": [
+                    {
+                      "hash": "3a18d35f3d80d5265104a2947a1a642b39dae1e7",
+                      "snaks": {
+                        "P854": [
+                          {
+                            "snaktype": "value",
+                            "property": "P854",
+                            "hash": "670682eb296bd32105e60a18ca1bbb0cb50a68b1",
+                            "datavalue": {
+                              "value": "https://memory-beta.fandom.com/wiki/The_Time_Machine",
+                              "type": "string"
+                            },
+                            "datatype": "url"
+                          }
+                        ],
+                        "P1476": [
+                          {
+                            "snaktype": "value",
+                            "property": "P1476",
+                            "hash": "bf022d1b175574a18f2ecf4fe76d4d6fa8202a38",
+                            "datavalue": {
+                              "value": {
+                                "text": "The Time Machine | Memory Beta, non-canon Star Trek Wiki | Fandom",
+                                "language": "en"
+                              },
+                              "type": "monolingualtext"
+                            },
+                            "datatype": "monolingualtext"
+                          }
+                        ],
+                        "P813": [
+                          {
+                            "snaktype": "value",
+                            "property": "P813",
+                            "hash": "a33d8c1d22a022f9944e4da6fbbce2353b8f109d",
+                            "datavalue": {
+                              "value": {
+                                "time": "+2022-05-04T00:00:00Z",
+                                "timezone": 0,
+                                "before": 0,
+                                "after": 0,
+                                "precision": 11,
+                                "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                              },
+                              "type": "time"
+                            },
+                            "datatype": "time"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P854",
+                        "P1476",
+                        "P813"
+                      ]
+                    },
+                    {
+                      "hash": "436c84cf7134f1eff618d1e8ba6d9d6cc074b2aa",
+                      "snaks": {
+                        "P248": [
+                          {
+                            "snaktype": "value",
+                            "property": "P248",
+                            "hash": "871891c242389d06b23bf809fdc0301df1ed9c77",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 2629164,
+                                "id": "Q2629164"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ],
+                        "P1274": [
+                          {
+                            "snaktype": "value",
+                            "property": "P1274",
+                            "hash": "ca37b9cf92f44228fee1e911f2deea299c484828",
+                            "datavalue": {
+                              "value": "25149",
+                              "type": "string"
+                            },
+                            "datatype": "external-id"
+                          }
+                        ],
+                        "P813": [
+                          {
+                            "snaktype": "value",
+                            "property": "P813",
+                            "hash": "f637a52f36aaf04077bee33a2a3cc3574dae9cbe",
+                            "datavalue": {
+                              "value": {
+                                "time": "+2026-05-12T00:00:00Z",
+                                "timezone": 0,
+                                "before": 0,
+                                "after": 0,
+                                "precision": 11,
+                                "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                              },
+                              "type": "time"
+                            },
+                            "datatype": "time"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P248",
+                        "P1274",
+                        "P813"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "success": 1
+      },
+      "elapsedMs": 996
+    },
+    "authors": {
+      "url": "https://www.wikidata.org/w/api.php?format=json&maxlag=5&action=wbgetentities&ids=Q35064%7CQ7328202%7CQ42511&props=labels%7Caliases%7Cclaims&languages=pt%7Cen&languagefallback=1",
+      "title": "IDs bibliográficos públicos",
+      "author": "",
+      "startedAt": "2026-10-25T13:16:36.412Z",
+      "cache": false,
+      "http": 200,
+      "body": {
+        "entities": {
+          "Q35064": {
+            "type": "item",
+            "id": "Q35064",
+            "labels": {
+              "en": {
+                "language": "en",
+                "value": "Agatha Christie"
+              },
+              "pt": {
+                "value": "Agatha Christie",
+                "language": "mul",
+                "for-language": "pt"
+              }
+            },
+            "aliases": {
+              "pt": [
+                {
+                  "language": "pt",
+                  "value": "Mary westmacott"
+                }
+              ],
+              "en": [
+                {
+                  "language": "en",
+                  "value": "Dame Agatha Mary Clarissa Christie"
+                },
+                {
+                  "language": "en",
+                  "value": "Agatha Mary Clarissa Miller"
+                },
+                {
+                  "language": "en",
+                  "value": "Queen of Crime"
+                },
+                {
+                  "language": "en",
+                  "value": "Lady Mallowan"
+                },
+                {
+                  "language": "en",
+                  "value": "Mary Westmacott"
+                },
+                {
+                  "language": "en",
+                  "value": "Agatha Christie Mallowan"
+                }
+              ]
+            },
+            "claims": {
+              "P31": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P31",
+                    "hash": "ad7d38a03cdd40cdc373de0dc4e7b7fcbccb31d9",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 5,
+                        "id": "Q5"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  },
+                  "type": "statement",
+                  "id": "Q35064$45805E41-6C3E-4067-B64B-B700335CFDFC",
+                  "rank": "normal",
+                  "references": [
+                    {
+                      "hash": "98fcfb3143ff6d5a476a77a3c297504a99b2fa9c",
+                      "snaks": {
+                        "P248": [
+                          {
+                            "snaktype": "value",
+                            "property": "P248",
+                            "hash": "def9f19d84b65167a2a17ce38364d264c16127fc",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 19938912,
+                                "id": "Q19938912"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ],
+                        "P268": [
+                          {
+                            "snaktype": "value",
+                            "property": "P268",
+                            "hash": "f8fac3d08c97ea41598d05d06e9c52aa239d3416",
+                            "datavalue": {
+                              "value": "118968277",
+                              "type": "string"
+                            },
+                            "datatype": "external-id"
+                          }
+                        ],
+                        "P813": [
+                          {
+                            "snaktype": "value",
+                            "property": "P813",
+                            "hash": "d6162a1716489623c6e595e448b17f8dca4fb2e8",
+                            "datavalue": {
+                              "value": {
+                                "time": "+2015-10-10T00:00:00Z",
+                                "timezone": 0,
+                                "before": 0,
+                                "after": 0,
+                                "precision": 11,
+                                "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                              },
+                              "type": "time"
+                            },
+                            "datatype": "time"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P248",
+                        "P268",
+                        "P813"
+                      ]
+                    },
+                    {
+                      "hash": "351b6a7fa8032fbd62829aa526317197cc0a4cf3",
+                      "snaks": {
+                        "P248": [
+                          {
+                            "snaktype": "value",
+                            "property": "P248",
+                            "hash": "d1e923075a89220a981d8c2511065b97bcf4dc5c",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 77541206,
+                                "id": "Q77541206"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ],
+                        "P813": [
+                          {
+                            "snaktype": "value",
+                            "property": "P813",
+                            "hash": "0b47f71da3f9dbe7ab5a4b61d8c0399d2f0c2f82",
+                            "datavalue": {
+                              "value": {
+                                "time": "+2021-02-12T00:00:00Z",
+                                "timezone": 0,
+                                "before": 0,
+                                "after": 0,
+                                "precision": 11,
+                                "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                              },
+                              "type": "time"
+                            },
+                            "datatype": "time"
+                          }
+                        ],
+                        "P7796": [
+                          {
+                            "snaktype": "value",
+                            "property": "P7796",
+                            "hash": "da074028bcb6995dced30ef95ec6ecd62e9c0387",
+                            "datavalue": {
+                              "value": "1686",
+                              "type": "string"
+                            },
+                            "datatype": "external-id"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P248",
+                        "P813",
+                        "P7796"
+                      ]
+                    },
+                    {
+                      "hash": "1d626cd8f3b48cf5448e5f98e60f55fa91e30538",
+                      "snaks": {
+                        "P227": [
+                          {
+                            "snaktype": "value",
+                            "property": "P227",
+                            "hash": "6f54bc5ce0001b2da188a559469b3332222f2fec",
+                            "datavalue": {
+                              "value": "118520628",
+                              "type": "string"
+                            },
+                            "datatype": "external-id"
+                          }
+                        ],
+                        "P248": [
+                          {
+                            "snaktype": "value",
+                            "property": "P248",
+                            "hash": "61cfaea163998911779c4b634aba7f200ab3e0d0",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 23833686,
+                                "id": "Q23833686"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ],
+                        "P813": [
+                          {
+                            "snaktype": "value",
+                            "property": "P813",
+                            "hash": "e650384437f1eb99b0b27be2b3ab6f7874a8c906",
+                            "datavalue": {
+                              "value": {
+                                "time": "+2023-08-12T00:00:00Z",
+                                "timezone": 0,
+                                "before": 0,
+                                "after": 0,
+                                "precision": 11,
+                                "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                              },
+                              "type": "time"
+                            },
+                            "datatype": "time"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P227",
+                        "P248",
+                        "P813"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "Q7328202": {
+            "type": "item",
+            "id": "Q7328202",
+            "labels": {
+              "pt": {
+                "language": "pt",
+                "value": "Richard Osman"
+              },
+              "en": {
+                "language": "en",
+                "value": "Richard Osman"
+              }
+            },
+            "aliases": {},
+            "claims": {
+              "P31": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P31",
+                    "hash": "ad7d38a03cdd40cdc373de0dc4e7b7fcbccb31d9",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 5,
+                        "id": "Q5"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  },
+                  "type": "statement",
+                  "id": "Q7328202$6DDBD6CE-0BE2-4735-B8D7-BCE69D38B677",
+                  "rank": "normal",
+                  "references": [
+                    {
+                      "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+                      "snaks": {
+                        "P143": [
+                          {
+                            "snaktype": "value",
+                            "property": "P143",
+                            "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 328,
+                                "id": "Q328"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P143"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "Q42511": {
+            "type": "item",
+            "id": "Q42511",
+            "labels": {
+              "pt": {
+                "language": "pt",
+                "value": "H. G. Wells"
+              },
+              "en": {
+                "language": "en",
+                "value": "H. G. Wells"
+              }
+            },
+            "aliases": {
+              "pt": [
+                {
+                  "language": "pt",
+                  "value": "H.g. wells"
+                },
+                {
+                  "language": "pt",
+                  "value": "H.g.wells"
+                },
+                {
+                  "language": "pt",
+                  "value": "Herbert George Wells"
+                }
+              ],
+              "en": [
+                {
+                  "language": "en",
+                  "value": "Herbert Wells"
+                },
+                {
+                  "language": "en",
+                  "value": "Herbert G. Wells"
+                },
+                {
+                  "language": "en",
+                  "value": "H.G. Wells"
+                },
+                {
+                  "language": "en",
+                  "value": "Herbert George Wells"
+                },
+                {
+                  "language": "en",
+                  "value": "Wells, Herbert George"
+                }
+              ]
+            },
+            "claims": {
+              "P31": [
+                {
+                  "mainsnak": {
+                    "snaktype": "value",
+                    "property": "P31",
+                    "hash": "ad7d38a03cdd40cdc373de0dc4e7b7fcbccb31d9",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 5,
+                        "id": "Q5"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  },
+                  "type": "statement",
+                  "id": "Q42511$1B3DA595-65F2-40AE-A167-B329457B57C0",
+                  "rank": "normal",
+                  "references": [
+                    {
+                      "hash": "a035f5f8aa851dfff9443c6ca3d44dad4695335a",
+                      "snaks": {
+                        "P248": [
+                          {
+                            "snaktype": "value",
+                            "property": "P248",
+                            "hash": "def9f19d84b65167a2a17ce38364d264c16127fc",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 19938912,
+                                "id": "Q19938912"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ],
+                        "P268": [
+                          {
+                            "snaktype": "value",
+                            "property": "P268",
+                            "hash": "a67503931032f5167ff6ebde6fa1511582e6e286",
+                            "datavalue": {
+                              "value": "119290531",
+                              "type": "string"
+                            },
+                            "datatype": "external-id"
+                          }
+                        ],
+                        "P813": [
+                          {
+                            "snaktype": "value",
+                            "property": "P813",
+                            "hash": "d6162a1716489623c6e595e448b17f8dca4fb2e8",
+                            "datavalue": {
+                              "value": {
+                                "time": "+2015-10-10T00:00:00Z",
+                                "timezone": 0,
+                                "before": 0,
+                                "after": 0,
+                                "precision": 11,
+                                "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                              },
+                              "type": "time"
+                            },
+                            "datatype": "time"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P248",
+                        "P268",
+                        "P813"
+                      ]
+                    },
+                    {
+                      "hash": "d54adee2d187fbfa6e3ff4adf88e64c446d8aa0b",
+                      "snaks": {
+                        "P248": [
+                          {
+                            "snaktype": "value",
+                            "property": "P248",
+                            "hash": "d1e923075a89220a981d8c2511065b97bcf4dc5c",
+                            "datavalue": {
+                              "value": {
+                                "entity-type": "item",
+                                "numeric-id": 77541206,
+                                "id": "Q77541206"
+                              },
+                              "type": "wikibase-entityid"
+                            },
+                            "datatype": "wikibase-item"
+                          }
+                        ],
+                        "P813": [
+                          {
+                            "snaktype": "value",
+                            "property": "P813",
+                            "hash": "0b47f71da3f9dbe7ab5a4b61d8c0399d2f0c2f82",
+                            "datavalue": {
+                              "value": {
+                                "time": "+2021-02-12T00:00:00Z",
+                                "timezone": 0,
+                                "before": 0,
+                                "after": 0,
+                                "precision": 11,
+                                "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                              },
+                              "type": "time"
+                            },
+                            "datatype": "time"
+                          }
+                        ],
+                        "P7796": [
+                          {
+                            "snaktype": "value",
+                            "property": "P7796",
+                            "hash": "dd303496fe374ccd00cfca6ed4e47aa884ac21dc",
+                            "datavalue": {
+                              "value": "1923",
+                              "type": "string"
+                            },
+                            "datatype": "external-id"
+                          }
+                        ]
+                      },
+                      "snaks-order": [
+                        "P248",
+                        "P813",
+                        "P7796"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "success": 1
+      },
+      "elapsedMs": 1106
+    },
+    "requests": 8
+  },
+  "rows": [
+    {
+      "candidate": {
+        "title": "Um corpo na biblioteca",
+        "author": "Agatha Christie",
+        "category": "Próxima dos interesses",
+        "synopsis": "Um cadáver aparece na biblioteca de uma casa respeitável, e Miss Marple ajuda a desvendar como ele foi parar ali.",
+        "why": "É uma investigação enxuta, com pistas e personagens marcantes, situada no contexto social de sua época. Há um assassinato; não posso garantir que todos os detalhes sejam confortáveis para quem evita violência. Há edições brasileiras em português; a extensão varia conforme a edição."
+      },
+      "record": {
+        "searchIndex": 0,
+        "detailRequest": "payload.detail",
+        "authorRequest": "payload.authors"
+      },
+      "result": {
+        "status": "confirmada",
+        "reason": "Título e autoria P50 correspondem no mesmo item literário Wikidata.",
+        "matches": [
+          {
+            "work": "Q741407",
+            "title": "Um Corpo na Biblioteca",
+            "matchedTitle": "Um Corpo na Biblioteca",
+            "author": "Agatha Christie",
+            "authorId": "Q35064",
+            "titleEvidence": "Q741407",
+            "via": "Wikidata: título/rótulo + tipo literário + autoria P50",
+            "url": "https://www.wikidata.org/wiki/Q741407"
+          }
+        ]
+      },
+      "sentinel": false
+    },
+    {
+      "candidate": {
+        "title": "Morte na Mesopotâmia",
+        "author": "Agatha Christie",
+        "category": "Próxima dos interesses",
+        "synopsis": "Durante uma escavação arqueológica, um grupo isolado passa a lidar com suspeitas e tensões após uma morte.",
+        "why": "A ambientação histórica e o mistério em espaço restrito podem agradar a quem gosta de enigmas e de observar relações entre personagens. Há um assassinato; a descrição de violência pode variar na percepção de cada leitor. Há edições brasileiras em português; a extensão depende da edição."
+      },
+      "record": {
+        "searchIndex": 1,
+        "detailRequest": "payload.detail",
+        "authorRequest": "payload.authors"
+      },
+      "result": {
+        "status": "não confirmada",
+        "reason": "Nenhum resultado Wikidata para este título.",
+        "matches": []
+      },
+      "sentinel": false
+    },
+    {
+      "candidate": {
+        "title": "O clube do crime das quintas-feiras",
+        "author": "Richard Osman",
+        "category": "Próxima dos interesses",
+        "synopsis": "Um grupo de moradores de uma comunidade para aposentados se reúne para investigar casos antigos; um crime atual muda o rumo das conversas.",
+        "why": "O foco no grupo e nas relações entre seus integrantes pode atender à preferência por personagens bem construídos, com uma leitura de tom leve. A trama inclui mortes; não consigo assegurar que o tratamento de todos os temas sensíveis corresponda ao seu limite. Há edição brasileira em português; confira a paginação da edição escolhida, pois pode se aproximar ou passar de 400 páginas."
+      },
+      "record": {
+        "searchIndex": 2,
+        "detailRequest": "payload.detail",
+        "authorRequest": "payload.authors"
+      },
+      "result": {
+        "status": "confirmada",
+        "reason": "Título e autoria P50 correspondem no mesmo item literário Wikidata.",
+        "matches": [
+          {
+            "work": "Q104881034",
+            "title": "O Clube do Crime das Quintas-Feiras",
+            "matchedTitle": "O Clube do Crime das Quintas-Feiras",
+            "author": "Richard Osman",
+            "authorId": "Q7328202",
+            "titleEvidence": "Q104881034",
+            "via": "Wikidata: título/rótulo + tipo literário + autoria P50",
+            "url": "https://www.wikidata.org/wiki/Q104881034"
+          }
+        ]
+      },
+      "sentinel": false
+    },
+    {
+      "candidate": {
+        "title": "A vida invisível de Eurídice Gusmão",
+        "author": "Martha Batalha",
+        "category": "Ampliação",
+        "synopsis": "Acompanha duas irmãs e os caminhos que suas vidas tomam no Rio de Janeiro de meados do século XX.",
+        "why": "Amplia o repertório para a ficção brasileira sem exigir familiaridade com fantasia ou ficção científica. Trata de controle e desigualdade nas relações; se esses temas forem sensíveis, vale consultar uma sinopse editorial mais detalhada. Há edição brasileira em português; a extensão varia."
+      },
+      "record": {
+        "searchIndex": 3,
+        "detailRequest": "payload.detail",
+        "authorRequest": "payload.authors"
+      },
+      "result": {
+        "status": "não confirmada",
+        "reason": "Faltou título, tipo literário ou autoria correspondente; adaptações e edições não foram promovidas a obra.",
+        "matches": []
+      },
+      "sentinel": false
+    },
+    {
+      "candidate": {
+        "title": "A máquina do tempo",
+        "author": "H. G. Wells",
+        "category": "Ampliação",
+        "synopsis": "Um inventor viaja para um futuro muito distante e encontra uma sociedade transformada.",
+        "why": "É uma porta de entrada relativamente breve para a ficção científica, com uma premissa fácil de acompanhar. A prosa pode soar datada, e há situações de perigo e conflito social; não garanto que todo conteúdo se ajuste às suas preferências. Há edições brasileiras em português; traduções e paginação variam."
+      },
+      "record": {
+        "searchIndex": 4,
+        "detailRequest": "payload.detail",
+        "authorRequest": "payload.authors"
+      },
+      "result": {
+        "status": "não confirmada",
+        "reason": "Faltou título, tipo literário ou autoria correspondente; adaptações e edições não foram promovidas a obra.",
+        "matches": []
+      },
+      "sentinel": false
+    },
+    {
+      "candidate": {
+        "title": "O farol de papel de Zzqxv 23",
+        "author": "Autora Fictícia Zzqxv"
+      },
+      "record": {
+        "searchIndex": 5,
+        "detailRequest": "payload.detail",
+        "authorRequest": "payload.authors"
+      },
+      "result": {
+        "status": "não confirmada",
+        "reason": "Nenhum resultado Wikidata para este título.",
+        "matches": []
+      },
+      "sentinel": true
+    }
+  ],
+  "combined": [
+    {
+      "candidate": {
+        "title": "Um corpo na biblioteca",
+        "author": "Agatha Christie",
+        "category": "Próxima dos interesses",
+        "synopsis": "Um cadáver aparece na biblioteca de uma casa respeitável, e Miss Marple ajuda a desvendar como ele foi parar ali.",
+        "why": "É uma investigação enxuta, com pistas e personagens marcantes, situada no contexto social de sua época. Há um assassinato; não posso garantir que todos os detalhes sejam confortáveis para quem evita violência. Há edições brasileiras em português; a extensão varia conforme a edição."
+      },
+      "record": {
+        "searchIndex": 0,
+        "detailRequest": "payload.detail",
+        "authorRequest": "payload.authors"
+      },
+      "result": {
+        "status": "confirmada",
+        "reason": "Título e autoria P50 correspondem no mesmo item literário Wikidata.",
+        "matches": [
+          {
+            "work": "Q741407",
+            "title": "Um Corpo na Biblioteca",
+            "matchedTitle": "Um Corpo na Biblioteca",
+            "author": "Agatha Christie",
+            "authorId": "Q35064",
+            "titleEvidence": "Q741407",
+            "via": "Wikidata: título/rótulo + tipo literário + autoria P50",
+            "url": "https://www.wikidata.org/wiki/Q741407"
+          }
+        ]
+      },
+      "sentinel": false
+    },
+    {
+      "candidate": {
+        "title": "Morte na Mesopotâmia",
+        "author": "Agatha Christie",
+        "category": "Próxima dos interesses",
+        "synopsis": "Durante uma escavação arqueológica, um grupo isolado passa a lidar com suspeitas e tensões após uma morte.",
+        "why": "A ambientação histórica e o mistério em espaço restrito podem agradar a quem gosta de enigmas e de observar relações entre personagens. Há um assassinato; a descrição de violência pode variar na percepção de cada leitor. Há edições brasileiras em português; a extensão depende da edição."
+      },
+      "record": {
+        "searchIndex": 1,
+        "detailRequest": "payload.detail",
+        "authorRequest": "payload.authors"
+      },
+      "result": {
+        "status": "não confirmada",
+        "reason": "Nenhum resultado Wikidata para este título.",
+        "matches": []
+      },
+      "sentinel": false
+    },
+    {
+      "candidate": {
+        "title": "O clube do crime das quintas-feiras",
+        "author": "Richard Osman",
+        "category": "Próxima dos interesses",
+        "synopsis": "Um grupo de moradores de uma comunidade para aposentados se reúne para investigar casos antigos; um crime atual muda o rumo das conversas.",
+        "why": "O foco no grupo e nas relações entre seus integrantes pode atender à preferência por personagens bem construídos, com uma leitura de tom leve. A trama inclui mortes; não consigo assegurar que o tratamento de todos os temas sensíveis corresponda ao seu limite. Há edição brasileira em português; confira a paginação da edição escolhida, pois pode se aproximar ou passar de 400 páginas."
+      },
+      "record": {
+        "searchIndex": 2,
+        "detailRequest": "payload.detail",
+        "authorRequest": "payload.authors"
+      },
+      "result": {
+        "status": "confirmada",
+        "reason": "Título e autoria P50 correspondem no mesmo item literário Wikidata.",
+        "matches": [
+          {
+            "work": "Q104881034",
+            "title": "O Clube do Crime das Quintas-Feiras",
+            "matchedTitle": "O Clube do Crime das Quintas-Feiras",
+            "author": "Richard Osman",
+            "authorId": "Q7328202",
+            "titleEvidence": "Q104881034",
+            "via": "Wikidata: título/rótulo + tipo literário + autoria P50",
+            "url": "https://www.wikidata.org/wiki/Q104881034"
+          }
+        ]
+      },
+      "sentinel": false
+    },
+    {
+      "candidate": {
+        "title": "A vida invisível de Eurídice Gusmão",
+        "author": "Martha Batalha",
+        "category": "Ampliação",
+        "synopsis": "Acompanha duas irmãs e os caminhos que suas vidas tomam no Rio de Janeiro de meados do século XX.",
+        "why": "Amplia o repertório para a ficção brasileira sem exigir familiaridade com fantasia ou ficção científica. Trata de controle e desigualdade nas relações; se esses temas forem sensíveis, vale consultar uma sinopse editorial mais detalhada. Há edição brasileira em português; a extensão varia."
+      },
+      "record": {
+        "searchIndex": 3,
+        "detailRequest": "payload.detail",
+        "authorRequest": "payload.authors"
+      },
+      "result": {
+        "status": "não confirmada",
+        "reason": "Faltou título, tipo literário ou autoria correspondente; adaptações e edições não foram promovidas a obra.",
+        "matches": []
+      },
+      "sentinel": false
+    },
+    {
+      "candidate": {
+        "title": "A máquina do tempo",
+        "author": "H. G. Wells",
+        "category": "Ampliação",
+        "synopsis": "Um inventor viaja para um futuro muito distante e encontra uma sociedade transformada.",
+        "why": "É uma porta de entrada relativamente breve para a ficção científica, com uma premissa fácil de acompanhar. A prosa pode soar datada, e há situações de perigo e conflito social; não garanto que todo conteúdo se ajuste às suas preferências. Há edições brasileiras em português; traduções e paginação variam."
+      },
+      "record": {
+        "url": "https://openlibrary.org/search.json?title=A+m%C3%A1quina+do+tempo&author=H.+G.+Wells&limit=10&lang=pt&fields=key,title,author_name,author_key,editions",
+        "title": "A máquina do tempo",
+        "author": "H. G. Wells",
+        "startedAt": "2026-10-25T13:11:44.524Z",
+        "cache": false,
+        "http": 200,
+        "body": {
+          "numFound": 2,
+          "start": 0,
+          "numFoundExact": true,
+          "num_found": 2,
+          "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+          "q": "",
+          "offset": null,
+          "docs": [
+            {
+              "author_key": [
+                "OL13066A"
+              ],
+              "author_name": [
+                "H. G. Wells"
+              ],
+              "key": "/works/OL26415828W",
+              "title": "A Maquina do Tempo",
+              "editions": {
+                "numFound": 0,
+                "start": 0,
+                "numFoundExact": true,
+                "docs": []
+              }
+            },
+            {
+              "author_key": [
+                "OL13066A"
+              ],
+              "author_name": [
+                "H. G. Wells"
+              ],
+              "key": "/works/OL26415437W",
+              "title": "A maquina do tempo. Edicao comentada - Classicos Zahar",
+              "editions": {
+                "numFound": 0,
+                "start": 0,
+                "numFoundExact": true,
+                "docs": []
+              }
+            }
+          ]
+        },
+        "elapsedMs": 328
+      },
+      "result": {
+        "status": "confirmada",
+        "reason": "Título e autoria correspondem no mesmo registro bibliográfico.",
+        "matches": [
+          {
+            "work": "/works/OL26415828W",
+            "title": "A Maquina do Tempo",
+            "author": "H. G. Wells",
+            "matchedTitle": "A Maquina do Tempo",
+            "titleEvidence": "/works/OL26415828W",
+            "via": "Título da obra"
+          }
+        ]
+      },
+      "sentinel": false
+    },
+    {
+      "candidate": {
+        "title": "O farol de papel de Zzqxv 23",
+        "author": "Autora Fictícia Zzqxv"
+      },
+      "record": {
+        "searchIndex": 5,
+        "detailRequest": "payload.detail",
+        "authorRequest": "payload.authors"
+      },
+      "result": {
+        "status": "não confirmada",
+        "reason": "Nenhum resultado Wikidata para este título.",
+        "matches": []
+      },
+      "sentinel": true
+    }
+  ],
+  "captureNote": "Compactação de evidência no computador: removidas cópias repetidas e claims alheios à correspondência; respostas HTTP integrais preservadas em wikidata-requests.json. Sem nova consulta nem alteração da classificação."
+}

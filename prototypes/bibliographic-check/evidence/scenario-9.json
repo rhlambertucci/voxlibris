@@ -1,0 +1,28 @@
+{
+  "index": 9,
+  "name": "Limite de consultas",
+  "mode": "SIMULAÇÃO · Limite de consultas",
+  "rows": [
+    {
+      "candidate": {
+        "title": "A máquina do tempo",
+        "author": "H. G. Wells",
+        "category": "Dublê",
+        "synopsis": "Apresentação fictícia, sem valor bibliográfico.",
+        "why": "Somente demonstração de estado."
+      },
+      "record": {
+        "http": 429,
+        "retryAfter": "60",
+        "error": "DUBLÊ: limite de consultas, aguarde 60 segundos"
+      },
+      "result": {
+        "status": "limite",
+        "reason": "DUBLÊ: limite de consultas, aguarde 60 segundos",
+        "matches": []
+      }
+    }
+  ],
+  "message": "0 recomendações confirmadas de 1 candidatos. Nenhuma recomendação: falta confirmação bibliográfica suficiente.",
+  "networkRequests": 0
+}

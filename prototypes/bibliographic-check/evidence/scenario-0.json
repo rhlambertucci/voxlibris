@@ -1,0 +1,49 @@
+{
+  "index": 0,
+  "name": "Correspondência",
+  "mode": "SIMULAÇÃO · Correspondência",
+  "rows": [
+    {
+      "candidate": {
+        "title": "A máquina do tempo",
+        "author": "H. G. Wells",
+        "category": "Dublê",
+        "synopsis": "Apresentação fictícia, sem valor bibliográfico.",
+        "why": "Somente demonstração de estado."
+      },
+      "record": {
+        "http": 200,
+        "body": {
+          "docs": [
+            {
+              "key": "\/works\/OL1W",
+              "title": "A máquina do tempo",
+              "author_name": [
+                "H. G. Wells"
+              ],
+              "editions": {
+                "docs": []
+              }
+            }
+          ]
+        }
+      },
+      "result": {
+        "status": "confirmada",
+        "reason": "Título e autoria correspondem no mesmo registro bibliográfico.",
+        "matches": [
+          {
+            "work": "\/works\/OL1W",
+            "title": "A máquina do tempo",
+            "author": "H. G. Wells",
+            "matchedTitle": "A máquina do tempo",
+            "titleEvidence": "\/works\/OL1W",
+            "via": "Título da obra"
+          }
+        ]
+      }
+    }
+  ],
+  "message": "1 recomendações confirmadas de 1 candidatos. Somente correspondências suficientes entram na lista.",
+  "networkRequests": 0
+}

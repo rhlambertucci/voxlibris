@@ -1,0 +1,29 @@
+{
+  "index": 7,
+  "name": "Nenhum resultado",
+  "mode": "SIMULAÇÃO · Nenhum resultado",
+  "rows": [
+    {
+      "candidate": {
+        "title": "A máquina do tempo",
+        "author": "H. G. Wells",
+        "category": "Dublê",
+        "synopsis": "Apresentação fictícia, sem valor bibliográfico.",
+        "why": "Somente demonstração de estado."
+      },
+      "record": {
+        "http": 200,
+        "body": {
+          "docs": []
+        }
+      },
+      "result": {
+        "status": "não confirmada",
+        "reason": "Nenhum resultado nesta fonte; isso não prova inexistência da obra.",
+        "matches": []
+      }
+    }
+  ],
+  "message": "0 recomendações confirmadas de 1 candidatos. Nenhuma recomendação: falta confirmação bibliográfica suficiente.",
+  "networkRequests": 0
+}

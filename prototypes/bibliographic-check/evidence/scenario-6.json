@@ -1,0 +1,69 @@
+{
+  "index": 6,
+  "name": "Lista menor",
+  "mode": "SIMULAÇÃO · Lista menor",
+  "rows": [
+    {
+      "candidate": {
+        "title": "A máquina do tempo",
+        "author": "H. G. Wells",
+        "category": "Dublê",
+        "synopsis": "Apresentação fictícia, sem valor bibliográfico.",
+        "why": "Somente demonstração de estado."
+      },
+      "record": {
+        "http": 200,
+        "body": {
+          "docs": [
+            {
+              "key": "\/works\/OL1W",
+              "title": "A máquina do tempo",
+              "author_name": [
+                "H. G. Wells"
+              ],
+              "editions": {
+                "docs": []
+              }
+            }
+          ]
+        }
+      },
+      "result": {
+        "status": "confirmada",
+        "reason": "Título e autoria correspondem no mesmo registro bibliográfico.",
+        "matches": [
+          {
+            "work": "\/works\/OL1W",
+            "title": "A máquina do tempo",
+            "author": "H. G. Wells",
+            "matchedTitle": "A máquina do tempo",
+            "titleEvidence": "\/works\/OL1W",
+            "via": "Título da obra"
+          }
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "title": "Obra sem correspondência",
+        "author": "H. G. Wells",
+        "category": "Dublê",
+        "synopsis": "Apresentação fictícia, sem valor bibliográfico.",
+        "why": "Somente demonstração de estado."
+      },
+      "record": {
+        "http": 200,
+        "body": {
+          "docs": []
+        }
+      },
+      "result": {
+        "status": "não confirmada",
+        "reason": "Nenhum resultado nesta fonte; isso não prova inexistência da obra.",
+        "matches": []
+      }
+    }
+  ],
+  "message": "1 recomendações confirmadas de 2 candidatos. Somente correspondências suficientes entram na lista.",
+  "networkRequests": 0
+}

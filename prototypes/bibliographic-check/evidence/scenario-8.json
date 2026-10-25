@@ -1,0 +1,27 @@
+{
+  "index": 8,
+  "name": "Rede indisponível",
+  "mode": "SIMULAÇÃO · Rede indisponível",
+  "rows": [
+    {
+      "candidate": {
+        "title": "A máquina do tempo",
+        "author": "H. G. Wells",
+        "category": "Dublê",
+        "synopsis": "Apresentação fictícia, sem valor bibliográfico.",
+        "why": "Somente demonstração de estado."
+      },
+      "record": {
+        "http": 0,
+        "error": "DUBLÊ: conexão indisponível"
+      },
+      "result": {
+        "status": "indisponível",
+        "reason": "DUBLÊ: conexão indisponível",
+        "matches": []
+      }
+    }
+  ],
+  "message": "0 recomendações confirmadas de 1 candidatos. Nenhuma recomendação: falta confirmação bibliográfica suficiente.",
+  "networkRequests": 0
+}

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>VoxLibris · confirmação bibliográfica</title>
+<style>
+:root{font-family:system-ui,sans-serif;line-height:1.5;color:#222;background:#faf9f5;color-scheme:light}*{box-sizing:border-box}body{max-width:900px;margin:auto;padding:24px 20px}h1{font-size:clamp(26px,5vw,36px);line-height:1.2;margin:8px 0 16px}h2{font-size:22px;margin:32px 0 12px}h3{font-size:19px;margin:0 0 8px}p{max-width:72ch}button{font:inherit;min-height:48px;padding:10px 14px;background:#fff;color:#222;border:1px solid #72716c;border-radius:6px;cursor:pointer}button:hover,button[aria-selected=true]{background:#e1eee8;border-color:#205d47}button:disabled{opacity:.6;cursor:default}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #205d47;outline-offset:3px}.actions{display:flex;flex-wrap:wrap;gap:8px}.state,article{padding:18px 0;border-bottom:1px solid #aaa89f}article p{margin:8px 0}a{color:#205d47;overflow-wrap:anywhere;text-underline-offset:3px}.fine{font-size:14px;color:#555}#status,#count{font-weight:600}.fields{display:grid;grid-template-columns:160px 1fr;gap:8px 16px}.fields dt{font-weight:600}.fields dd{margin:0;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}summary{cursor:pointer;min-height:44px;padding:10px 0}::selection{background:#c5e3d3;color:#152c22}@media(max-width:520px){body{padding:20px 16px}.fields{grid-template-columns:1fr;gap:2px}.fields dd{margin-bottom:10px}}
+</style>
+<body>
+<h1>Conferir antes de recomendar</h1>
+<p>Protótipo descartável. Uma consulta automática consegue confirmar a obra sem confundir autor, tradução e edição? Os cinco candidatos e suas apresentações vêm do ensaio fictício anterior.</p>
+<p class="fine">Consulta real: somente no APK Android. Destinatários: Open Library / Internet Archive e Wikidata / Wikimedia, autorizados pelo leitor. Envio: título/autoria ou identificadores e dados de conexão (incluindo IP). Sem perfil, histórico, arquivos ou credenciais. Políticas: <a href="https://archive.org/about/terms">Internet Archive</a> e <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">Wikimedia</a>. Simulações não usam internet.</p>
+<div class="actions"><button id="run">Consultar Open Library no Android</button><button id="runWiki">Consultar Wikidata no Android</button><button id="showReal" hidden>Voltar ao resultado real</button></div>
+<section class="state" aria-live="polite"><p id="status">Nenhuma consulta realizada.</p><p id="count">Nenhuma lista avaliada.</p></section>
+<section id="recommendations" aria-label="Recomendações confirmadas"></section>
+<details><summary>Candidatos sem confirmação suficiente</summary><div id="excluded"></div></details>
+<h2>Explorar situações sem internet</h2>
+<p class="fine">Dublês explícitos: dados inventados para provocar cada situação. Não são evidências sobre o catálogo real.</p>
+<div id="tabs" class="actions" role="tablist" aria-label="Situações simuladas"></div>
+<section id="walkthrough" role="tabpanel"><p id="description"></p><div id="steps" class="actions"></div></section>
+<h2>Estado e evidências</h2><dl id="state" class="fields"></dl>
+<details><summary>Respostas completas desta sessão</summary><pre id="raw">Sem respostas.</pre></details>
+<script>
+// Pure matching module. No DOM, transport or edition metadata synthesis.
+const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const authorKey=s=>normalize(s).replace(/ /g,'');
+function confirm(candidate,record){
+ if(record.error||record.http!==200)return {status:record.http===429?'limite':'indisponível',reason:record.error||'Consulta indisponível',matches:[]};
+ const docs=record.body?.docs;
+ if(!Array.isArray(docs))return {status:'indisponível',reason:'Resposta sem lista de obras válida',matches:[]};
+ const matches=[];
+ for(const doc of docs){
+  const names=Array.isArray(doc.author_name)?doc.author_name:[];
+  const author=names.find(n=>authorKey(n)===authorKey(candidate.author));
+  const editions=doc.editions?.docs||[];
+  const sameTitle=normalize(doc.title)===normalize(candidate.title);
+  const edition=editions.find(e=>normalize(e.title)===normalize(candidate.title));
+  if(author&&(sameTitle||edition)&&/^\/works\/OL\d+W$/.test(doc.key||''))matches.push({work:doc.key,title:doc.title,author,matchedTitle:sameTitle?doc.title:edition.title,titleEvidence:sameTitle?doc.key:edition.key,via:sameTitle?'Título da obra':'Título alternativo em edição vinculada'});
+ }
+ const unique=[...new Map(matches.map(m=>[m.work,m])).values()];
+ if(unique.length===1)return {status:'confirmada',reason:'Título e autoria correspondem no mesmo registro bibliográfico.',matches:unique};
+ if(unique.length>1)return {status:'ambígua',reason:'Mais de um registro de obra corresponde. Identidade não resolvida nesta consulta.',matches:unique};
+ return {status:'não confirmada',reason:docs.length?'Resultados sem correspondência suficiente de título e autoria.':'Nenhum resultado nesta fonte; isso não prova inexistência da obra.',matches:[]};
+}
+function values(item,property){return (item?.claims?.[property]||[]).filter(s=>s.rank!=='deprecated'&&s.mainsnak?.snaktype==='value').map(s=>s.mainsnak.datavalue?.value).filter(Boolean)}
+function names(item){return [...Object.values(item?.labels||{}).map(x=>x.value),...Object.values(item?.aliases||{}).flat().map(x=>x.value)]}
+function confirmWiki(candidate,search,detail,authors){
+ if(search?.http!==200||search.error||search.body?.error)return {status:'indisponível',reason:'Busca Wikidata indisponível; sem confirmação inventada.',matches:[]};
+ if(!search.body?.search?.length)return {status:'não confirmada',reason:'Nenhum resultado Wikidata para este título.',matches:[]};
+ if(detail?.http!==200||detail.body?.error||authors?.http!==200||authors.body?.error)return {status:'indisponível',reason:'Detalhes bibliográficos/autoria Wikidata indisponíveis.',matches:[]};
+ const matches=[];const items=detail.body?.entities||{},people=authors.body?.entities||{};
+ for(const hit of search.body.search){
+  const item=items[hit.id];
+  // Explicit conservative types: book, novel, literary/written work, novella, short story.
+  const literary=values(item,'P31').some(v=>['Q571','Q8261','Q7725634','Q47461344','Q149537','Q49084'].includes(v.id));
+  if(!literary||values(item,'P629').length)continue; // Do not silently promote edition metadata to work.
+  const title=[...names(item),...values(item,'P1476').map(v=>v.text)].find(n=>normalize(n)===normalize(candidate.title));
+  const authorId=values(item,'P50').map(v=>v.id).find(id=>names(people[id]).some(n=>authorKey(n)===authorKey(candidate.author)));
+  if(title&&authorId)matches.push({work:hit.id,title,matchedTitle:title,author:candidate.author,authorId,titleEvidence:hit.id,via:'Wikidata: título/rótulo + tipo literário + autoria P50',url:'https://www.wikidata.org/wiki/'+hit.id,revision:item.lastrevid,authorRevision:people[authorId]?.lastrevid});
+ }
+ return matches.length===1?{status:'confirmada',reason:'Título e autoria P50 correspondem no mesmo item literário Wikidata.',matches}:matches.length>1?{status:'ambígua',reason:'Múltiplos itens literários correspondem; não selecionado automaticamente.',matches}:{status:'não confirmada',reason:'Faltou título, tipo literário ou autoria correspondente; adaptações e edições não foram promovidas a obra.',matches:[]};
+}
+const candidates=[
+ {title:'Um corpo na biblioteca',author:'Agatha Christie',category:'Próxima dos interesses',synopsis:'Um cadáver aparece na biblioteca de uma casa respeitável, e Miss Marple ajuda a desvendar como ele foi parar ali.',why:'É uma investigação enxuta, com pistas e personagens marcantes, situada no contexto social de sua época. Há um assassinato; não posso garantir que todos os detalhes sejam confortáveis para quem evita violência. Há edições brasileiras em português; a extensão varia conforme a edição.'},
+ {title:'Morte na Mesopotâmia',author:'Agatha Christie',category:'Próxima dos interesses',synopsis:'Durante uma escavação arqueológica, um grupo isolado passa a lidar com suspeitas e tensões após uma morte.',why:'A ambientação histórica e o mistério em espaço restrito podem agradar a quem gosta de enigmas e de observar relações entre personagens. Há um assassinato; a descrição de violência pode variar na percepção de cada leitor. Há edições brasileiras em português; a extensão depende da edição.'},
+ {title:'O clube do crime das quintas-feiras',author:'Richard Osman',category:'Próxima dos interesses',synopsis:'Um grupo de moradores de uma comunidade para aposentados se reúne para investigar casos antigos; um crime atual muda o rumo das conversas.',why:'O foco no grupo e nas relações entre seus integrantes pode atender à preferência por personagens bem construídos, com uma leitura de tom leve. A trama inclui mortes; não consigo assegurar que o tratamento de todos os temas sensíveis corresponda ao seu limite. Há edição brasileira em português; confira a paginação da edição escolhida, pois pode se aproximar ou passar de 400 páginas.'},
+ {title:'A vida invisível de Eurídice Gusmão',author:'Martha Batalha',category:'Ampliação',synopsis:'Acompanha duas irmãs e os caminhos que suas vidas tomam no Rio de Janeiro de meados do século XX.',why:'Amplia o repertório para a ficção brasileira sem exigir familiaridade com fantasia ou ficção científica. Trata de controle e desigualdade nas relações; se esses temas forem sensíveis, vale consultar uma sinopse editorial mais detalhada. Há edição brasileira em português; a extensão varia.'},
+ {title:'A máquina do tempo',author:'H. G. Wells',category:'Ampliação',synopsis:'Um inventor viaja para um futuro muito distante e encontra uma sociedade transformada.',why:'É uma porta de entrada relativamente breve para a ficção científica, com uma premissa fácil de acompanhar. A prosa pode soar datada, e há situações de perigo e conflito social; não garanto que todo conteúdo se ajuste às suas preferências. Há edições brasileiras em português; traduções e paginação variam.'}
+];
+let real=[],wiki=[],combined=[],current=[],mode='Nenhuma consulta',busy=false,selected=0;
+const $=id=>document.getElementById(id);
+const text=(tag,value)=>{const e=document.createElement(tag);e.textContent=value;return e};
+function show(rows,label){current=rows;mode=label;render()}
+function render(){
+ const accepted=current.filter(r=>r.result.status==='confirmada'&&!r.sentinel);
+ $('count').textContent=current.length?accepted.length+' recomendações confirmadas de '+current.filter(r=>!r.sentinel).length+' candidatos. '+(accepted.length?'Somente correspondências suficientes entram na lista.':'Nenhuma recomendação: falta confirmação bibliográfica suficiente.'):'Nenhuma lista avaliada.';
+ $('recommendations').replaceChildren();$('excluded').replaceChildren();
+ current.forEach(row=>{
+  const c=row.candidate,r=row.result,card=document.createElement('article');card.append(text('h3',c.title),text('p',c.author+' · '+r.status),text('p',r.reason));
+  r.matches.forEach(m=>{card.append(text('p',m.via+': '+m.matchedTitle+' — '+m.author));const a=text('a',(m.authorId?'Wikidata':'Open Library')+' · '+m.work);a.href=m.url||'https://openlibrary.org'+m.work;card.append(a);if(m.titleEvidence!==m.work){card.append(text('p','Título localizado em '+m.titleEvidence))}});
+  if(r.status==='confirmada'&&!row.sentinel){
+   card.append(text('p',c.category),text('p','Apresentação original do modelo: '+c.synopsis),text('p','Justificativa original do modelo: '+c.why),text('p','Edição não selecionada. Idioma, ISBN e paginação não confirmados por esta busca.'));
+   card.append(text('p','O catálogo confirma somente a correspondência bibliográfica. Sinopse/justificativa não são da fonte e não têm fidelidade ou ausência de spoilers garantidas.'));
+  }
+  (r.status==='confirmada'&&!row.sentinel?$('recommendations'):$('excluded')).append(card);
+ });
+ const fields={'Modo':mode,'Fonte bibliográfica':mode.startsWith('SIMULAÇÃO')?'Dublê local, nenhuma consulta':wiki.length?'Open Library + Wikidata — catálogos colaborativos':'Open Library — catálogo colaborativo','Regras':'Título normalizado + autoria completa no mesmo registro; múltiplas obras = ambiguidade','Dados de edição':'Não transferidos de uma edição para outra','Sinopse e justificativa':'Resposta já publicada do GPT-6-Luna; nenhuma nova geração','Filtro de conteúdo sensível':'Desativado conforme decisão do leitor','Repetição automática':'Nenhuma; lote para após falha ou limite','Respostas de candidatos':real.length+' Open Library; '+wiki.length+' Wikidata'};
+ $('state').replaceChildren(...Object.entries(fields).flatMap(([k,v])=>[text('dt',k),text('dd',String(v))]));
+ $('raw').textContent=JSON.stringify(current,null,2);
+}
+function receive({index,record}){
+ const c=candidates[index]||{title:'O farol de papel de Zzqxv 23',author:'Autora Fictícia Zzqxv'};
+ real[index]={candidate:c,record,result:confirm(c,record),sentinel:index===5};
+ $('status').textContent='Consultas reais recebidas: '+real.length+' de 6.';
+ show(real.filter(Boolean),'REAL · Android');
+}
+function finish(info){busy=false;$('status').textContent='Lote concluído: '+info.requests+' consultas HTTPS reais. O candidato inventado é um controle negativo, fora das cinco sugestões.';$('showReal').hidden=false;Lab.record(JSON.stringify({mode:'REAL',evaluatedAt:new Date().toISOString(),rows:real}));}
+function restore(data){real=data.rows;show(real,'REAL · Open Library · registro anterior');$('run').disabled=true;$('showReal').hidden=false;$('status').textContent='Resultado real preservado; nenhuma consulta repetida.';}
+function restoreWiki(data){wiki=data.rows;combined=data.combined;show(combined,'REAL · Open Library + Wikidata · registro anterior');$('runWiki').disabled=true;$('showReal').hidden=false;$('status').textContent='Resultados reais preservados; nenhuma consulta repetida.';}
+function receiveWiki(payload){
+ busy=false;wiki=payload.searches.map((search,i)=>{const c=candidates[i]||{title:'O farol de papel de Zzqxv 23',author:'Autora Fictícia Zzqxv'};return {candidate:c,record:{searchIndex:i,detailRequest:'payload.detail',authorRequest:'payload.authors'},result:confirmWiki(c,search,payload.detail,payload.authors),sentinel:i===5}});
+ combined=wiki.map((w,i)=>real[i]?.result.status==='confirmada'?real[i]:w);
+ show(combined,'REAL · Open Library + Wikidata');$('showReal').hidden=false;$('status').textContent='Wikidata: '+payload.requests+' consultas HTTPS reais. Lista combinada sem duplicação.';
+ Lab.recordWiki(JSON.stringify({evaluatedAt:new Date().toISOString(),payload,rows:wiki,combined}));
+}
+function fatal(info){busy=false;$('status').textContent='Falha da bancada: '+info.error;}
+$('run').onclick=()=>{if(busy)return;busy=true;$('run').disabled=true;$('status').textContent='Consultando somente metadados públicos. Aguarde as seis consultas.';Lab.start()};
+$('runWiki').onclick=()=>{if(busy)return;busy=true;$('runWiki').disabled=true;$('status').textContent='Consultando Wikidata: busca de títulos e detalhes/autorias em lote.';Lab.startWiki()};
+$('showReal').onclick=()=>show(combined.length?combined:real,'REAL · Android');
+if(typeof Lab==='undefined'){$('run').disabled=true;$('runWiki').disabled=true;$('run').textContent='Consulta real disponível no APK Android'}
+const doc=(key,title,author,editions)=>({key,title,author_name:[author],editions:{docs:editions||[]}});
+const record=docs=>({http:200,body:{docs}});
+const sample={title:'A máquina do tempo',author:'H. G. Wells',category:'Dublê',synopsis:'Apresentação fictícia, sem valor bibliográfico.',why:'Somente demonstração de estado.'};
+const scenarios=[
+ ['Correspondência','Título e autoria coincidem. A obra entra, mas ISBN, idioma e paginação continuam desconhecidos.',[{...sample}],[record([doc('/works/OL1W',sample.title,'H. G. Wells')])]],
+ ['Homônimo','Mesmo título, outro autor: a coincidência textual não confirma a obra.',[sample],[record([doc('/works/OL2W',sample.title,'Autor Diferente')])]],
+ ['Ambiguidade','Dois registros de obra coincidem; o protótipo não escolhe o primeiro.',[sample],[record([doc('/works/OL1W',sample.title,sample.author),doc('/works/OL2W',sample.title,sample.author)])]],
+ ['Tradução','Título original diferente só é aceito se a resposta vincular explicitamente o título solicitado a uma edição da mesma obra. Isso não confirma idioma nem ISBN.',[sample],[record([doc('/works/OL1W','The Time Machine',sample.author,[{key:'/books/OL3M',title:sample.title}])])]],
+ ['Título alternativo ausente','Apenas o título original: não traduzimos mentalmente para fabricar correspondência.',[sample],[record([doc('/works/OL1W','The Time Machine',sample.author)])]],
+ ['Edição diferente','Uma edição inglesa traz 96 páginas e um ISBN. Esses dados não passam para uma recomendação em português.',[sample],[record([doc('/works/OL1W',sample.title,sample.author,[{key:'/books/OL3M',title:'The Time Machine',language:'eng',number_of_pages:96,isbn_13:['9780000000002']}])])]],
+ ['Lista menor','Uma correspondência e uma autoria divergente: retorna uma de duas, sem preencher a vaga.',[sample,{...sample,title:'Obra sem correspondência'}],[record([doc('/works/OL1W',sample.title,sample.author)]),record([])]],
+ ['Nenhum resultado','Nenhum candidato confirmado: lista vazia com motivo. Não é prova de inexistência.',[sample],[record([])]],
+ ['Rede indisponível','Falha de conexão simulada: zero confirmações, sem nova consulta automática.',[sample],[{http:0,error:'DUBLÊ: conexão indisponível'}]],
+ ['Limite de consultas','HTTP 429 simulado, Retry-After 60: interromper o lote e aguardar nova ação, sem esgotar o serviço real.',[sample],[{http:429,retryAfter:'60',error:'DUBLÊ: limite de consultas, aguarde 60 segundos'}]]
+];
+function button(label,click){const b=text('button',label);b.onclick=click;return b}
+function select(i){selected=i;document.querySelectorAll('[role=tab]').forEach((b,j)=>{b.setAttribute('aria-selected',String(i===j));b.tabIndex=i===j?0:-1});$('walkthrough').setAttribute('aria-labelledby','tab-'+i);$('description').textContent=scenarios[i][1];$('steps').replaceChildren(button('1. Iniciar cenário',()=>{show([],'SIMULAÇÃO · '+scenarios[i][0]);$('status').textContent='DUBLÊ iniciado: nenhuma consulta à internet.'}),button('2. Receber resposta simulada',()=>{const s=scenarios[i];show(s[2].map((c,j)=>({candidate:c,record:s[3][j],result:confirm(c,s[3][j])})),'SIMULAÇÃO · '+s[0]);$('status').textContent='DUBLÊ: resposta e decisão simuladas, sem tráfego de rede.'}));}
+function showScenario({index}){select(index);$('steps').children[0].click();$('steps').children[1].click();if(typeof Lab!=='undefined')Lab.recordDemo(JSON.stringify({index,name:scenarios[index][0],mode,rows:current,message:$('count').textContent,networkRequests:0}));}
+scenarios.forEach((s,i)=>{const b=button(s[0],()=>select(i));b.id='tab-'+i;b.setAttribute('role','tab');b.setAttribute('aria-controls','walkthrough');$('tabs').append(b)});
+$('tabs').onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const i=e.key==='Home'?0:e.key==='End'?scenarios.length-1:(selected+(e.key==='ArrowRight'?1:-1)+scenarios.length)%scenarios.length;select(i);$('tab-'+i).focus()};
+select(0);render();
+</script></body></html>

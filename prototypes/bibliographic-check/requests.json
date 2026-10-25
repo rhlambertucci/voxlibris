@@ -1,0 +1,155 @@
+{
+  "device": "SM-S721B",
+  "android": "16",
+  "transport": "Android HttpURLConnection, HTTPS direto; sem proxy do computador",
+  "userAgent": "VoxLibrisBibliographyPrototype\/0.1 (+https:\/\/github.com\/rhlambertucci\/voxlibris)",
+  "requests": [
+    {
+      "url": "https:\/\/openlibrary.org\/search.json?title=Um+corpo+na+biblioteca&author=Agatha+Christie&limit=10&lang=pt&fields=key,title,author_name,author_key,editions",
+      "title": "Um corpo na biblioteca",
+      "author": "Agatha Christie",
+      "startedAt": "2026-10-25T13:11:39.060Z",
+      "cache": false,
+      "http": 200,
+      "body": {
+        "numFound": 0,
+        "start": 0,
+        "numFoundExact": true,
+        "num_found": 0,
+        "documentation_url": "https:\/\/openlibrary.org\/dev\/docs\/api\/search",
+        "q": "",
+        "offset": null,
+        "docs": []
+      },
+      "elapsedMs": 1691
+    },
+    {
+      "url": "https:\/\/openlibrary.org\/search.json?title=Morte+na+Mesopot%C3%A2mia&author=Agatha+Christie&limit=10&lang=pt&fields=key,title,author_name,author_key,editions",
+      "title": "Morte na Mesopotâmia",
+      "author": "Agatha Christie",
+      "startedAt": "2026-10-25T13:11:40.773Z",
+      "cache": false,
+      "http": 200,
+      "body": {
+        "numFound": 0,
+        "start": 0,
+        "numFoundExact": true,
+        "num_found": 0,
+        "documentation_url": "https:\/\/openlibrary.org\/dev\/docs\/api\/search",
+        "q": "",
+        "offset": null,
+        "docs": []
+      },
+      "elapsedMs": 295
+    },
+    {
+      "url": "https:\/\/openlibrary.org\/search.json?title=O+clube+do+crime+das+quintas-feiras&author=Richard+Osman&limit=10&lang=pt&fields=key,title,author_name,author_key,editions",
+      "title": "O clube do crime das quintas-feiras",
+      "author": "Richard Osman",
+      "startedAt": "2026-10-25T13:11:42.024Z",
+      "cache": false,
+      "http": 200,
+      "body": {
+        "numFound": 0,
+        "start": 0,
+        "numFoundExact": true,
+        "num_found": 0,
+        "documentation_url": "https:\/\/openlibrary.org\/dev\/docs\/api\/search",
+        "q": "",
+        "offset": null,
+        "docs": []
+      },
+      "elapsedMs": 394
+    },
+    {
+      "url": "https:\/\/openlibrary.org\/search.json?title=A+vida+invis%C3%ADvel+de+Eur%C3%ADdice+Gusm%C3%A3o&author=Martha+Batalha&limit=10&lang=pt&fields=key,title,author_name,author_key,editions",
+      "title": "A vida invisível de Eurídice Gusmão",
+      "author": "Martha Batalha",
+      "startedAt": "2026-10-25T13:11:43.274Z",
+      "cache": false,
+      "http": 200,
+      "body": {
+        "numFound": 0,
+        "start": 0,
+        "numFoundExact": true,
+        "num_found": 0,
+        "documentation_url": "https:\/\/openlibrary.org\/dev\/docs\/api\/search",
+        "q": "",
+        "offset": null,
+        "docs": []
+      },
+      "elapsedMs": 316
+    },
+    {
+      "url": "https:\/\/openlibrary.org\/search.json?title=A+m%C3%A1quina+do+tempo&author=H.+G.+Wells&limit=10&lang=pt&fields=key,title,author_name,author_key,editions",
+      "title": "A máquina do tempo",
+      "author": "H. G. Wells",
+      "startedAt": "2026-10-25T13:11:44.524Z",
+      "cache": false,
+      "http": 200,
+      "body": {
+        "numFound": 2,
+        "start": 0,
+        "numFoundExact": true,
+        "num_found": 2,
+        "documentation_url": "https:\/\/openlibrary.org\/dev\/docs\/api\/search",
+        "q": "",
+        "offset": null,
+        "docs": [
+          {
+            "author_key": [
+              "OL13066A"
+            ],
+            "author_name": [
+              "H. G. Wells"
+            ],
+            "key": "\/works\/OL26415828W",
+            "title": "A Maquina do Tempo",
+            "editions": {
+              "numFound": 0,
+              "start": 0,
+              "numFoundExact": true,
+              "docs": []
+            }
+          },
+          {
+            "author_key": [
+              "OL13066A"
+            ],
+            "author_name": [
+              "H. G. Wells"
+            ],
+            "key": "\/works\/OL26415437W",
+            "title": "A maquina do tempo. Edicao comentada - Classicos Zahar",
+            "editions": {
+              "numFound": 0,
+              "start": 0,
+              "numFoundExact": true,
+              "docs": []
+            }
+          }
+        ]
+      },
+      "elapsedMs": 328
+    },
+    {
+      "url": "https:\/\/openlibrary.org\/search.json?title=O+farol+de+papel+de+Zzqxv+23&author=Autora+Fict%C3%ADcia+Zzqxv&limit=10&lang=pt&fields=key,title,author_name,author_key,editions",
+      "title": "O farol de papel de Zzqxv 23",
+      "author": "Autora Fictícia Zzqxv",
+      "startedAt": "2026-10-25T13:11:45.774Z",
+      "cache": false,
+      "http": 200,
+      "body": {
+        "numFound": 0,
+        "start": 0,
+        "numFoundExact": true,
+        "num_found": 0,
+        "documentation_url": "https:\/\/openlibrary.org\/dev\/docs\/api\/search",
+        "q": "",
+        "offset": null,
+        "docs": []
+      },
+      "elapsedMs": 300
+    }
+  ]
+}

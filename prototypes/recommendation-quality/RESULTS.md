@@ -2,7 +2,7 @@
 
 Data do experimento: 25/10/2026.
 Ticket: [Validar qualidade das recomendações com perfil fictício](https://github.com/rhlambertucci/voxlibris/issues/22).
-Estado: ensaio concluído; verificação bibliográfica realizada; parecer de utilidade e aceite humano pendentes. Não encerrar a issue.
+Estado: ensaio concluído; verificação bibliográfica realizada; utilidade e pertinência confirmadas pelo leitor. Critério mínimo de conteúdo registrado. Aceite final e autorização de encerramento pendentes.
 
 ## Pergunta e alcance
 
@@ -60,8 +60,14 @@ São cinco candidatos bibliograficamente confirmados. Nenhum foi excluído por f
 - **Verificação manual:** o teste comprova que esses cinco candidatos puderam ser conferidos, não um fluxo automatizado nem uma taxa de acerto generalizável.
 - **Privacidade:** dados reais permanecem sem autorização; store:false não resolve retenção/treinamento. Não houve escolha definitiva do provedor/modelo.
 
-## Parecer humano pendente
+## Parecer humano
 
-Mostrar REQUEST.txt, RESPONSE.md e estas verificações. O leitor deve dizer se as sugestões seriam úteis para esse perfil, se a ampliação é pertinente e se o nível de ressalva sobre conteúdo sensível é suficiente ou exige uma decisão adicional.
+Após receber os links da resposta e do relatório, o leitor respondeu: “Sim, considero. Sobre o conteúdo, é necessário um mínimo de informações para a sugestão, mesmo que apenas uma sinopse, que se encaixe no perfil.”
 
-Não há parecer humano ainda. Não autorizar um novo pedido por inferência do resultado. Não fechar este ticket nem registrar decisão concluída no mapa antes do aceite explícito.
+A resposta confirma utilidade das sugestões e pertinência da ampliação para o perfil fictício. Critério explicitado: cada sugestão precisa oferecer informações mínimas de conteúdo — ao menos uma sinopse sem spoilers — que permitam avaliar seu encaixe no perfil, além do título e autor. As justificativas ligadas ao perfil continuam conforme a decisão anterior.
+
+Esse parecer não comprova ausência dos conteúdos vetados nem revoga restrições explícitas. O experimento não autoriza substituir preferências por avisos genéricos, enviar dados reais ou fazer novo pedido.
+
+Recomendação para aceite final: considerar o experimento suficiente para demonstrar utilidade inicial e possibilidade de confirmação bibliográfica manual nesta amostra, com o critério mínimo de sinopse acima e os limites registrados. A implementação futura deve preservar informações de conteúdo e aderência ao perfil. Não há garantia geral de filtragem sensível, verificação automática ou seleção definitiva de modelo.
+
+A issue permanece aberta até autorização humana específica de encerramento; nenhuma decisão concluída foi acrescentada ao mapa ainda.

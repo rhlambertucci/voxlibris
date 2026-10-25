@@ -279,7 +279,6 @@ private fun BookForm(state: CatalogState, model: CatalogViewModel) {
             if (state.busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             else Text("Salvar livro")
         }
-        if (state.error != null) ErrorMessage(state.error)
     }
 }
 

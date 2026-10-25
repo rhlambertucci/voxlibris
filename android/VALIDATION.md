@@ -5,7 +5,7 @@ Data: 25/10/2026. Base anterior ao trabalho: `d3869e30e7c0b48888b9a42df84605e930
 ## Evidências automáticas
 
 - Build Kotlin e APKs de aplicativo/instrumentação aprovados com JDK 17, SDK 36, AGP 9.0.1 e Gradle 9.1.0.
-- Suíte unitária completa: **6 testes, nenhuma falha**. Casos de uso públicos de acervo com armazenamento substituído, sem testar estrutura interna ou árvore Compose.
+- Suíte unitária completa: **7 testes, nenhuma falha**. Casos de uso públicos de acervo com armazenamento substituído, sem testar estrutura interna ou árvore Compose. O sétimo teste cobre a persistência do tema pela fronteira do acervo.
 - Suíte Android completa final no emulador isolado API 36: **5 testes, nenhuma falha**, com Wi-Fi/dados móveis desligados e fonte 130%. Inclui Room em disco, rollback após escrita SQL, reabertura, interface cadastro/edição/temas e recuperação de erro ao navegar.
 - S24 FE reconhecido como SM-S721B / Android 16: **5 testes instrumentados da versão final passaram**, incluindo percurso Compose, regressão de recuperação e Room real. A suíte passou também em modo avião, Wi-Fi desligado e fonte 130%, com ausência de rede ativa confirmada antes e depois dos testes. Rede e fonte foram restauradas aos valores anteriores ao ensaio. O script adicional de gravação/consulta entre processos também passou no aparelho. O APK corrigido foi instalado com `install -r`, preservando o banco.
 - Reinício entre processos: `verify-process-persistence.ps1` executa uma instrumentação que grava, encerra o processo e executa outra que consulta a mesma base QA. Ambas as fases passaram no S24 FE; o banco QA é separado e removido após a verificação.
@@ -26,6 +26,18 @@ Um achado Recomendado, identificado pelos dois revisores: trocar de aba após fa
 Nenhum outro desvio fundamentado ou extra relevante encontrado na fatia #25. Cadastro sem arquivo, autor desconhecido, opcionais, decisão sobre duplicata, identidade da obra, atomicidade e quatro destinos/temas presentes. Isso não equivale ao aceite da spec completa #24.
 
 Totais finais da revisão estática: Standards, nenhuma violação pendente; Spec, um achado corrigido, nenhum bloqueante identificado.
+
+## Revisão independente final
+
+Nova revisão em dois eixos, sobre `d3869e3...HEAD`, encontrou um desvio de fronteira e dois defeitos menores:
+
+- **Standards:** o `CatalogViewModel` lia e gravava o tema diretamente pelo DAO, contornando as fronteiras públicas `Catalog`/`BookStore` documentadas no README. Corrigido: o tema passou a integrar `BookStore`/`Catalog`, com teste de caso de uso; o ViewModel usa somente a fronteira pública.
+- **Spec:** a mesma mensagem de erro era exibida no topo da tela e novamente no formulário, com anúncio duplicado para leitor de tela. A repetição no formulário foi removida.
+- **Spec:** o teste Compose passou a exercitar foco e erro do formulário também no tema Noturno, ampliando a evidência de rótulos e controles nos dois temas.
+
+Permanecem como limitações registradas: o tema Noturno é aplicado pelo Compose depois da leitura do Room, então a janela nativa pode aparecer clara por um instante no início a frio; a seleção manual de capa não teve ensaio físico específico; e a validação com TalkBack foi adiada para a #47, sem ser requisito da #25.
+
+Após as correções: unidade **7/7**, compilação dos testes instrumentados e lint com **0 erros**. O teste instrumentado novo não foi reexecutado nesta etapa por ausência de aparelho conectado; a execução anterior de cinco testes no S24 FE continua sendo a evidência física. A confirmação final dos dois eixos sobre o diff corrigido está registrada abaixo.
 
 ## Interface e limites de aceite
 

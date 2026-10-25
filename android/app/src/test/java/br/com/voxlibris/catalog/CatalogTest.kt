@@ -55,6 +55,13 @@ class CatalogTest {
         assertEquals(original, Catalog(memory).book(original.id))
     }
 
+    @Test fun `tema noturno fica na fronteira do acervo`() = runBlocking {
+        val catalog = Catalog(MemoryBookStore())
+        assertFalse(catalog.night())
+        catalog.setNight(true)
+        assertTrue(catalog.night())
+    }
+
     @Test fun `isbn coincidente avisa mesmo com variacao de titulo e autoria`() = runBlocking {
         val catalog = Catalog(MemoryBookStore())
         catalog.save(BookDraft(title = "Primeiro título", author = " Nome ", isbn = "978-0-00-000000-1"))

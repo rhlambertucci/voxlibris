@@ -42,7 +42,7 @@ class CatalogViewModel @JvmOverloads constructor(
         viewModelScope.launch {
             try {
                 val books = catalog.books()
-                val night = database.catalogDao().settings()?.night ?: false
+                val night = catalog.night()
                 mutable.update { it.copy(books = books, night = night, loading = false) }
             } catch (cancelled: CancellationException) { throw cancelled
             } catch (_: Exception) {
@@ -96,7 +96,7 @@ class CatalogViewModel @JvmOverloads constructor(
         mutable.update { it.copy(busy = true, error = null) }
         viewModelScope.launch {
             try {
-                database.catalogDao().settings(SettingsRow(night = night))
+                catalog.setNight(night)
                 mutable.update { it.copy(night = night, busy = false) }
             } catch (cancelled: CancellationException) { throw cancelled
             } catch (_: Exception) {

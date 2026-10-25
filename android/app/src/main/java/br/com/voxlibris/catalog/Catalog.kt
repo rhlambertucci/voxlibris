@@ -23,6 +23,8 @@ interface BookStore {
     suspend fun books(): List<Book>
     suspend fun book(id: String): Book?
     suspend fun put(book: Book)
+    suspend fun night(): Boolean
+    suspend fun setNight(night: Boolean)
     suspend fun <T> transaction(block: suspend () -> T): T
 }
 
@@ -38,6 +40,8 @@ sealed interface SaveResult {
 class Catalog(private val store: BookStore) {
     suspend fun books(): List<Book> = store.books()
     suspend fun book(id: String): Book? = store.book(id)
+    suspend fun night(): Boolean = store.night()
+    suspend fun setNight(night: Boolean) = store.setNight(night)
 
     suspend fun save(draft: BookDraft, id: String? = null, allowDuplicate: Boolean = false): SaveResult = try {
         store.transaction {

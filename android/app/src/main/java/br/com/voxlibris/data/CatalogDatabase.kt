@@ -49,6 +49,8 @@ class RoomBookStore(private val database: CatalogDatabase) : BookStore {
     private val dao = database.catalogDao()
     override suspend fun books() = dao.books().map(BookRow::toBook)
     override suspend fun book(id: String) = dao.book(id)?.toBook()
+    override suspend fun night() = dao.settings()?.night ?: false
+    override suspend fun setNight(night: Boolean) = dao.settings(SettingsRow(night = night))
     override suspend fun put(book: Book) {
         val draft = book.metadata
         dao.put(BookRow(book.id, book.title, book.author, draft.synopsis, draft.genre,

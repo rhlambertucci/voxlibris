@@ -22,7 +22,7 @@ class CatalogPersistenceTest {
             val draft = BookDraft(title = "Obra offline", synopsis = "Sinopse revisável", genre = "Romance",
                 language = "pt-BR", publisher = "Editora", year = "2026", isbn = "9780000000001", cover = byteArrayOf(1, 2, 3))
             val saved = catalog.save(draft) as SaveResult.Saved
-            database.catalogDao().settings(SettingsRow(night = true))
+            catalog.setNight(true)
             database.close()
             database = CatalogDatabase.open(context, name)
             val reopened = Catalog(RoomBookStore(database))
@@ -37,7 +37,7 @@ class CatalogPersistenceTest {
             assertEquals("9780000000001", book.metadata.isbn)
             assertArrayEquals(byteArrayOf(1, 2, 3), book.metadata.cover)
             assertEquals(1, reopened.books().size)
-            assertTrue(database.catalogDao().settings()!!.night)
+            assertTrue(reopened.night())
             assertTrue(reopened.save(draft) is SaveResult.Duplicate)
             assertTrue(reopened.save(draft.copy(title = "Correção"), id = saved.book.id) is SaveResult.Saved)
             assertEquals(1, reopened.books().size)

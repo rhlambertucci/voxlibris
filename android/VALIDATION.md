@@ -25,19 +25,21 @@ Um achado Recomendado, identificado pelos dois revisores: trocar de aba após fa
 
 Nenhum outro desvio fundamentado ou extra relevante encontrado na fatia #25. Cadastro sem arquivo, autor desconhecido, opcionais, decisão sobre duplicata, identidade da obra, atomicidade e quatro destinos/temas presentes. Isso não equivale ao aceite da spec completa #24.
 
-Totais finais da revisão estática: Standards, nenhuma violação pendente; Spec, um achado corrigido, nenhum bloqueante identificado.
+Totais da revisão anterior (em `7afebdc`): Standards, nenhuma violação pendente; Spec, um achado corrigido, nenhum bloqueante identificado. Essa conclusão foi superada pela revisão final abaixo.
 
 ## Revisão independente final
 
 Nova revisão em dois eixos, sobre `d3869e3...HEAD`, encontrou um desvio de fronteira e dois defeitos menores:
 
-- **Standards:** o `CatalogViewModel` lia e gravava o tema diretamente pelo DAO, contornando as fronteiras públicas `Catalog`/`BookStore` documentadas no README. Corrigido: o tema passou a integrar `BookStore`/`Catalog`, com teste de caso de uso; o ViewModel usa somente a fronteira pública.
+- **Standards:** o `CatalogViewModel` lia e gravava o tema diretamente pelo DAO, contornando as fronteiras públicas `Catalog`/`BookStore` documentadas no README. Corrigido: o tema passou a integrar `BookStore`/`Catalog`, com teste de caso de uso; o ViewModel usa somente a fronteira pública, e o teste de persistência também semeia e verifica o tema por essa fronteira.
 - **Spec:** a mesma mensagem de erro era exibida no topo da tela e novamente no formulário, com anúncio duplicado para leitor de tela. A repetição no formulário foi removida.
 - **Spec:** o teste Compose passou a exercitar foco e erro do formulário também no tema Noturno, ampliando a evidência de rótulos e controles nos dois temas.
 
 Permanecem como limitações registradas: o tema Noturno é aplicado pelo Compose depois da leitura do Room, então a janela nativa pode aparecer clara por um instante no início a frio; a seleção manual de capa não teve ensaio físico específico; e a validação com TalkBack foi adiada para a #47, sem ser requisito da #25.
 
-Após as correções: unidade **7/7**, compilação dos testes instrumentados e lint com **0 erros**. O teste instrumentado novo não foi reexecutado nesta etapa por ausência de aparelho conectado; a execução anterior de cinco testes no S24 FE continua sendo a evidência física. A confirmação final dos dois eixos sobre o diff corrigido está registrada abaixo.
+Após as correções: unidade **7/7**, compilação dos testes instrumentados e lint com **0 erros**. O teste instrumentado novo não foi reexecutado nesta etapa por ausência de aparelho conectado; a execução anterior de cinco testes no S24 FE continua sendo a evidência física.
+
+Confirmação final sobre `aa0e37a`: **Standards, passa** — a fronteira foi corrigida e não há violação documentada remanescente; **Spec, passa** — o erro duplicado foi removido, o teste de Noturno é coerente e não há bloqueante. Permanecem apenas as limitações e evidências pendentes acima, além da execução física do teste instrumentado novo.
 
 ## Interface e limites de aceite
 

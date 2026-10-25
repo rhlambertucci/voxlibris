@@ -19,17 +19,21 @@ base_sha="$(git rev-parse HEAD)"
 failures=0
 pass_case() {
   local name="$1"; shift
-  if "$@" > /dev/null 2>&1; then
+  local output
+  if output="$("$@" 2>&1)"; then
     echo "ok   - ${name}"
   else
     echo "FAIL - ${name}"
+    printf '%s\n' "${output}" | sed 's/^/       /'
     failures=$((failures + 1))
   fi
 }
 fail_case() {
   local name="$1"; shift
-  if "$@" > /dev/null 2>&1; then
-    echo "FAIL - ${name}"
+  local output
+  if output="$("$@" 2>&1)"; then
+    echo "FAIL - ${name} (expected a failure, got success)"
+    printf '%s\n' "${output}" | sed 's/^/       /'
     failures=$((failures + 1))
   else
     echo "ok   - ${name}"

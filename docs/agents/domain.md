@@ -2,6 +2,8 @@
 
 How the engineering skills should consume this repo's domain documentation when exploring the codebase.
 
+**Current state of this repository:** neither `GLOSSARY.md` nor `docs/adr/` exists yet, so nothing below is a promise that those files are present. The application vocabulary currently lives in `android/README.md` and in the code under `android/app/src/main/java/br/com/voxlibris/`. Treat those as the interim source and do not promise the missing files to anyone.
+
 ## Before exploring, read these
 
 - **`GLOSSARY.md`** at the repo root, or
@@ -9,8 +11,6 @@ How the engineering skills should consume this repo's domain documentation when 
 - **`docs/adr/`**: read ADRs that touch the area you're about to work in. In multi-context repos, also check `src/<context>/docs/adr/` for context-scoped decisions.
 
 If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
-
-**Current state of this repository:** neither `GLOSSARY.md` nor `docs/adr/` exists yet. The application vocabulary currently lives in `android/README.md` and in the code under `android/app/src/main/java/br/com/voxlibris/`. Treat those as the interim source and do not promise the missing files to anyone.
 
 ## File structure
 

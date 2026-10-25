@@ -1,4 +1,4 @@
-﻿name: PR scope and destination
+name: PR scope and destination
 
 on:
   pull_request:
@@ -17,6 +17,9 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
+      - name: Test the scope check itself
+        run: bash .github/scripts/test-pr-scope.sh
 
       - name: Check base branch and changed paths
         env:

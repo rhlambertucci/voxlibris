@@ -1,4 +1,4 @@
-﻿name: Android
+name: Android
 
 on:
   pull_request:
@@ -39,6 +39,8 @@ jobs:
             export PATH="${ANDROID_HOME}/cmdline-tools/latest/bin:${PATH}"
             echo "${ANDROID_HOME}/cmdline-tools/latest/bin" >> "${GITHUB_PATH}"
           fi
+          # Accepting licenses is best effort; the install below fails hard if a
+          # license is still missing.
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
 

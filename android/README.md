@@ -34,7 +34,7 @@ O workflow `.github/workflows/android.yml` roda em todo `pull_request` e em `wor
 .\gradlew.bat :app:testDebugUnitTest :app:lintDebug --console=plain
 ```
 
-Equivalente POSIX usado no runner: `sh gradlew :app:testDebugUnitTest :app:lintDebug --console=plain`. O `gradlew` é versionado com bit executável (`100755`). Teste unitário quebrado ou erro de lint reprovam o check; avisos de lint não reprovam. O workflow não usa credenciais, não roda `connectedDebugAndroidTest` e não exige aparelho. Relatórios de teste e lint ficam no artefato `android-reports` quando a execução falha.
+Equivalente POSIX usado no runner: `sh gradlew :app:testDebugUnitTest :app:lintDebug --console=plain`. O `gradlew` é versionado com bit executável (`100755`). Teste unitário quebrado ou erro de lint reprovam o check; avisos de lint não reprovam. O workflow não usa credenciais, não roda `connectedDebugAndroidTest` e não exige aparelho. Relatórios de teste e lint são publicados no artefato `android-reports` em toda execução, inclusive nas que falham.
 
 As convenções de shell do projeto (PowerShell no Windows) estão em [`docs/agents/windows-powershell.md`](../docs/agents/windows-powershell.md).
 

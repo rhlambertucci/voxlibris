@@ -14,11 +14,13 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 
-No Windows/PowerShell, prefira `gh ... --json ... | ConvertFrom-Json` a `--jq` com `$` e use here-string `@'…'@` para corpos multilinha. Veja `docs/agents/windows-powershell.md`.
+No Windows/PowerShell, prefira `gh ... --json ... | ConvertFrom-Json` quando o filtro contiver `$` ou aspas que o shell interpole; filtros `--jq` simples continuam válidos. Use here-string `@'…'@` para corpos multilinha. Veja `docs/agents/windows-powershell.md`.
 
 ## Destination and scope check
 
-Todo `pull_request` executa o check **Destination and scope** (`.github/workflows/pr-scope.yml`, regra em `.github/scripts/pr-scope.sh`). A regra é verificável localmente com `bash .github/scripts/test-pr-scope.sh`.
+Todo `pull_request` executa o check **Destination and scope** (`.github/workflows/pr-scope.yml`, regra em `.github/scripts/pr-scope.sh`). A regra é verificável localmente com `bash .github/scripts/test-pr-scope.sh`, que também roda no próprio workflow.
+
+O workflow roda o script a partir do commit do PR. Um PR que altera `.github/scripts/` ou `.github/workflows/` muda o próprio check, então revise essas mudanças com atenção; a proteção não é à prova de adulteração.
 
 - **Destino:** base diferente de `master` gera aviso (`::warning`) e o check continua verde. Fluxos de release e hotfix permanecem possíveis; confirme o destino antes do merge.
 - **Escopo:** o diff não pode tocar `prototypes/**` nem `GLOSSARY.md`. O check lê apenas caminhos, nunca conteúdo, e ignora arquivos gerados (`build/`, `.gradle/`, `local.properties`).

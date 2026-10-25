@@ -1,6 +1,10 @@
 # Validação da issue #25
 
-Data: 25/10/2026. Base anterior ao trabalho: `d3869e30e7c0b48888b9a42df84605e930bcf204`. Implementação `1c07020`; correção da revisão `7afebdc`. Branch mantida conforme a skill implement: `prototype/fluxos-navegacao`. Nenhum arquivo local anterior e não versionado foi incluído.
+Data: 25/10/2026. Branch de entrega: `feat/25-cadastro-offline`, criada de `master` (`5e611c8`). A implementação e as correções da #25, originalmente sobre `prototype/fluxos-navegacao`, foram reaplicadas nessa branch sem incluir o protótipo. Nenhum arquivo local anterior e não versionado foi incluído.
+
+## Base Git
+
+Em 25/10/2026, os oito commits originais da #25 foram reaplicados, na ordem, em worktree separado. A branch `prototype/fluxos-navegacao` (`d3869e3` mais os commits originais) e o checkout principal permaneceram intactos. `git diff --name-only master..HEAD` contém apenas `.gitignore` e `android/`; nenhum arquivo de `prototypes/` ou `GLOSSARY.md` foi incluído. Os commits reaplicados nesta branch são `0a4d664`, `df0b3da`, `bb87420`, `1834f18`, `034a41e`, `7ee1f9e`, `6f5db29` e `3b08f2c`. O patch de `.gitignore` + `android/`, excluindo este arquivo de validação, é idêntico ao diff original revisado (`174a8d194b17b90cc46f6c7c080e3aa94f4a7dbc`); antes desta atualização documental, o conteúdo revisado correspondia à árvore `android/` `d368212f24e2ae80d355a68e13a450a3793c9a46`. Após a transferência, unidade **7/7**, compilação dos testes instrumentados, lint com **0 erros** e `assembleDebug` foram aprovados.
 
 ## Evidências automáticas
 
@@ -29,7 +33,7 @@ Totais da revisão anterior (em `7afebdc`): Standards, nenhuma violação penden
 
 ## Revisão independente final
 
-Nova revisão em dois eixos, sobre `d3869e3...HEAD`, encontrou um desvio de fronteira e dois defeitos menores:
+Nova revisão em dois eixos, realizada antes da transferência sobre o conteúdo equivalente ao diff `d3869e3...7eef80a`, encontrou um desvio de fronteira e dois defeitos menores:
 
 - **Standards:** o `CatalogViewModel` lia e gravava o tema diretamente pelo DAO, contornando as fronteiras públicas `Catalog`/`BookStore` documentadas no README. Corrigido: o tema passou a integrar `BookStore`/`Catalog`, com teste de caso de uso; o ViewModel usa somente a fronteira pública, e o teste de persistência também semeia e verifica o tema por essa fronteira.
 - **Spec:** a mesma mensagem de erro era exibida no topo da tela e novamente no formulário, com anúncio duplicado para leitor de tela. A repetição no formulário foi removida.
@@ -39,7 +43,15 @@ Permanecem como limitações registradas: o tema Noturno é aplicado pelo Compos
 
 Após as correções: unidade **7/7**, compilação dos testes instrumentados e lint com **0 erros**. O teste instrumentado novo não foi reexecutado nesta etapa por ausência de aparelho conectado; a execução anterior de cinco testes no S24 FE continua sendo a evidência física.
 
-Confirmação final sobre `aa0e37a`: **Standards, passa** — a fronteira foi corrigida e não há violação documentada remanescente; **Spec, passa** — o erro duplicado foi removido, o teste de Noturno é coerente e não há bloqueante. Permanecem apenas as limitações e evidências pendentes acima, além da execução física do teste instrumentado novo.
+Confirmação final sobre `6f5db29` (equivalente a `aa0e37a`): **Standards, passa** — a fronteira foi corrigida e não há violação documentada remanescente; **Spec, passa** — o erro duplicado foi removido, o teste de Noturno é coerente e não há bloqueante. Permanecem apenas as limitações e evidências pendentes acima, além da execução física do teste instrumentado novo.
+
+## Reemissão da revisão na branch de entrega
+
+A revisão final foi reemitida contra o HEAD de `feat/25-cadastro-offline`. Como o patch de `.gitignore` + `android/`, excluindo este arquivo de validação, é idêntico ao do conteúdo revisado (`174a8d194b17b90cc46f6c7c080e3aa94f4a7dbc`), e as únicas diferenças são a documentação da transferência e a ausência intencional do protótipo, os achados, as correções e o sign-off permanecem válidos. Resultado reemitido: **Standards, passa**; **Spec, passa**, sem novo achado. A execução física do teste instrumentado novo e o ensaio manual do seletor de capa seguem pendentes por ausência de aparelho.
+
+## Validação no S24 FE após a transferência
+
+Em 25/10/2026, a reexecução do teste instrumentado do tema Noturno e o ensaio manual do seletor de capa não foram executados porque não havia aparelho disponível: `adb devices` retornou vazio e o acesso a dispositivos estava desligado. Nenhuma instalação, desinstalação, limpeza de dados ou alteração foi feita no S24 FE. A pendência não bloqueia a correção da branch e deve ser resolvida antes da integração.
 
 ## Interface e limites de aceite
 

@@ -2,7 +2,7 @@
 
 Data: **25/10/2026**. Pergunta: [Validar confirmação bibliográfica automática no Android](https://github.com/rhlambertucci/voxlibris/issues/23).
 
-**Estado: experimento executado; suficiência e escolha da combinação aguardam parecer do leitor. Issue aberta.**
+**Estado: experimento aprovado pelo leitor em 25/10/2026; combinação aceita com os limites documentados e encerramento da issue autorizado.**
 
 ## Resultado observado e proposta
 
@@ -100,8 +100,10 @@ Revisão visual da bancada no S24 FE e da página offline, percursos de lista me
 
 Texto/JSON relidos como UTF-8; igualdade das apresentações e justificativas com a resposta anterior conferida. Código, evidências e revisão autocontida ficam apenas nesta branch descartável.
 
-## Parecer humano pendente
+## Parecer humano e aceite final
 
-O leitor ainda não avaliou o resultado combinado nem aprovou suficiência. **Não presumir aprovação e não encerrar a issue.**
+Após receber o relatório e a apresentação dos resultados, o leitor respondeu **“Aprovo”** à pergunta: “Você aprova Open Library + Wikidata para a primeira versão, aceitando esses limites e listas menores ou vazias, e autoriza encerrar Validar confirmação bibliográfica automática no Android?”
 
-Pergunta para o leitor: a combinação e o comportamento apresentados são suficientes para a primeira versão, aceitando que, nesta rodada, a lista mostre três candidatos e omita os outros dois, e que futuras consultas possam retornar menos ou zero com motivo visível? Se não, qual aspecto precisa de nova investigação antes da escolha da fonte?
+Ficam aceitos Open Library + Wikidata como combinação inicial e o comportamento de omitir candidatos sem confirmação suficiente, inclusive retornando lista vazia. A cobertura observada de três entre cinco candidatos foi considerada suficiente para esta etapa. Permanecem os limites sobre edição, sinopse, catálogos colaborativos, privacidade e condições documentais descritos neste relatório. Nenhuma nova consulta, inferência, conta, gasto ou alteração de produção foi autorizada por esse aceite.
+
+Encerramento autorizado somente para esta decisão; a consolidação dos critérios da primeira versão e o mapa seguem seus próprios estados e aprovações.

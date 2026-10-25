@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.*
 
 data class CatalogState(
     val loading: Boolean = true,
+    val loadError: String? = null,
     val books: List<Book> = emptyList(),
     val night: Boolean = false,
     val page: String = "Início",
@@ -37,7 +38,7 @@ class CatalogViewModel @JvmOverloads constructor(
     init { reload() }
 
     fun reload() {
-        mutable.update { it.copy(loading = true, error = null) }
+        mutable.update { it.copy(loading = true, loadError = null, error = null) }
         viewModelScope.launch {
             try {
                 val books = catalog.books()
@@ -45,7 +46,7 @@ class CatalogViewModel @JvmOverloads constructor(
                 mutable.update { it.copy(books = books, night = night, loading = false) }
             } catch (cancelled: CancellationException) { throw cancelled
             } catch (_: Exception) {
-                mutable.update { it.copy(loading = false, error = "Não foi possível abrir o acervo. Tente novamente. Seus dados não foram apagados.") }
+                mutable.update { it.copy(loading = false, loadError = "Não foi possível abrir o acervo. Tente novamente. Seus dados não foram apagados.") }
             }
         }
     }

@@ -12,6 +12,7 @@ import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.util.UUID
+import kotlinx.coroutines.runBlocking
 
 /** Android UI integration: real Compose and Room, isolated from the reader's catalog. */
 class CatalogUiTest {
@@ -21,6 +22,23 @@ class CatalogUiTest {
     private val database = CatalogDatabase.open(context, name)
 
     @After fun cleanup() { database.close(); context.deleteDatabase(name) }
+
+    @Test fun failedCatalogLoadKeepsRecoveryAcrossNavigation() {
+        // A closed real Room connection fails reads without touching the reader's database.
+        runBlocking { database.catalogDao().books() }
+        database.close()
+        val model = CatalogViewModel(context.applicationContext as Application, database)
+        compose.setContent { VoxLibrisApp(model) }
+        compose.waitUntil(10_000) { !model.state.value.loading }
+        compose.onNodeWithText("Tentar abrir acervo novamente").assertExists()
+        compose.onNodeWithText("Acervo").performClick()
+        compose.onNodeWithText("Tentar abrir acervo novamente").assertExists()
+        compose.onNodeWithText("Seu acervo está vazio.", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Cadastrar livro").assertDoesNotExist()
+        compose.onNodeWithText("Perfil").performClick()
+        compose.onNodeWithText("Início").performClick()
+        compose.onNodeWithText("Tentar abrir acervo novamente").assertExists()
+    }
 
     @Test fun navigateRegisterCorrectAndSwitchThemes() {
         val model = CatalogViewModel(context.applicationContext as Application, database)

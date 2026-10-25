@@ -119,11 +119,12 @@ fun VoxLibrisApp(model: CatalogViewModel) {
                         }
                     },
                     floatingActionButton = {
-                        if (root && state.page == "Acervo" && !state.loading && state.error == null)
+                        if (root && state.page == "Acervo" && !state.loading && state.loadError == null && state.error == null)
                             ExtendedFloatingActionButton(onClick = { model.edit() }, icon = { Icon(Icons.Default.Add, null) }, text = { Text("Cadastrar livro") })
                     },
                 ) { insets ->
                     Column(Modifier.fillMaxSize().padding(insets).imePadding()) {
+                        if (state.loadError != null) ErrorMessage(state.loadError!!)
                         if (state.error != null) ErrorMessage(state.error!!)
                         when {
                             state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -131,7 +132,7 @@ fun VoxLibrisApp(model: CatalogViewModel) {
                             }
                             state.draft != null -> BookForm(state, model)
                             state.selected != null -> BookDetails(state.selected!!, onEdit = { model.edit(state.selected) })
-                            state.error != null && state.books.isEmpty() && state.page != "Perfil" ->
+                            state.loadError != null && state.page != "Perfil" ->
                                 TextButton(onClick = model::reload, modifier = Modifier.padding(16.dp)) { Text("Tentar abrir acervo novamente") }
                             else -> when (state.page) {
                                 "Início" -> Home(state.books.size, onCatalog = { model.navigate("Acervo") }, onAdd = { model.edit() })

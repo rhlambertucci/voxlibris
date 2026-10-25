@@ -36,9 +36,11 @@ interface CatalogDao {
     @Upsert suspend fun settings(value: SettingsRow)
 }
 
-@Database(entities = [BookRow::class, SettingsRow::class], version = 1, exportSchema = true)
+@Database(entities = [BookRow::class, SettingsRow::class, LibraryRow::class, MembershipRow::class],
+    version = 2, exportSchema = true, autoMigrations = [AutoMigration(from = 1, to = 2)])
 abstract class CatalogDatabase : RoomDatabase() {
     abstract fun catalogDao(): CatalogDao
+    abstract fun libraryDao(): LibraryDao
     companion object {
         fun open(context: Context, name: String = "voxlibris.db"): CatalogDatabase =
             Room.databaseBuilder(context.applicationContext, CatalogDatabase::class.java, name).build()

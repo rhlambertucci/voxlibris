@@ -1,6 +1,6 @@
 # VoxLibris Android — acervo offline
 
-Implementação da [issue #25](https://github.com/rhlambertucci/voxlibris/issues/25), subordinada à [spec #24](https://github.com/rhlambertucci/voxlibris/issues/24). Os protótipos não são dependências deste aplicativo.
+Implementação das issues [#25](https://github.com/rhlambertucci/voxlibris/issues/25) e [#26](https://github.com/rhlambertucci/voxlibris/issues/26), subordinadas à [spec #24](https://github.com/rhlambertucci/voxlibris/issues/24). Os protótipos não são dependências deste aplicativo.
 
 ## Construir e executar
 
@@ -21,7 +21,9 @@ Este APK usa a chave de desenvolvimento local do Android. Atualizações de test
 - Início, Acervo, Descobrir e Perfil disponíveis sem conta. Descoberta, perfil literário, arquivos e narração mostram limites explícitos desta fatia.
 - Cadastro/edição de título e autoria (vazia significa desconhecida), capa, sinopse, gênero, idioma, editora, ano e ISBN. Livro é obra, independente de arquivo; outras edições/traduções podem corrigir o mesmo ID, sem criar outra avaliação.
 - Duplicata possível: título normalizado (acentos, caixa, pontuação e espaços) com autoria coincidente/desconhecida, ou ISBN coincidente ignorando separadores. O aviso é heurístico: não identifica toda tradução/título alternativo. O leitor revisa ou salva separado, sem fusão automática.
-- `Catalog` é a fronteira pública de regras; `BookStore` é a fronteira do armazenamento de livros e das configurações locais de apresentação. Room executa leitura de candidatos e gravação na mesma transação. UUID estável por obra, banco `voxlibris.db`, esquema v1 exportado em `app/schemas/`. Sem fallback de migração destrutiva. Novos esquemas exigirão migrações explícitas.
+- `Catalog` é a fronteira pública de regras do acervo; `BookStore` é a fronteira do armazenamento de livros e das configurações locais de apresentação. Room executa leitura de candidatos e gravação na mesma transação. UUID estável por obra, banco `voxlibris.db`, esquema v2 exportado em `app/schemas/`, com migração automática Room v1→v2 declarada e sem fallback destrutivo.
+- `Libraries` contém os casos de uso públicos de bibliotecas; `LibraryStore` delimita sua persistência. Bibliotecas são coleções temáticas: criar, renomear, consultar e excluir funciona offline. Nos detalhes do livro, Organizar em bibliotecas permite selecionar várias ou nenhuma e confirmar todas as associações juntas. Todos os livros continuam no Acervo. Excluir coleção exige confirmação e apaga somente a coleção e suas associações; retirar uma associação preserva livro, metadados e capa. Avaliação/histórico ainda pertencem a outras fatias; as operações de coleção não escrevem nem excluem linhas de livros.
+- Associações têm chave composta e chaves estrangeiras para livro/biblioteca; cascatas excluem apenas associações. Troca de associações, validação das referências e exclusão de coleção usam transações. Atualizações usam `Upsert`, preservando associações existentes.
 - Capa escolhida pelo seletor Android, reduzida a até 640 px/300 KB e copiada como JPEG para a própria linha do livro. Capa/metadados são confirmados juntos; o acesso à imagem original não é necessário depois. Não são solicitadas permissões de armazenamento ou internet.
 - Temas Papel/Noturno guardados no Room. Formulário permanece em memória do ViewModel em rotação e falhas de gravação. Sair exige confirmação; rascunho ainda não salvo não é garantido após encerramento do processo.
 - Sem logs de conteúdo pessoal, integração online ou backend. Backup automático e transferência pelo sistema excluídos; exportação protegida será outra fatia da spec. Não desinstalar nem limpar dados para atualizar.
@@ -50,6 +52,10 @@ As convenções de shell do projeto (PowerShell no Windows) estão em [`docs/age
 ```
 
 Os testes unitários usam dublê de armazenamento: cadastro offline, validação, correção sem trocar identidade, duplicata decidida pelo leitor, ISBN e falha. `CatalogPersistenceTest` usa Room em disco: metadados/capa/tema após fechar e reabrir e rollback real após uma falha injetada depois do SQL. `ProcessPersistenceTest` pode gravar e consultar em processos diferentes pelo script. Esses bancos têm nomes próprios; o script não apaga o acervo do leitor.
+
+`LibrariesTest` usa dublê e verifica os casos de uso públicos de coleções e preservação. `LibrariesPersistenceTest` usa Room real em disco: múltiplas associações, renomeação, edição do livro, exclusão e retirada após reabertura, rollback depois do SQL e rejeição de associações órfãs/duplicadas. A migração parte do JSON v1 versionado, preserva metadados/capa/tema e permite organizar o livro antigo no esquema novo. Os JSONs são assets somente do APK de testes.
+
+Aceite da #26 no S24 FE Android 16 (pendente de execução humana): em modo avião, criar duas bibliotecas, associar o mesmo livro às duas, renomear uma, retirar uma associação, excluir a outra coleção e conferir que o livro continua em Todos os livros com seus dados. Encerrar/reabrir entre as operações confirmadas; conferir também livro sem coleção, cancelamento da exclusão, temas Papel/Noturno e fonte ampliada. Emulador e testes automatizados não substituem esse percurso físico.
 
 `CatalogUiTest` exercita Compose + Room isolado: título obrigatório com foco, autor desconhecido, cadastro, detalhe, edição, acervo, temas e destinos. O aparelho deve estar desbloqueado. A instrumentação pode ser executada diretamente para preservar suas capturas antes da limpeza de instalação feita pelo Gradle:
 

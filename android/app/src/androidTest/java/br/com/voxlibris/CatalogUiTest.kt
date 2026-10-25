@@ -6,6 +6,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import br.com.voxlibris.data.CatalogDatabase
+import br.com.voxlibris.catalog.*
+import br.com.voxlibris.data.RoomBookStore
 import br.com.voxlibris.ui.*
 import org.junit.After
 import org.junit.Rule
@@ -22,6 +24,73 @@ class CatalogUiTest {
     private val database = CatalogDatabase.open(context, name)
 
     @After fun cleanup() { database.close(); context.deleteDatabase(name) }
+
+    @Test fun organizeBookInCollectionsAndDeleteOnlyCollection() {
+        runBlocking { Catalog(RoomBookStore(database)).save(BookDraft(title = "Livro preservado")) }
+        val model = CatalogViewModel(context.applicationContext as Application, database)
+        compose.setContent { VoxLibrisApp(model) }
+        fun settle() { compose.waitUntil(10_000) { !model.state.value.loading && !model.state.value.busy } }
+        settle()
+        compose.onNodeWithText("Acervo").performClick()
+        compose.onNodeWithText("Nova biblioteca").performScrollTo().performClick()
+        compose.onNodeWithText("Salvar biblioteca").performScrollTo().performClick()
+        settle()
+        compose.onNodeWithText("Informe o nome da biblioteca para salvar.").assertExists()
+        compose.onNodeWithText("Nome da biblioteca").performTextInput("Favoritos")
+        compose.onNodeWithText("Salvar biblioteca").performScrollTo().performClick()
+        settle()
+        compose.onNodeWithText("Nova biblioteca").performScrollTo().performClick()
+        compose.onNodeWithText("Nome da biblioteca").performTextInput("Romances")
+        compose.onNodeWithText("Salvar biblioteca").performScrollTo().performClick()
+        settle()
+        compose.onNodeWithTag("catalog-list").performScrollToNode(hasText("Nova biblioteca"))
+        capture("bibliotecas-papel-acervo.png")
+        compose.onNodeWithTag("catalog-list").performScrollToNode(hasText("Livro preservado"))
+        compose.onNodeWithText("Livro preservado").performScrollTo().performClick()
+        settle()
+        compose.onNodeWithText("Organizar em bibliotecas").performScrollTo().performClick()
+        compose.onNodeWithText("Favoritos").performScrollTo().performClick()
+        compose.onNodeWithText("Romances").performScrollTo().performClick()
+        capture("bibliotecas-papel-associacoes.png")
+        compose.onNodeWithText("Salvar associações").performScrollTo().performClick()
+        settle()
+        compose.onNodeWithText("Bibliotecas: Favoritos, Romances").performScrollTo().assertExists()
+        capture("bibliotecas-papel-detalhe.png")
+        compose.onNodeWithText("Organizar em bibliotecas").performScrollTo().performClick()
+        compose.onNodeWithText("Favoritos").performScrollTo().performClick()
+        compose.onNodeWithText("Salvar associações").performScrollTo().performClick()
+        settle()
+        compose.onNodeWithText("Bibliotecas: Romances").performScrollTo().assertExists()
+        compose.onNodeWithText("Organizar em bibliotecas").performScrollTo().performClick()
+        compose.onNodeWithText("Romances").performScrollTo().performClick()
+        compose.onNodeWithText("Cancelar associações").performScrollTo().performClick()
+        compose.onNodeWithText("Bibliotecas: Romances").performScrollTo().assertExists()
+        compose.onNodeWithContentDescription("Voltar").performClick()
+        compose.onNodeWithText("Perfil").performClick()
+        compose.onNodeWithText("Noturno").performClick()
+        settle()
+        compose.onNodeWithText("Acervo").performClick()
+        compose.onNodeWithTag("catalog-list").performScrollToNode(hasText("Romances"))
+        compose.onNodeWithText("Romances", substring = false).performScrollTo().performClick()
+        settle()
+        compose.onNodeWithText("Renomear biblioteca").performScrollTo().performClick()
+        compose.onNodeWithText("Nome da biblioteca").performTextReplacement("Leituras")
+        compose.onNodeWithText("Salvar biblioteca").performScrollTo().performClick()
+        settle()
+        compose.onNodeWithText("Leituras · 1").performScrollTo().assertExists()
+        capture("bibliotecas-noturno-colecao.png")
+        compose.onNodeWithText("Excluir coleção").performScrollTo().performClick()
+        capture("bibliotecas-noturno-exclusao.png")
+        compose.onNodeWithText("Cancelar").performClick()
+        compose.onNodeWithText("Leituras · 1").assertExists()
+        compose.onNodeWithText("Excluir coleção").performScrollTo().performClick()
+        compose.onNodeWithText("Excluir somente a coleção").performClick()
+        settle()
+        compose.onNodeWithText("Todos os livros · 1").performScrollTo().assertExists()
+        compose.onNodeWithText("Livro preservado").performScrollTo().performClick()
+        settle()
+        compose.onNodeWithText("Sem biblioteca. Este livro continua no acervo.").performScrollTo().assertExists()
+    }
 
     @Test fun failedCatalogLoadKeepsRecoveryAcrossNavigation() {
         // Inject a missing-table read failure only in this disposable QA database.

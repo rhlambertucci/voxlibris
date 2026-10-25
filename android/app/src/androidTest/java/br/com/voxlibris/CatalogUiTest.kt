@@ -24,9 +24,9 @@ class CatalogUiTest {
     @After fun cleanup() { database.close(); context.deleteDatabase(name) }
 
     @Test fun failedCatalogLoadKeepsRecoveryAcrossNavigation() {
-        // A closed real Room connection fails reads without touching the reader's database.
+        // Inject a missing-table read failure only in this disposable QA database.
         runBlocking { database.catalogDao().books() }
-        database.close()
+        database.openHelper.writableDatabase.execSQL("DROP TABLE books")
         val model = CatalogViewModel(context.applicationContext as Application, database)
         compose.setContent { VoxLibrisApp(model) }
         compose.waitUntil(10_000) { !model.state.value.loading }

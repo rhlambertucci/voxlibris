@@ -46,7 +46,12 @@ private val Paper = lightColorScheme(
     surface = Color(0xFFF6F1E5), onSurface = Color(0xFF171310),
     surfaceVariant = Color(0xFFEDE5D3), onSurfaceVariant = Color(0xFF6B6152),
     secondaryContainer = Color(0xFFEDE5D3), onSecondaryContainer = Color(0xFF171310),
-    outline = Color(0xFF81735F), error = Color(0xFF9B2C1C),
+    secondary = Color(0xFF6B6152), onSecondary = Color(0xFFFFF8EC),
+    surfaceTint = Color(0xFFA33A22), surfaceBright = Color(0xFFFFFCF4), surfaceDim = Color(0xFFE5DDCD),
+    surfaceContainerLowest = Color(0xFFFFFCF4), surfaceContainerLow = Color(0xFFF6F1E5),
+    surfaceContainer = Color(0xFFF0E9DA), surfaceContainerHigh = Color(0xFFEDE5D3),
+    surfaceContainerHighest = Color(0xFFE5DDCD),
+    outline = Color(0xFF81735F), outlineVariant = Color(0xFFDDD2BA), error = Color(0xFF9B2C1C),
 )
 private val Night = darkColorScheme(
     primary = Color(0xFFE4815F), onPrimary = Color(0xFF1B120D),
@@ -55,7 +60,12 @@ private val Night = darkColorScheme(
     surface = Color(0xFF12100D), onSurface = Color(0xFFF2EAD8),
     surfaceVariant = Color(0xFF28221B), onSurfaceVariant = Color(0xFFBDB09A),
     secondaryContainer = Color(0xFF28221B), onSecondaryContainer = Color(0xFFF2EAD8),
-    outline = Color(0xFF93836C), error = Color(0xFFE58B77),
+    secondary = Color(0xFFBDB09A), onSecondary = Color(0xFF1B120D),
+    surfaceTint = Color(0xFFE4815F), surfaceBright = Color(0xFF332B22), surfaceDim = Color(0xFF12100D),
+    surfaceContainerLowest = Color(0xFF0C0A08), surfaceContainerLow = Color(0xFF1D1914),
+    surfaceContainer = Color(0xFF211C16), surfaceContainerHigh = Color(0xFF28221B),
+    surfaceContainerHighest = Color(0xFF332B22),
+    outline = Color(0xFF93836C), outlineVariant = Color(0xFF372E24), error = Color(0xFFE58B77),
 )
 private val AppTypography = Typography().let {
     it.copy(headlineLarge = it.headlineLarge.copy(fontFamily = FontFamily.Serif),

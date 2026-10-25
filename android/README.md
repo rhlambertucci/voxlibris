@@ -1,0 +1,62 @@
+# VoxLibris Android — acervo offline
+
+Implementação da [issue #25](https://github.com/rhlambertucci/voxlibris/issues/25), subordinada à [spec #24](https://github.com/rhlambertucci/voxlibris/issues/24). Os protótipos não são dependências deste aplicativo.
+
+## Construir e executar
+
+Requer JDK 17 e Android SDK com plataforma 36/build-tools 36.0.0. Defina `ANDROID_HOME` ou `sdk.dir` em `local.properties` (não versionado). A partir desta pasta:
+
+```powershell
+.\gradlew.bat :app:assembleDebug
+adb -s <serial> install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s <serial> shell am start -n br.com.voxlibris/.MainActivity
+```
+
+O APK de desenvolvimento fica em `app/build/outputs/apk/debug/app-debug.apk`. A identidade estável é `br.com.voxlibris`; versão inicial 1 / 0.1.0; mínimo técnico API 26, alvo/API de compilação 36. Garantia de aceite inicial restrita ao S24 FE Android 16.
+
+Este APK usa a chave de desenvolvimento local do Android. Atualizações de teste precisam usar essa mesma chave e `adb install -r`, sem desinstalar o aplicativo. Não distribuir esse artefato como release definitiva. A assinatura de distribuição exige uma chave protegida e preservada fora do Git, versão crescente e ensaio de atualização/backup conforme a spec; nenhuma chave ou senha está no repositório. Trocar de assinatura exige um plano de transição antes de colocar dados definitivos no aplicativo.
+
+## Comportamento e persistência
+
+- Início, Acervo, Descobrir e Perfil disponíveis sem conta. Descoberta, perfil literário, arquivos e narração mostram limites explícitos desta fatia.
+- Cadastro/edição de título e autoria (vazia significa desconhecida), capa, sinopse, gênero, idioma, editora, ano e ISBN. Livro é obra, independente de arquivo; outras edições/traduções podem corrigir o mesmo ID, sem criar outra avaliação.
+- Duplicata possível: título normalizado (acentos, caixa, pontuação e espaços) com autoria coincidente/desconhecida, ou ISBN coincidente ignorando separadores. O aviso é heurístico: não identifica toda tradução/título alternativo. O leitor revisa ou salva separado, sem fusão automática.
+- `Catalog` é a fronteira pública de regras; `BookStore` é a fronteira do armazenamento de livros e das configurações locais de apresentação. Room executa leitura de candidatos e gravação na mesma transação. UUID estável por obra, banco `voxlibris.db`, esquema v1 exportado em `app/schemas/`. Sem fallback de migração destrutiva. Novos esquemas exigirão migrações explícitas.
+- Capa escolhida pelo seletor Android, reduzida a até 640 px/300 KB e copiada como JPEG para a própria linha do livro. Capa/metadados são confirmados juntos; o acesso à imagem original não é necessário depois. Não são solicitadas permissões de armazenamento ou internet.
+- Temas Papel/Noturno guardados no Room. Formulário permanece em memória do ViewModel em rotação e falhas de gravação. Sair exige confirmação; rascunho ainda não salvo não é garantido após encerramento do processo.
+- Sem logs de conteúdo pessoal, integração online ou backend. Backup automático e transferência pelo sistema excluídos; exportação protegida será outra fatia da spec. Não desinstalar nem limpar dados para atualizar.
+
+## Verificações
+
+```powershell
+# Compilação Kotlin e testes unitários em um único caso de uso público
+.\gradlew.bat :app:compileDebugKotlin :app:testDebugUnitTest --tests br.com.voxlibris.catalog.CatalogTest
+# Suíte e análise estática
+.\gradlew.bat :app:testDebugUnitTest :app:connectedDebugAndroidTest :app:lintDebug
+# Reinício entre dois processos de instrumentação (APKs já instalados)
+.\verify-process-persistence.ps1 -Serial <serial> -Adb <caminho-do-adb>
+```
+
+Os testes unitários usam dublê de armazenamento: cadastro offline, validação, correção sem trocar identidade, duplicata decidida pelo leitor, ISBN e falha. `CatalogPersistenceTest` usa Room em disco: metadados/capa/tema após fechar e reabrir e rollback real após uma falha injetada depois do SQL. `ProcessPersistenceTest` pode gravar e consultar em processos diferentes pelo script. Esses bancos têm nomes próprios; o script não apaga o acervo do leitor.
+
+`CatalogUiTest` exercita Compose + Room isolado: título obrigatório com foco, autor desconhecido, cadastro, detalhe, edição, acervo, temas e destinos. O aparelho deve estar desbloqueado. A instrumentação pode ser executada diretamente para preservar suas capturas antes da limpeza de instalação feita pelo Gradle:
+
+```powershell
+adb -s <serial> install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s <serial> install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb -s <serial> shell am instrument -w br.com.voxlibris.test/androidx.test.runner.AndroidJUnitRunner
+adb -s <serial> pull /sdcard/Android/data/br.com.voxlibris/files/qa <pasta-local>
+```
+
+Aceite humano no S24 FE: ativar modo avião; cadastrar e corrigir uma obra; escolher/remover capa; revisar/salvar possível duplicata; encerrar/reabrir; conferir acervo e tema. Percorrer ambos os temas com fonte ampliada, conferir rótulos, ordem de foco e controles com teclado aberto. A validação com TalkBack foi adiada por decisão do leitor e está registrada na #47; ela não é requisito da #25, e o critério de leitor de tela real da #46 permanece em aberto. Testes automatizados não substituem esse aceite humano.
+
+## Dependências e condições verificadas
+
+Versões fixadas para uma combinação compilada, sem exigir a versão mais recente de cada pacote. Fontes oficiais consultadas em 25/10/2026:
+
+- [AGP 9.0.1](https://developer.android.com/build/releases/agp-9-0-0-release-notes): JDK 17, Gradle 9.1.0, Kotlin integrado 2.2.10, build-tools 36.0.0. Plugin Compose 2.2.10 acompanha o compilador Kotlin. [Gradle](https://github.com/gradle/gradle/blob/master/LICENSE) e ferramentas Android usam Apache-2.0; o SDK também tem termos próprios aceitos na instalação do ambiente.
+- [Room 2.8.5](https://developer.android.com/jetpack/androidx/releases/room), KSP 2.3.12, [Activity Compose 1.13.0](https://developer.android.com/jetpack/androidx/releases/activity), Lifecycle 2.9.4, Compose BOM 2025.10.00 (Material3 1.4.0), Kotlin e coroutines: Apache-2.0, conferida nos POMs dos artefatos. Room já fornece suporte a coroutines no runtime, sem `room-ktx` adicional. Preservar licenças/notices na distribuição.
+- JUnit 4.13.2 (EPL-1.0), AndroidX Test runner 1.7.0/ext 1.3.0 e Compose UI Test (Apache-2.0), apenas para testes. Coroutines-test 1.10.2, apenas testes; runtime resolvido em 1.9.0 pela árvore de dependências.
+- Consulta ao [OSV](https://osv.dev/) das 105 coordenadas Maven únicas identificadas na árvore `debugRuntimeClasspath`: nenhuma vulnerabilidade conhecida retornada na consulta desta execução. Isso depende da cobertura do catálogo e não é garantia de ausência de vulnerabilidades.
+
+Lint sinaliza versões mais novas de ferramentas/dependências e alvo Android mais recente; o alvo 36 é intencional para o aparelho/spec desta fatia. Sem integração presumida com Readium, PDF.js, TTS ou IA.

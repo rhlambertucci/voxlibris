@@ -1,0 +1,7 @@
+# Android build outputs and machine-local configuration
+.gradle/
+**/build/
+local.properties
+*.jks
+*.keystore
+.impeccable/review/

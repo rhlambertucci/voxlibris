@@ -5,7 +5,7 @@ Branch: prototype/recommendation-quality; base 3d928cb31215a4396a0f6be9ea8c28712
 
 ## Estado
 
-Ensaio autorizado e realizado em 25/10/2026: um pedido concluído; sessão revogada. Utilidade e pertinência confirmadas pelo leitor; cada sugestão precisa de informações mínimas de conteúdo, ao menos uma sinopse sem spoilers adequada ao perfil. Ver RESULTS.md e RESPONSE.md. Aceite final e encerramento pendentes.
+Ensaio autorizado e realizado em 25/10/2026: um pedido concluído; sessão revogada. Utilidade e pertinência confirmadas pelo leitor; cada sugestão precisa de informações mínimas de conteúdo, ao menos uma sinopse sem spoilers adequada ao perfil. Ver RESULTS.md e RESPONSE.md. Aceite final e encerramento autorizados pelo leitor em 25/10/2026.
 
 ## Rodada proposta
 

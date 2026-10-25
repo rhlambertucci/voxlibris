@@ -2,7 +2,7 @@
 
 Data do experimento: 25/10/2026.
 Ticket: [Validar qualidade das recomendações com perfil fictício](https://github.com/rhlambertucci/voxlibris/issues/22).
-Estado: ensaio concluído; verificação bibliográfica realizada; utilidade e pertinência confirmadas pelo leitor. Critério mínimo de conteúdo registrado. Aceite final e autorização de encerramento pendentes.
+Estado: ensaio concluído; verificação bibliográfica realizada; utilidade e pertinência confirmadas pelo leitor. Critério mínimo de conteúdo registrado. Aceite final e encerramento autorizados pelo leitor em 25/10/2026.
 
 ## Pergunta e alcance
 
@@ -70,4 +70,4 @@ Esse parecer não comprova ausência dos conteúdos vetados nem revoga restriç�
 
 Recomendação para aceite final: considerar o experimento suficiente para demonstrar utilidade inicial e possibilidade de confirmação bibliográfica manual nesta amostra, com o critério mínimo de sinopse acima e os limites registrados. A implementação futura deve preservar informações de conteúdo e aderência ao perfil. Não há garantia geral de filtragem sensível, verificação automática ou seleção definitiva de modelo.
 
-A issue permanece aberta até autorização humana específica de encerramento; nenhuma decisão concluída foi acrescentada ao mapa ainda.
+Aceite final concedido pelo leitor em 25/10/2026: “Autorizo”, em resposta à proposta de aceitar o experimento com os limites documentados e encerrar o ticket. Utilidade e pertinência aprovadas; sinopse sem spoilers adequada ao perfil como informação mínima. Encerramento autorizado somente para este experimento.

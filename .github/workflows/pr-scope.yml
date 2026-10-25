@@ -1,4 +1,4 @@
-name: PR scope and destination
+﻿name: PR scope and destination
 
 on:
   pull_request:
@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Check out pull request merge commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 

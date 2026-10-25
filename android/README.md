@@ -48,7 +48,7 @@ adb -s <serial> shell am instrument -w br.com.voxlibris.test/androidx.test.runne
 adb -s <serial> pull /sdcard/Android/data/br.com.voxlibris/files/qa <pasta-local>
 ```
 
-Aceite humano no S24 FE: ativar modo avião; cadastrar e corrigir uma obra; escolher/remover capa; revisar/salvar possível duplicata; encerrar/reabrir; conferir acervo e tema. Percorrer ambos os temas com fonte ampliada e TalkBack, conferir rótulos, ordem de foco e controles com teclado aberto. Testes automatizados não substituem esse aceite humano.
+Aceite humano no S24 FE: ativar modo avião; cadastrar e corrigir uma obra; escolher/remover capa; revisar/salvar possível duplicata; encerrar/reabrir; conferir acervo e tema. Percorrer ambos os temas com fonte ampliada, conferir rótulos, ordem de foco e controles com teclado aberto. A validação com TalkBack foi adiada por decisão do leitor e está registrada na #47; ela não é requisito da #25, e o critério de leitor de tela real da #46 permanece em aberto. Testes automatizados não substituem esse aceite humano.
 
 ## Dependências e condições verificadas
 

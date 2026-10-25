@@ -1,0 +1,58 @@
+package br.com.voxlibris.data
+
+import android.content.Context
+import androidx.room.*
+import br.com.voxlibris.catalog.*
+
+@Entity(tableName = "books")
+data class BookRow(
+    @PrimaryKey val id: String,
+    val title: String,
+    val author: String?,
+    val synopsis: String,
+    val genre: String,
+    val language: String,
+    val publisher: String,
+    val year: String,
+    val isbn: String,
+    @ColumnInfo(typeAffinity = ColumnInfo.BLOB) val cover: ByteArray?,
+) {
+    fun toBook() = Book(id, title, author,
+        BookDraft(title, author.orEmpty(), synopsis, genre, language, publisher, year, isbn, cover))
+}
+
+@Entity(tableName = "settings")
+data class SettingsRow(@PrimaryKey val id: Int = 1, val night: Boolean = false)
+
+@Dao
+interface CatalogDao {
+    @Query("SELECT * FROM books ORDER BY title COLLATE NOCASE, id")
+    suspend fun books(): List<BookRow>
+    @Query("SELECT * FROM books WHERE id = :id")
+    suspend fun book(id: String): BookRow?
+    @Upsert suspend fun put(book: BookRow)
+    @Query("SELECT * FROM settings WHERE id = 1")
+    suspend fun settings(): SettingsRow?
+    @Upsert suspend fun settings(value: SettingsRow)
+}
+
+@Database(entities = [BookRow::class, SettingsRow::class], version = 1, exportSchema = true)
+abstract class CatalogDatabase : RoomDatabase() {
+    abstract fun catalogDao(): CatalogDao
+    companion object {
+        fun open(context: Context, name: String = "voxlibris.db"): CatalogDatabase =
+            Room.databaseBuilder(context.applicationContext, CatalogDatabase::class.java, name).build()
+    }
+}
+
+class RoomBookStore(private val database: CatalogDatabase) : BookStore {
+    private val dao = database.catalogDao()
+    override suspend fun books() = dao.books().map(BookRow::toBook)
+    override suspend fun book(id: String) = dao.book(id)?.toBook()
+    override suspend fun put(book: Book) {
+        val draft = book.metadata
+        dao.put(BookRow(book.id, book.title, book.author, draft.synopsis, draft.genre,
+            draft.language, draft.publisher, draft.year, draft.isbn, draft.cover))
+    }
+    override suspend fun <T> transaction(block: suspend () -> T): T = database.withTransaction { block() }
+}

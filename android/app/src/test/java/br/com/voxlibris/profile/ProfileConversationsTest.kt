@@ -59,6 +59,7 @@ class ProfileConversationsTest {
         conversations.review(conversations.current().profile.inferences.single().id, InferenceState.REFUSED)
         conversations = ProfileConversations(store, provider) // refusal is persistent state, not an in-memory filter
         provider.reply = ProfileReply("Segunda", listOf(SuggestedInterpretation(ProfileField.THEMES, "  MEMÓRIA. "),
+            SuggestedInterpretation(ProfileField.INTERESTS, "Memória"),
             SuggestedInterpretation(ProfileField.INTERESTS, "Viagens")))
         preview = conversations.prepare(GenerationKind.ANALYSIS, "Nova análise", "")!!
         assertEquals(GenerationResult.Saved, conversations.send(preview.id, true))

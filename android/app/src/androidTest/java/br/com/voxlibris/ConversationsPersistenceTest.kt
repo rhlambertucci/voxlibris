@@ -74,7 +74,8 @@ class ConversationsPersistenceTest {
         val provider = object : ProfileGenerationProvider {
             override fun estimate(input: GenerationInput): BigDecimal? = null
             override suspend fun generate(input: GenerationInput) = ProfileReply("Resposta local de teste", listOf(
-                SuggestedInterpretation(ProfileField.THEMES, "Memória"), SuggestedInterpretation(ProfileField.INTERESTS, "Terror")))
+                SuggestedInterpretation(ProfileField.THEMES, "Memória"),
+                SuggestedInterpretation(if (input.kind == GenerationKind.ANALYSIS) ProfileField.REFERENCES else ProfileField.INTERESTS, "Terror")))
         }
         try {
             val book = (Catalog(RoomBookStore(database)).save(BookDraft(title = "Preservado")) as SaveResult.Saved).book
@@ -90,6 +91,7 @@ class ConversationsPersistenceTest {
             conversations.configureCostLimit(BigDecimal("0.05"))
             val analysis = conversations.prepare(GenerationKind.ANALYSIS, "Analisar", "Resumo mínimo")!!
             assertEquals(GenerationResult.Saved, conversations.send(analysis.id, true))
+            assertEquals(2, conversations.current().profile.inferences.size)
             conversations.pause(id, true)
             val before = conversations.current()
             database.close()

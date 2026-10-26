@@ -13,6 +13,8 @@ enum class GenerationKind { CONVERSATION, ANALYSIS }
 enum class GenerationProblem { ACCESS, NETWORK, LIMIT, UNAVAILABLE, INVALID_RESPONSE, STORAGE }
 class GenerationFailure(val problem: GenerationProblem) : Exception(problem.name)
 
+internal fun validGenerationCost(cost: BigDecimal) = cost.signum() >= 0 && cost.precision() <= 32 && cost.scale() in -18..18
+
 /** The complete personal-data contract at the provider boundary. Never carries local history. */
 data class GenerationInput(val kind: GenerationKind, val request: String, val summary: String)
 data class SuggestedInterpretation(val field: ProfileField, val text: String)
@@ -71,18 +73,19 @@ class ProfileConversations(private val store: ConversationStore, private val pro
     suspend fun current() = store.current()
 
     suspend fun start(title: String): String? = policy.run(null) {
+        lastProblem = null
         try {
             val id = UUID.randomUUID().toString()
             store.transaction { store.putConversation(ProfileConversation(id, title.ifBlank { "Conversa" })) }
             id
         } catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Exception) { null }
+        catch (_: Exception) { lastProblem = GenerationProblem.STORAGE; null }
     }
 
     fun discardPreview() { pending = null }
 
     suspend fun configureCostLimit(limit: BigDecimal?): GenerationResult {
-        if (limit != null && !validCost(limit)) return GenerationResult.Invalid
+        if (limit != null && !validGenerationCost(limit)) return GenerationResult.Invalid
         return mutate { discardPreview(); store.putCostLimit(limit); GenerationResult.Saved }
     }
 
@@ -130,7 +133,7 @@ class ProfileConversations(private val store: ConversationStore, private val pro
         if (request.isBlank() || request.length > 8_000 || summary.length > 8_000 ||
             kind == GenerationKind.ANALYSIS && conversationId != null ||
             kind == GenerationKind.CONVERSATION && workspace.conversations.none { it.id == conversationId && !it.paused }) null
-        else GenerationPreview(UUID.randomUUID().toString(), input, conversationId, provider.estimate(input)?.takeIf(::validCost), workspace.costLimit)
+        else GenerationPreview(UUID.randomUUID().toString(), input, conversationId, provider.estimate(input)?.takeIf(::validGenerationCost), workspace.costLimit)
             .also { pending = it }
     }
 
@@ -158,7 +161,7 @@ class ProfileConversations(private val store: ConversationStore, private val pro
                 val source = if (preview.input.kind == GenerationKind.ANALYSIS) "Análise ${workspace.analyses.size + 1}"
                     else "Conversa: ${workspace.conversations.first { it.id == preview.conversationId }.title}"
                 val candidates = reply.interpretations.distinctBy { key(it.field, it.text) }.filter { suggestion ->
-                    workspace.profile.inferences.none { it.state == InferenceState.REFUSED && matches(it, suggestion) }
+                    workspace.profile.inferences.none { it.state == InferenceState.REFUSED && matchesText(it, suggestion.text) }
                 }
                 candidates.forEach { suggestion ->
                     if (workspace.profile.inferences.none { matches(it, suggestion) })
@@ -185,12 +188,13 @@ class ProfileConversations(private val store: ConversationStore, private val pro
     }
 
     private fun matches(inference: ProfileInference, suggestion: SuggestedInterpretation): Boolean =
-        key(inference.field, inference.originalText) == key(suggestion.field, suggestion.text) ||
-            key(inference.field, inference.text) == key(suggestion.field, suggestion.text)
+        inference.field == suggestion.field && matchesText(inference, suggestion.text)
 
-    private fun key(field: ProfileField, text: String): Pair<ProfileField, String> = field to
-        Normalizer.normalize(text, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+    private fun matchesText(inference: ProfileInference, text: String): Boolean =
+        normalize(inference.originalText) == normalize(text) || normalize(inference.text) == normalize(text)
+
+    private fun key(field: ProfileField, text: String): Pair<ProfileField, String> = field to normalize(text)
+
+    private fun normalize(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
             .lowercase(Locale.ROOT).replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
-
-    private fun validCost(cost: BigDecimal) = cost.signum() >= 0 && cost.precision() <= 32 && cost.scale() in -18..18
 }

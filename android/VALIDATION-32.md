@@ -10,7 +10,7 @@ Escrever pedido e Solicitar nova análise abrem rascunhos. O resumo inicial vem 
 
 `GenerationInput` limita a fronteira externa a finalidade, pedido atual e resumo autorizado. O adaptador acrescenta instruções fixas públicas, sem dados pessoais adicionais. Histórico local, `previous_response_id`, conversa remota, EPUB/PDF, trechos, avaliações e ferramentas não são anexados. A interface avisa o leitor para não inserir esse material manualmente nos campos livres; o aplicativo não classifica semanticamente texto digitado.
 
-Cada resposta é dado não confiável: mensagem literal e até vinte interpretações tipadas, nunca comandos. As propostas ficam separadas das declarações, sem efeito no perfil efetivo até a revisão explícita. Aceitar/corrigir preserva origem e redação original; recusar grava estado persistente. `ReaderProfile.effective()` conserva a prevalência integral da declaração em cada campo. Recusas são comparadas por campo e texto original/corrigido normalizado (caixa, acentos, pontuação e espaços); não se presume equivalência semântica entre paráfrases. Itens já aceitos não voltam a pendentes. Nova análise é sempre explícita, preserva a anterior e apresenta propostas novas/ausentes, além dos dois textos de análise. Diferenças não revogam preferências aceitas automaticamente.
+Cada resposta é dado não confiável: mensagem literal e até vinte interpretações tipadas, nunca comandos. As propostas ficam separadas das declarações, sem efeito no perfil efetivo até a revisão explícita. Aceitar/corrigir preserva origem e redação original; recusar grava estado persistente. `ReaderProfile.effective()` conserva a prevalência integral da declaração em cada campo. Recusas são comparadas pelo texto original/corrigido normalizado, independentemente do campo escolhido pelo modelo (caixa, acentos, pontuação e espaços); não se presume equivalência semântica entre paráfrases. Itens já aceitos não voltam a pendentes. Nova análise é sempre explícita, preserva a anterior e apresenta propostas novas/ausentes, além dos dois textos de análise. Diferenças não revogam preferências aceitas automaticamente.
 
 `Profiles.restart` continua removendo somente declarações e inferências não recusadas; não chama IA e preserva acervo, avaliações, contextos, conversas e registros de análise. Revisão de uma inferência removida é rejeitada, sem recriá-la.
 
@@ -47,6 +47,14 @@ $env:ANDROID_HOME = 'C:\Users\rhlam\AppData\Local\Android\Sdk'
 
 A suíte Android pode rodar por `connectedDebugAndroidTest`. Para conservar capturas `files/qa`, instalar os dois APKs com `adb install -r` e executar `adb shell am instrument -w br.com.voxlibris.test/androidx.test.runner.AndroidJUnitRunner`, conforme o README. O Gradle pode remover os arquivos do aplicativo ao finalizar a instrumentação. Reabertura Room e restauração de composição não comprovam reinício de processo ou aceite físico.
 
+Checks após as correções da revisão em 26/10/2026: 52 testes unitários passaram; `lintDebug` sem erros, com 11 avisos; APK de desenvolvimento e APK instrumentado compilados. O teste que reapresentava recusa em outro campo falhou antes da correção e passou depois. Varredura dos novos arquivos de produção sem logs de conteúdo/credenciais nem marcadores de chave privada/token real. Consulta [OSV querybatch](https://google.github.io/osv.dev/post-v1-querybatch/) das 105 coordenadas Maven únicas resolvidas em `debugRuntimeClasspath`: nenhuma vulnerabilidade conhecida retornada; a cobertura do catálogo não garante ausência de vulnerabilidades. Nenhuma dependência foi adicionada ou atualizada.
+
+Suíte Android completa final: **49/49 passaram** no emulador API 36, em 167,955 segundos, por instrumentação direta. Na primeira execução completa, dois percursos preexistentes de `ProfilesUiTest` falharam (mensagem de erro não localizada e timeout ao fechar contexto); ambos passaram isoladamente e na execução completa final. Não foi alterada a implementação de salvamento de perfil/contexto nem esses testes para mascarar as falhas. Essa variação deve permanecer visível como limite de estabilidade do ensaio. Uma tentativa intermediária de iniciar a instrumentação não anexou o processo, sem executar testes; encerrar os processos de teste e reiniciar a instrumentação resolveu o impedimento.
+
+Evidências locais geradas em `build/validation32-dependencies.txt`, `build/osv32.json` e `build/qa32/interpretacoes-*.png`; arquivos gerados não são versionados. As quatro capturas de prévia/revisão nos temas Papel/Noturno, fonte 130%, foram inspecionadas sem cortes de texto ou controles inacessíveis.
+
+O log da suíte Android final está em `build/instrumentation32-final.txt`. Não houve inferência, credencial pessoal ou consumo real em nenhuma execução.
+
 ## Aceite físico no S24 FE Android 16 — pendente
 
 Atualizar com a assinatura existente, sem desinstalar. Sem rede/conta: abrir Perfil, pular conversa, criar/pausar/retomar/apagar conversas e configurar limite; conferir avaliações e acervo preservados. Em ambos os temas com fonte ampliada e teclado, editar pedido/resumo, cancelar ou voltar descartando rascunho e conferir que nenhuma transmissão ocorre. Reiniciar o app entre alterações confirmadas e conferir os dados.
@@ -55,4 +63,18 @@ Somente em ensaio explicitamente autorizado de inferência, dados pessoais e con
 
 ## Revisão
 
-A revisão em dois eixos da skill `code-review` nesta execução será registrada após os checks. Ela não substitui a auditoria em nova thread independente exigida antes de PR. Nenhum PR, merge, envio remoto, inferência real ou gasto está incluído nesta entrega.
+Revisão interna pela skill `code-review`, com dois agentes em paralelo sobre `0e618e8...2beb81b`. A correção dos achados foi realizada e verificada pelo implementador, sem nova revisão externa. Esta execução não substitui a auditoria em nova thread independente exigida antes de PR. Nenhum PR, merge, envio remoto, inferência real ou gasto está incluído nesta entrega.
+
+## Standards
+
+Zero violações documentadas; um julgamento opcional, sem bloqueantes ou recomendados. Duplicated Code: `ConversationViewModel.saveCost` repetia a política de precisão/escala de `ProfileConversations.configureCostLimit`. O revisor observou risco de divergência futura, sem defeito funcional demonstrado, e sugeriu compartilhar o predicado conservando parsing/mensagem na interface.
+
+Destinação: resolvido nesta implementação. `validGenerationCost` é o predicado único, usado pela configuração, pela estimativa e pela interface. Parsing e apresentação continuam na interface; os testes permanecem pelos casos de uso públicos.
+
+## Spec
+
+Um achado recomendado, sem outros desvios demonstráveis: a #32 exige “recusa persiste, impedindo reapresentação automática”, mas a comparação incluía o campo. Após recusar THEMES/“Ficção científica”, uma nova resposta INTERESTS/“Ficção científica” criaria proposta pendente idêntica. O revisor recomendou tornar a identidade da recusa independente da classificação do modelo e cobrir o caso determinístico.
+
+Destinação: corrigido. Recusa compara texto original/corrigido normalizado, sem depender do campo. Aceitos continuam deduplicados por campo e texto. A regressão de caso de uso foi reproduzida falhando antes da correção e passou depois; a verificação Room também exercita mudança de campo após uma recusa. Não se presume identificação semântica de paráfrases.
+
+Resultado dos eixos: Standards, um opcional resolvido; Spec, um recomendado corrigido. Nenhum bloqueante identificado. A auditoria independente futura deve conferir o diff final, incluindo essas correções.

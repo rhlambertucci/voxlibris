@@ -112,7 +112,7 @@ class ConversationViewModel(private val conversations: ProfileConversations, pri
     fun saveCost() {
         val text = state.value.costDraft.trim()
         val limit = if (text.isEmpty()) null else text.replace(',', '.').toBigDecimalOrNull()
-        if (text.isNotEmpty() && (limit == null || limit < BigDecimal.ZERO || text.length > 32 || limit.precision() > 32 || limit.scale() !in -18..18)) {
+        if (text.isNotEmpty() && (limit == null || !validGenerationCost(limit) || text.length > 32)) {
             mutable.update { it.copy(error = "Informe um valor em US$ maior ou igual a zero, ou deixe vazio para remover o limite.") }
             return
         }

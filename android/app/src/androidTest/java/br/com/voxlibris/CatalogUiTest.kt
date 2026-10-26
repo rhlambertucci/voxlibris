@@ -73,7 +73,7 @@ class CatalogUiTest {
         compose.onNodeWithText("Bibliotecas: Romances").performScrollTo().assertExists()
         compose.onNodeWithContentDescription("Voltar").performClick()
         compose.onNodeWithText("Perfil").performClick()
-        compose.onNodeWithText("Noturno").performClick()
+        compose.onNodeWithText("Noturno").performScrollTo().performClick()
         settle()
         compose.onNodeWithText("Acervo").performClick()
         compose.onNodeWithTag("catalog-list").performScrollToNode(hasText("Romances"))
@@ -143,7 +143,7 @@ class CatalogUiTest {
         compose.onNodeWithContentDescription("Voltar").performClick()
         compose.onNodeWithText("Todos os livros · 1").assertExists()
         compose.onNodeWithText("Perfil").performClick()
-        compose.onNodeWithText("Noturno").performClick()
+        compose.onNodeWithText("Noturno").performScrollTo().performClick()
         compose.waitUntil(10_000) { model.state.value.night && !model.state.value.busy }
         compose.onNodeWithText("Noturno").assertIsSelected()
         capture("noturno-perfil.png")

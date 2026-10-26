@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.voxlibris.catalog.*
 import br.com.voxlibris.data.*
+import br.com.voxlibris.profile.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -40,7 +41,15 @@ data class CatalogState(
     val bibliographicSearch: BibliographicSearch? = null,
     val previewing: Boolean = false,
     val bibliographicPreview: BibliographicPreview? = null,
+    val profile: ReaderProfile = ReaderProfile(),
+    val profileDraft: DeclaredPreferences? = null,
+    val contextDraft: ContextDraft? = null,
+    val requestContext: String = "",
+    val libraryContext: String = "",
+    val restartProfile: Boolean = false,
 )
+
+data class ContextDraft(val scope: ContextScope, val text: String)
 
 class CatalogViewModel @JvmOverloads constructor(
     application: Application,
@@ -51,6 +60,7 @@ class CatalogViewModel @JvmOverloads constructor(
     private val libraries = Libraries(RoomLibraryStore(database))
     private val readings = Readings(RoomReadingStore(database))
     private val ratings = Ratings(RoomRatingStore(database))
+    private val profiles = Profiles(RoomProfileStore(database))
     private val mutable = MutableStateFlow(CatalogState())
     val state: StateFlow<CatalogState> = mutable.asStateFlow()
     private val bibliography = Bibliography(bibliographicProvider)
@@ -83,9 +93,69 @@ class CatalogViewModel @JvmOverloads constructor(
         val night = catalog.night()
         val readingHistory = current.selected?.let { readings.history(it.id) } ?: ReadingHistory()
         val rating = current.selected?.let { ratings.current(it.id) } ?: Rating()
+        val profile = profiles.current()
+        val requestContext = profiles.context(ContextScope.Request)
+        val libraryContext = collectionId?.let { profiles.context(ContextScope.Library(it)) }.orEmpty()
         mutable.update { it.copy(books = books, libraries = collections, collectionId = collectionId,
             collectionBooks = collectionBooks, bookLibraries = bookLibraries, readingHistory = readingHistory,
-            rating = rating, night = night, loading = false, loadError = null) }
+            rating = rating, night = night, loading = false, loadError = null,
+            profile = profile, requestContext = requestContext, libraryContext = libraryContext) }
+    }
+
+    fun editProfile() {
+        if (state.value.busy || state.value.loading || state.value.loadError != null) return
+        mutable.update { it.copy(profileDraft = it.profile.declared, error = null) }
+    }
+    fun changeProfile(draft: DeclaredPreferences) {
+        if (!state.value.busy) mutable.update { it.copy(profileDraft = draft, error = null) }
+    }
+    fun editContext(scope: ContextScope) {
+        val current = state.value
+        if (current.busy || current.loading || current.loadError != null) return
+        if (scope is ContextScope.Library && scope.id != current.collectionId) return
+        mutable.update { it.copy(contextDraft = ContextDraft(scope,
+            if (scope == ContextScope.Request) current.requestContext else current.libraryContext), error = null) }
+    }
+    fun changeContext(text: String) {
+        if (!state.value.busy) mutable.update { it.copy(contextDraft = it.contextDraft?.copy(text = text), error = null) }
+    }
+    fun confirmRestartProfile(show: Boolean) {
+        if (!state.value.busy && !state.value.loading && state.value.loadError == null)
+            mutable.update { it.copy(restartProfile = show, error = null) }
+    }
+    fun saveProfile() {
+        val draft = state.value.profileDraft ?: return
+        profileMutation { profiles.save(draft) }
+    }
+    fun saveContext() {
+        val draft = state.value.contextDraft ?: return
+        profileMutation { profiles.saveContext(draft.scope, draft.text) }
+    }
+    fun restartProfile() {
+        if (!state.value.restartProfile) return
+        profileMutation { profiles.restart(confirmed = true) }
+    }
+    private fun profileMutation(action: suspend () -> ProfileResult) {
+        if (state.value.busy || state.value.loading) return
+        mutable.update { it.copy(busy = true, error = null) }
+        viewModelScope.launch {
+            when (action()) {
+                ProfileResult.Saved -> {
+                    mutable.update { it.copy(profileDraft = null, contextDraft = null, restartProfile = false) }
+                    try { refresh() }
+                    catch (cancelled: CancellationException) { throw cancelled }
+                    catch (_: Exception) { mutable.update { it.copy(loading = false,
+                        loadError = "Alteração salva. Não foi possível atualizar a tela. Toque em Tentar abrir acervo novamente.") } }
+                    mutable.update { it.copy(busy = false) }
+                }
+                ProfileResult.MissingLibrary -> mutable.update { it.copy(busy = false,
+                    error = "Esta biblioteca não está disponível. Cancele e abra o acervo novamente.") }
+                ProfileResult.ConfirmationRequired -> mutable.update { it.copy(busy = false,
+                    error = "Confirme a decisão de recomeçar o perfil para continuar.") }
+                ProfileResult.Failed -> mutable.update { it.copy(busy = false,
+                    error = "Não foi possível salvar. Libere espaço e tente novamente. Suas alterações continuam aqui.") }
+            }
+        }
     }
 
     fun collection(id: String?) {
@@ -148,7 +218,7 @@ class CatalogViewModel @JvmOverloads constructor(
     }
 
     fun navigate(page: String) {
-        if (state.value.busy || state.value.loading) return
+        if (state.value.busy || state.value.loading || state.value.profileDraft != null || state.value.contextDraft != null) return
         mutable.update { it.copy(page = page, selected = null, error = null, libraryDraft = null, membershipDraft = null, readingDraft = null, ratingDraft = null) }
     }
     fun open(book: Book) {
@@ -244,6 +314,8 @@ class CatalogViewModel @JvmOverloads constructor(
         if (state.value.draft != null) stopBibliography()
         mutable.update {
             when {
+                it.profileDraft != null -> it.copy(profileDraft = null, error = null)
+                it.contextDraft != null -> it.copy(contextDraft = null, error = null)
                 it.ratingDraft != null -> it.copy(ratingDraft = null, error = null)
                 it.readingDraft != null -> it.copy(readingDraft = null, error = null)
                 it.membershipDraft != null -> it.copy(membershipDraft = null, error = null)

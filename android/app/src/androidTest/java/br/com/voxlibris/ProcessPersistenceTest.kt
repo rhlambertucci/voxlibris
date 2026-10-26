@@ -20,6 +20,13 @@ class ProcessPersistenceTest {
             if (phase != "read") {
                 val saved = Catalog(RoomBookStore(database)).save(BookDraft(title = "Persistência entre processos", author = "Autora de teste"))
                 assertTrue(saved is SaveResult.Saved)
+                val libraries = Libraries(RoomLibraryStore(database))
+                val kept = (libraries.save("Mantida") as LibraryResult.Saved).library
+                val deleted = (libraries.save("Excluída") as LibraryResult.Saved).library
+                val withoutCollection = Catalog(RoomBookStore(database)).save(BookDraft(title = "Sem coleção")) as SaveResult.Saved
+                libraries.setMemberships((saved as SaveResult.Saved).book.id, setOf(kept.id, deleted.id))
+                libraries.setMemberships(withoutCollection.book.id, setOf(deleted.id))
+                assertEquals(LibraryResult.Changed, libraries.delete(deleted.id))
                 database.catalogDao().settings(SettingsRow(night = true))
             }
             if (phase == "both") {
@@ -28,10 +35,17 @@ class ProcessPersistenceTest {
             }
             if (phase != "write") {
                 val catalog = Catalog(RoomBookStore(database))
-                val book = catalog.books().single()
+                val book = catalog.books().single { it.title == "Persistência entre processos" }
                 assertEquals("Persistência entre processos", catalog.book(book.id)!!.title)
                 assertEquals("Autora de teste", book.author)
                 assertTrue(database.catalogDao().settings()!!.night)
+                val libraries = Libraries(RoomLibraryStore(database))
+                val kept = libraries.collections().single()
+                assertEquals("Mantida", kept.name)
+                assertEquals(listOf(book.id), libraries.books(kept.id).map { it.id })
+                assertEquals(listOf(kept), libraries.forBook(book.id))
+                val withoutCollection = catalog.books().single { it.title == "Sem coleção" }
+                assertTrue(libraries.forBook(withoutCollection.id).isEmpty())
             }
         } finally {
             database.close()

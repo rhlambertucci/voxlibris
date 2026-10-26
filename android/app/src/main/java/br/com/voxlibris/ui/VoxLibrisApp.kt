@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.core.view.WindowCompat
 import android.app.Activity
 import androidx.compose.ui.semantics.*
@@ -96,7 +97,7 @@ fun VoxLibrisApp(model: CatalogViewModel) {
     }
     MaterialTheme(colorScheme = if (state.night) Night else Paper, typography = AppTypography) {
         BackHandler(enabled = state.draft != null || state.selected != null || state.page != "Início") {
-            if (!state.busy) back()
+            if (!state.busy && !state.loading) back()
         }
         val root = state.draft == null && state.selected == null
         BoxWithConstraints {
@@ -104,7 +105,7 @@ fun VoxLibrisApp(model: CatalogViewModel) {
             Row(Modifier.fillMaxSize()) {
                 if (root && rail) NavigationRail {
                     Destinations.forEach { (label, icon) ->
-                        NavigationRailItem(selected = state.page == label, onClick = { model.navigate(label) },
+                        NavigationRailItem(selected = state.page == label, onClick = { model.navigate(label) }, enabled = !state.busy && !state.loading,
                             icon = { Icon(icon, null) }, label = { Text(label) })
                     }
                 }
@@ -115,7 +116,7 @@ fun VoxLibrisApp(model: CatalogViewModel) {
                                 state.selected != null -> "Detalhes do livro"
                                 else -> state.page }, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }, navigationIcon = {
-                            if (!root) IconButton(onClick = ::back, enabled = !state.busy) {
+                            if (!root) IconButton(onClick = ::back, enabled = !state.busy && !state.loading) {
                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar")
                             }
                         })
@@ -123,7 +124,7 @@ fun VoxLibrisApp(model: CatalogViewModel) {
                     bottomBar = {
                         if (root && !rail) NavigationBar {
                             Destinations.forEach { (label, icon) ->
-                                NavigationBarItem(selected = state.page == label, onClick = { model.navigate(label) },
+                                NavigationBarItem(selected = state.page == label, onClick = { model.navigate(label) }, enabled = !state.busy && !state.loading,
                                     icon = { Icon(icon, null) }, label = { Text(label) })
                             }
                         }
@@ -136,17 +137,18 @@ fun VoxLibrisApp(model: CatalogViewModel) {
                     Column(Modifier.fillMaxSize().padding(insets).imePadding()) {
                         if (state.loadError != null) ErrorMessage(state.loadError!!)
                         if (state.error != null) ErrorMessage(state.error!!)
+                        if (state.busy && state.draft == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                         when {
                             state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 CircularProgressIndicator(Modifier.semantics { contentDescription = "Abrindo acervo" })
                             }
                             state.draft != null -> BookForm(state, model)
-                            state.selected != null -> BookDetails(state.selected!!, onEdit = { model.edit(state.selected) })
                             state.loadError != null && state.page != "Perfil" ->
                                 TextButton(onClick = model::reload, modifier = Modifier.padding(16.dp)) { Text("Tentar abrir acervo novamente") }
+                            state.selected != null -> BookDetails(state, model)
                             else -> when (state.page) {
                                 "Início" -> Home(state.books.size, onCatalog = { model.navigate("Acervo") }, onAdd = { model.edit() })
-                                "Acervo" -> CatalogList(state.books, model::open)
+                                "Acervo" -> CatalogList(state, model)
                                 "Descobrir" -> EmptyPage("Novas leituras, no seu tempo", "As recomendações ainda não estão disponíveis nesta versão. Seu acervo continua acessível sem internet ou conta.", Icons.Default.Search) {
                                     OutlinedButton(onClick = { model.navigate("Acervo") }) { Text("Ver meu acervo") }
                                 }
@@ -157,6 +159,16 @@ fun VoxLibrisApp(model: CatalogViewModel) {
                 }
             }
         }
+        if (state.deleteLibraryId != null) AlertDialog(
+            onDismissRequest = { model.confirmDeleteLibrary(null) },
+            title = { Text("Excluir coleção?") },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val library = state.libraries.firstOrNull { it.id == state.deleteLibraryId }
+                Text("Excluir a biblioteca ‘${library?.name.orEmpty()}’ remove a coleção e suas associações. Os livros e seus dados permanecem em Todos os livros. Excluir livro do acervo é uma ação diferente.")
+                state.error?.let { ErrorMessage(it) }
+            } },
+            confirmButton = { TextButton(onClick = model::deleteLibrary, enabled = !state.busy) { Text("Excluir somente a coleção") } },
+            dismissButton = { TextButton(onClick = { model.confirmDeleteLibrary(null) }, enabled = !state.busy) { Text("Cancelar") } })
         if (confirmLeave) AlertDialog(onDismissRequest = { confirmLeave = false },
             title = { Text("Sair do cadastro?") }, text = { Text("As alterações ainda não foram salvas.") },
             confirmButton = { TextButton(onClick = { confirmLeave = false; model.back() }) { Text("Descartar alterações") } },
@@ -199,13 +211,45 @@ private fun Home(count: Int, onCatalog: () -> Unit, onAdd: () -> Unit) {
 }
 
 @Composable
-private fun CatalogList(books: List<Book>, onOpen: (Book) -> Unit) {
-    if (books.isEmpty()) {
-        EmptyPage("Um lugar para seus livros", "Seu acervo está vazio. Use Cadastrar livro para começar. Livros sem biblioteca ou arquivo também fazem parte do acervo.", Icons.Default.List)
-    } else LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 100.dp)) {
-        item { Text("Todos os livros · ${books.size}", Modifier.padding(vertical = 12.dp), style = MaterialTheme.typography.titleMedium) }
+private fun CatalogList(state: CatalogState, model: CatalogViewModel) {
+    val collection = state.libraries.firstOrNull { it.id == state.collectionId }
+    val books = if (collection == null) state.books else state.collectionBooks
+    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 100.dp),
+        modifier = Modifier.testTag("catalog-list")) {
+        item {
+            Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Bibliotecas", style = MaterialTheme.typography.headlineMedium)
+                Text("Coleções temáticas dos seus livros. Um livro pode estar em várias bibliotecas ou em nenhuma.")
+                OutlinedButton(onClick = { model.editLibrary() }, enabled = !state.busy) { Text("Nova biblioteca") }
+                TextButton(onClick = { model.collection(null) }, enabled = !state.busy) { Text("Ver todos os livros") }
+            }
+        }
+        if (state.libraryDraft != null) item { LibraryForm(state, model) }
+        items(state.libraries, key = { "library-${it.id}" }) { library ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                .selectable(selected = library.id == state.collectionId, enabled = !state.busy,
+                    role = Role.RadioButton, onClick = { model.collection(library.id) }),
+                verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = library.id == state.collectionId, onClick = null, enabled = !state.busy)
+                Text(library.name, Modifier.weight(1f).padding(vertical = 12.dp))
+            }
+        }
+        if (collection != null) item {
+            Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { model.editLibrary(collection) }, enabled = !state.busy) { Text("Renomear biblioteca") }
+                TextButton(onClick = { model.confirmDeleteLibrary(collection.id) }, enabled = !state.busy) { Text("Excluir coleção") }
+                Text("Retirar da coleção preserva o livro. Para escolher associações, abra os detalhes do livro.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        item {
+            HorizontalDivider()
+            Text("${collection?.name ?: "Todos os livros"} · ${books.size}", Modifier.padding(vertical = 16.dp), style = MaterialTheme.typography.titleLarge)
+            if (books.isEmpty()) Text(if (collection == null) "Seu acervo está vazio. Use Cadastrar livro para começar. Livros sem biblioteca ou arquivo também fazem parte do acervo."
+                else "Esta biblioteca está vazia. Abra um livro em Todos os livros e escolha Organizar em bibliotecas.", Modifier.padding(bottom = 16.dp))
+        }
         items(books, key = { it.id }) { book ->
-            Row(Modifier.fillMaxWidth().clickable(onClickLabel = "Abrir detalhes de ${book.title}") { onOpen(book) }
+            Row(Modifier.fillMaxWidth().clickable(enabled = !state.busy, onClickLabel = "Abrir detalhes de ${book.title}") { model.open(book) }
                 .padding(vertical = 16.dp).semantics(mergeDescendants = true) {},
                 horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Cover(book.metadata.cover, Modifier.size(48.dp, 68.dp))
@@ -230,12 +274,14 @@ private fun Cover(bytes: ByteArray?, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun BookDetails(book: Book, onEdit: () -> Unit) {
+private fun BookDetails(state: CatalogState, model: CatalogViewModel) {
+    val book = state.selected!!
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Cover(book.metadata.cover, Modifier.size(100.dp, 144.dp))
         Text(book.title, style = MaterialTheme.typography.headlineLarge)
         Text(book.author ?: "Autor desconhecido", style = MaterialTheme.typography.titleMedium)
-        OutlinedButton(onClick = onEdit) { Icon(Icons.Default.Edit, null); Spacer(Modifier.width(8.dp)); Text("Editar livro") }
+        OutlinedButton(onClick = { model.edit(book) }, enabled = !state.busy && state.membershipDraft == null) { Icon(Icons.Default.Edit, null); Spacer(Modifier.width(8.dp)); Text("Editar livro") }
+        BookLibraries(state, model)
         HorizontalDivider()
         Text("Sem narração", style = MaterialTheme.typography.titleLarge)
         Text("Este livro não tem arquivo. O cadastro é válido; adicionar arquivos e ouvir narração ainda não está disponível nesta versão.")

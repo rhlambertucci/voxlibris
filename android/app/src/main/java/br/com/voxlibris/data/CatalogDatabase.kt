@@ -16,9 +16,10 @@ data class BookRow(
     val year: String,
     val isbn: String,
     @ColumnInfo(typeAffinity = ColumnInfo.BLOB) val cover: ByteArray?,
+    @ColumnInfo(defaultValue = "''") val bibliographicSource: String = "",
 ) {
     fun toBook() = Book(id, title, author,
-        BookDraft(title, author.orEmpty(), synopsis, genre, language, publisher, year, isbn, cover))
+        BookDraft(title, author.orEmpty(), synopsis, genre, language, publisher, year, isbn, cover, bibliographicSource))
 }
 
 @Entity(tableName = "settings")
@@ -38,8 +39,9 @@ interface CatalogDao {
 
 @Database(entities = [BookRow::class, SettingsRow::class, LibraryRow::class, MembershipRow::class,
     ReadingStateRow::class, ReadingRow::class, RatingRow::class],
-    version = 4, exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)])
+    version = 5, exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5)])
 abstract class CatalogDatabase : RoomDatabase() {
     abstract fun catalogDao(): CatalogDao
     abstract fun libraryDao(): LibraryDao
@@ -60,7 +62,7 @@ class RoomBookStore(private val database: CatalogDatabase) : BookStore {
     override suspend fun put(book: Book) {
         val draft = book.metadata
         dao.put(BookRow(book.id, book.title, book.author, draft.synopsis, draft.genre,
-            draft.language, draft.publisher, draft.year, draft.isbn, draft.cover))
+            draft.language, draft.publisher, draft.year, draft.isbn, draft.cover, draft.bibliographicSource))
     }
     override suspend fun <T> transaction(block: suspend () -> T): T = database.withTransaction { block() }
 }

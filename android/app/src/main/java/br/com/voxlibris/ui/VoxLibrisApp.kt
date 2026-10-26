@@ -267,7 +267,7 @@ private fun CatalogList(state: CatalogState, model: CatalogViewModel) {
 }
 
 @Composable
-private fun Cover(bytes: ByteArray?, modifier: Modifier = Modifier) {
+internal fun Cover(bytes: ByteArray?, modifier: Modifier = Modifier) {
     val bitmap = remember(bytes) { bytes?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() } }
     if (bitmap != null) Image(bitmap, "Capa do livro", modifier, contentScale = ContentScale.Fit)
     else Surface(modifier, color = MaterialTheme.colorScheme.surfaceVariant) {
@@ -294,7 +294,8 @@ private fun BookDetails(state: CatalogState, model: CatalogViewModel) {
         Text("Edições e traduções pertencem à mesma obra. Você pode corrigir os dados neste cadastro.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         val draft = book.metadata
         listOf("Sinopse" to draft.synopsis, "Gênero" to draft.genre, "Idioma" to draft.language,
-            "Editora" to draft.publisher, "Ano" to draft.year, "ISBN" to draft.isbn).forEach { (label, value) ->
+            "Editora" to draft.publisher, "Ano" to draft.year, "ISBN" to draft.isbn,
+            "Fonte bibliográfica escolhida" to draft.bibliographicSource).forEach { (label, value) ->
             if (value.isNotBlank()) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(value, style = MaterialTheme.typography.bodyLarge)
@@ -316,8 +317,9 @@ private fun BookForm(state: CatalogState, model: CatalogViewModel) {
             label = { Text("Título (obrigatório)") }, isError = state.invalidField == "title",
             modifier = Modifier.fillMaxWidth().focusRequester(titleFocus), enabled = !state.busy)
         DraftField("Autoria (ou deixe desconhecida)", draft.author, state.busy) { model.change(draft.copy(author = it)) }
+        BibliographicControls(state, model)
         Cover(draft.cover, Modifier.size(80.dp, 110.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { coverPicker.launch("image/*") }, enabled = !state.busy) { Text("Escolher capa") }
             if (draft.cover != null) TextButton(onClick = { model.change(draft.copy(cover = null)) }, enabled = !state.busy) { Text("Remover capa") }
         }
@@ -359,6 +361,6 @@ private fun Profile(state: CatalogState, onTheme: (Boolean) -> Unit) {
         }
         HorizontalDivider()
         Text("Perfil de leitura", style = MaterialTheme.typography.titleLarge)
-        Text("Interesses e conversa com IA ainda não estão disponíveis. Nenhuma informação do seu acervo é enviada nesta versão.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Interesses e conversa com IA ainda não estão disponíveis. No cadastro, sugestões online enviam somente os termos bibliográficos ao Open Library e podem ser desligadas.", color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

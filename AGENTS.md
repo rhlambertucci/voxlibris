@@ -67,3 +67,11 @@ Estes caminhos são locais e não estão versionados:
 - `CORTEX_v4.9.md` e `MODELOS.md`: documentos de coordenação e de modelos.
 - `Livros/`: material de leitura usado como referência, não é insumo de build.
 - `prototypes/`: protótipos exploratórios; o aplicativo não depende deles e o check de escopo os protege.
+
+## Proteção da branch principal — obrigatória para agentes executores
+
+Antes de editar código, executar migrações ou fazer commits, confira a raiz do repositório, o worktree atual, a branch ativa e a existência de alterações pendentes (`git status`). Uma tarefa de implementação com Issue deve usar uma branch própria, correspondente ao ticket, criada a partir da base aprovada. A branch `master` é protegida para fins do fluxo de desenvolvimento: **não altere código nem registre commits diretamente nela**, salvo autorização excepcional e explícita do usuário para a tarefa específica.
+
+Se o ambiente estiver em `master`, em branch de outro ticket ou em worktree inesperado, **não comece a implementação**. Preserve o estado existente e solicite a correção da configuração ou orientação antes de prosseguir; não troque de branch em árvore com alterações alheias. Não use `reset --hard`, `git clean`, exclusão de worktrees, force-push ou descarte de trabalho como correção automática.
+
+Esta checagem ocorre no início de cada ticket e quando o worktree for trocado; não precisa ser repetida a cada ferramenta. Mantenha as orientações de modelo, thread e coordenação fora dos prompts operacionais.

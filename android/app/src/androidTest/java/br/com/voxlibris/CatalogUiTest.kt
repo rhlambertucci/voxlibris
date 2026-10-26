@@ -4,6 +4,7 @@ import android.app.Application
 import android.graphics.Bitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.test.platform.app.InstrumentationRegistry
 import br.com.voxlibris.data.CatalogDatabase
 import br.com.voxlibris.catalog.*
@@ -115,6 +116,7 @@ class CatalogUiTest {
         compose.waitUntil(10_000) { !model.state.value.loading }
         compose.onNodeWithText("Cadastrar primeiro livro").performClick()
         compose.onNodeWithText("Salvar livro").performScrollTo().performClick()
+        compose.waitUntil(10_000) { model.state.value.invalidField == "title" && !model.state.value.busy }
         compose.onNodeWithText("Título (obrigatório)").assertIsFocused()
         compose.onNodeWithText("Título (obrigatório)").performTextInput("Livro de teste offline")
         compose.onNodeWithText("Sinopse (opcional)").performScrollTo().performTextInput("Uma sinopse de teste.")
@@ -141,7 +143,9 @@ class CatalogUiTest {
         compose.onNodeWithText("Livro corrigido").performClick()
         compose.onNodeWithText("Editar livro").performScrollTo().performClick()
         compose.onNodeWithText("Título (obrigatório)").performTextClearance()
-        compose.onNodeWithText("Salvar livro").performScrollTo().performClick()
+        compose.onNodeWithText("Título (obrigatório)").assertTextEquals("Título (obrigatório)", "")
+        compose.onNodeWithText("Salvar livro").performScrollTo().performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.waitUntil(10_000) { model.state.value.invalidField == "title" && !model.state.value.busy }
         compose.onNodeWithText("Título (obrigatório)").assertIsFocused()
         compose.onNodeWithText("Informe o título para salvar.").assertExists()
         compose.onNodeWithContentDescription("Voltar").performClick()

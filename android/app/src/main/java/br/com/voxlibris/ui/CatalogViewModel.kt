@@ -33,6 +33,8 @@ data class CatalogState(
     val error: String? = null,
     val invalidField: String? = null,
     val duplicates: List<Book> = emptyList(),
+    val readingHistory: ReadingHistory = ReadingHistory(),
+    val readingDraft: ReadingDraft? = null,
 )
 
 class CatalogViewModel @JvmOverloads constructor(
@@ -41,6 +43,7 @@ class CatalogViewModel @JvmOverloads constructor(
 ) : AndroidViewModel(application) {
     private val catalog = Catalog(RoomBookStore(database))
     private val libraries = Libraries(RoomLibraryStore(database))
+    private val readings = Readings(RoomReadingStore(database))
     private val mutable = MutableStateFlow(CatalogState())
     val state: StateFlow<CatalogState> = mutable.asStateFlow()
 
@@ -66,8 +69,10 @@ class CatalogViewModel @JvmOverloads constructor(
         val collectionBooks = collectionId?.let { libraries.books(it) }.orEmpty()
         val bookLibraries = current.selected?.let { libraries.forBook(it.id) }.orEmpty()
         val night = catalog.night()
+        val readingHistory = current.selected?.let { readings.history(it.id) } ?: ReadingHistory()
         mutable.update { it.copy(books = books, libraries = collections, collectionId = collectionId,
-            collectionBooks = collectionBooks, bookLibraries = bookLibraries, night = night, loading = false, loadError = null) }
+            collectionBooks = collectionBooks, bookLibraries = bookLibraries, readingHistory = readingHistory,
+            night = night, loading = false, loadError = null) }
     }
 
     fun collection(id: String?) {
@@ -131,11 +136,11 @@ class CatalogViewModel @JvmOverloads constructor(
 
     fun navigate(page: String) {
         if (state.value.busy || state.value.loading) return
-        mutable.update { it.copy(page = page, selected = null, error = null, libraryDraft = null, membershipDraft = null) }
+        mutable.update { it.copy(page = page, selected = null, error = null, libraryDraft = null, membershipDraft = null, readingDraft = null) }
     }
     fun open(book: Book) {
         if (state.value.busy || state.value.loading) return
-        mutable.update { it.copy(selected = book, bookLibraries = emptyList(), error = null, libraryDraft = null) }
+        mutable.update { it.copy(selected = book, bookLibraries = emptyList(), readingHistory = ReadingHistory(), readingDraft = null, error = null, libraryDraft = null) }
         reload()
     }
     fun edit(book: Book? = null) {
@@ -149,6 +154,7 @@ class CatalogViewModel @JvmOverloads constructor(
         if (state.value.busy || state.value.loading) return
         mutable.update {
             when {
+                it.readingDraft != null -> it.copy(readingDraft = null, error = null)
                 it.membershipDraft != null -> it.copy(membershipDraft = null, error = null)
                 it.libraryDraft != null -> it.copy(libraryDraft = null, libraryEditingId = null, error = null)
                 it.draft != null -> it.copy(draft = null, editingId = null, error = null, invalidField = null, duplicates = emptyList())
@@ -169,6 +175,7 @@ class CatalogViewModel @JvmOverloads constructor(
                     // A successful commit is never reported as a failed write if a later refresh fails.
                     mutable.update { it.copy(busy = false, draft = null, editingId = null,
                         selected = result.book, page = "Acervo", invalidField = null,
+                        readingHistory = if (current.editingId == null) ReadingHistory() else it.readingHistory,
                         bookLibraries = if (current.editingId == null) emptyList() else it.bookLibraries,
                         collectionId = if (current.editingId == null) null else it.collectionId,
                         collectionBooks = it.collectionBooks.map { book -> if (book.id == result.book.id) result.book else book }.sortedBy { book -> book.title.lowercase() },
@@ -179,6 +186,63 @@ class CatalogViewModel @JvmOverloads constructor(
                 SaveResult.Missing -> mutable.update { it.copy(busy = false, error = "Este livro não está disponível. Volte ao acervo e abra o cadastro novamente.") }
                 SaveResult.Failed -> mutable.update { it.copy(busy = false, error = "Não foi possível salvar. Libere espaço no aparelho e toque em Salvar livro para tentar novamente. Suas alterações continuam aqui.") }
             }
+        }
+    }
+
+    fun editReading(mode: ReadingEditMode, record: ReadingRecord? = null) {
+        val current = state.value
+        if (current.busy || current.loading || current.selected == null) return
+        mutable.update { it.copy(readingDraft = ReadingDraft(mode, record?.id,
+            record?.status ?: when (mode) {
+                ReadingEditMode.EXTERNAL -> ReadingStatus.COMPLETED
+                ReadingEditMode.REREAD -> ReadingStatus.READING
+                else -> current.readingHistory.status
+            }, record?.startedOn?.format(ReadingDateFormat).orEmpty(), record?.finishedOn?.format(ReadingDateFormat).orEmpty()), error = null) }
+    }
+
+    fun changeReading(draft: ReadingDraft) {
+        if (!state.value.busy) mutable.update { it.copy(readingDraft = draft, error = null) }
+    }
+
+    fun cancelReading() { if (!state.value.busy) mutable.update { it.copy(readingDraft = null, error = null) } }
+
+    fun saveReading() {
+        val current = state.value
+        val book = current.selected ?: return
+        val draft = current.readingDraft ?: return
+        if (current.busy || current.loading) return
+        val start: java.time.LocalDate?
+        val end: java.time.LocalDate?
+        try {
+            start = draft.startedOn.takeIf { it.isNotBlank() }?.let { java.time.LocalDate.parse(it.trim(), ReadingDateFormat) }
+            end = draft.finishedOn.takeIf { it.isNotBlank() }?.let { java.time.LocalDate.parse(it.trim(), ReadingDateFormat) }
+        } catch (_: java.time.format.DateTimeParseException) {
+            mutable.update { it.copy(error = "Data inválida. Use dia/mês/ano (ex.: 25/10/2026) ou deixe em branco.") }
+            return
+        }
+        mutable.update { it.copy(busy = true, error = null) }
+        viewModelScope.launch {
+            val result = when (draft.mode) {
+                ReadingEditMode.STATUS -> readings.changeStatus(book.id, draft.status, confirmed = true)
+                ReadingEditMode.REREAD -> readings.startReread(book.id, confirmed = true)
+                ReadingEditMode.EXTERNAL -> readings.recordExternal(book.id, draft.status, start, end, confirmed = true)
+                ReadingEditMode.CORRECTION -> readings.correctReading(book.id, draft.recordId!!, draft.status, start, end, confirmed = true)
+            }
+            if (result == ReadingResult.Changed) {
+                mutable.update { it.copy(readingDraft = null) }
+                try { refresh() }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { mutable.update { it.copy(loading = false,
+                    loadError = "Leitura salva. Não foi possível atualizar a tela. Toque em Tentar abrir acervo novamente.") } }
+                mutable.update { it.copy(busy = false) }
+            } else mutable.update { it.copy(busy = false, error = when (result) {
+                ReadingResult.InvalidDates -> "O término deve ser igual ou posterior ao início. Corrija as datas ou deixe em branco."
+                ReadingResult.RereadRequired -> "Para preservar a leitura anterior, cancele e escolha Iniciar releitura. Para corrigir um registro, use Editar leitura."
+                ReadingResult.NoPreviousReading -> "Conclua ou abandone a leitura atual antes de iniciar uma releitura."
+                ReadingResult.Missing -> "Livro ou leitura indisponível. Cancele e abra o acervo novamente."
+                ReadingResult.ConfirmationRequired -> "Confirme a alteração para salvar a leitura."
+                else -> "Não foi possível salvar a leitura. Libere espaço e tente novamente. Suas alterações continuam aqui."
+            }) }
         }
     }
 

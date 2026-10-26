@@ -25,6 +25,10 @@ class ProcessPersistenceTest {
                 val deleted = (libraries.save("Excluída") as LibraryResult.Saved).library
                 val withoutCollection = Catalog(RoomBookStore(database)).save(BookDraft(title = "Sem coleção")) as SaveResult.Saved
                 libraries.setMemberships((saved as SaveResult.Saved).book.id, setOf(kept.id, deleted.id))
+                val readings = Readings(RoomReadingStore(database))
+                readings.recordExternal(saved.book.id, ReadingStatus.COMPLETED, finishedOn = java.time.LocalDate.of(2020, 6, 15), confirmed = true)
+                readings.startReread(saved.book.id, confirmed = true)
+                readings.changeStatus(saved.book.id, ReadingStatus.PAUSED, confirmed = true)
                 libraries.setMemberships(withoutCollection.book.id, setOf(deleted.id))
                 assertEquals(LibraryResult.Changed, libraries.delete(deleted.id))
                 database.catalogDao().settings(SettingsRow(night = true))
@@ -38,6 +42,14 @@ class ProcessPersistenceTest {
                 val book = catalog.books().single { it.title == "Persistência entre processos" }
                 assertEquals("Persistência entre processos", catalog.book(book.id)!!.title)
                 assertEquals("Autora de teste", book.author)
+                val history = Readings(RoomReadingStore(database)).history(book.id)
+                assertEquals(ReadingStatus.PAUSED, history.status)
+                assertEquals(2, history.records.size)
+                assertEquals(ReadingStatus.COMPLETED, history.records.first().status)
+                assertNull(history.records.first().startedOn)
+                assertEquals(java.time.LocalDate.of(2020, 6, 15), history.records.first().finishedOn)
+                assertNull(history.records.last().startedOn)
+                assertNull(history.records.last().finishedOn)
                 assertTrue(database.catalogDao().settings()!!.night)
                 val libraries = Libraries(RoomLibraryStore(database))
                 val kept = libraries.collections().single()

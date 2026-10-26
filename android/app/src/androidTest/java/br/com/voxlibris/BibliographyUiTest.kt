@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.unit.Density
 import androidx.test.platform.app.InstrumentationRegistry
 import br.com.voxlibris.catalog.*
@@ -49,7 +50,8 @@ class BibliographyUiTest {
             override suspend fun cover(match: BibliographicMatch) = if (missingCover) null else image
         }
         val model = CatalogViewModel(context.applicationContext as Application, database, provider)
-        compose.setContent {
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent {
             keyboard = LocalSoftwareKeyboardController.current
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, 1.3f)) { VoxLibrisApp(model) }
@@ -68,6 +70,12 @@ class BibliographyUiTest {
             assertTrue(runBlocking { Catalog(RoomBookStore(database)).books() }.isEmpty())
             compose.onNodeWithText("Revisar correspondência").performScrollTo().assertIsDisplayed()
             capture("bibliografia-${if (night) "noturno" else "papel"}-previa.png")
+            val coverChoice = "Usar capa online; desmarque para manter a capa atual"
+            tap(coverChoice)
+            compose.onNodeWithText(coverChoice).assertIsOff()
+            restoration.emulateSavedInstanceStateRestore()
+            compose.onNodeWithText(coverChoice).performScrollTo().assertIsOff()
+            tap(coverChoice)
             tap("Incorporar ao rascunho")
             assertArrayEquals(image, model.state.value.draft!!.cover)
             replace("Editora (opcional)", "Correção manual")

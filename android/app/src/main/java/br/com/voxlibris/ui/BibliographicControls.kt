@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -66,7 +67,7 @@ internal fun BibliographicControls(state: CatalogState, model: CatalogViewModel)
 
 @Composable
 private fun BibliographicReview(preview: BibliographicPreview, busy: Boolean, model: CatalogViewModel) {
-    var useCover by remember(preview) { mutableStateOf(preview.metadata.cover != null) }
+    var useCover by rememberSaveable(preview.match.key) { mutableStateOf(preview.metadata.cover != null) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         HorizontalDivider()
         Text("Revisar correspondência", style = MaterialTheme.typography.titleLarge)

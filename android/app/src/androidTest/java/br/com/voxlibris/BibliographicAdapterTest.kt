@@ -12,7 +12,7 @@ import org.junit.Test
 /** Real Android JSON/image adapter, with controlled responses at the HTTP boundary. */
 class BibliographicAdapterTest {
     @Test fun onlineCoverIsValidatedReducedAndKeptOptional() = runBlocking {
-        val bitmap = Bitmap.createBitmap(1_600, 2_000, Bitmap.Config.ARGB_8888)
+        val bitmap = Bitmap.createBitmap(1_281, 1_281, Bitmap.Config.ARGB_8888)
         val original = try { ByteArrayOutputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it); it.toByteArray() } }
             finally { bitmap.recycle() }
         var cover = original

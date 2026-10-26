@@ -16,7 +16,7 @@ object CoverImages {
     fun encode(bounds: BitmapFactory.Options, decode: (BitmapFactory.Options) -> Bitmap?): ByteArray {
         require(bounds.outWidth > 0 && bounds.outHeight > 0)
         var sample = 1
-        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 640) sample *= 2
+        while (maxOf(bounds.outWidth, bounds.outHeight).toLong() > 640L * sample) sample *= 2
         val bitmap = decode(BitmapFactory.Options().apply { inSampleSize = sample }) ?: error("Invalid image")
         return try {
             ByteArrayOutputStream().use { output ->

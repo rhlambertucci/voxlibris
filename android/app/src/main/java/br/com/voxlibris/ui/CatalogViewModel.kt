@@ -35,6 +35,8 @@ data class CatalogState(
     val duplicates: List<Book> = emptyList(),
     val readingHistory: ReadingHistory = ReadingHistory(),
     val readingDraft: ReadingDraft? = null,
+    val rating: Rating = Rating(),
+    val ratingDraft: RatingDraft? = null,
 )
 
 class CatalogViewModel @JvmOverloads constructor(
@@ -44,6 +46,7 @@ class CatalogViewModel @JvmOverloads constructor(
     private val catalog = Catalog(RoomBookStore(database))
     private val libraries = Libraries(RoomLibraryStore(database))
     private val readings = Readings(RoomReadingStore(database))
+    private val ratings = Ratings(RoomRatingStore(database))
     private val mutable = MutableStateFlow(CatalogState())
     val state: StateFlow<CatalogState> = mutable.asStateFlow()
 
@@ -70,9 +73,10 @@ class CatalogViewModel @JvmOverloads constructor(
         val bookLibraries = current.selected?.let { libraries.forBook(it.id) }.orEmpty()
         val night = catalog.night()
         val readingHistory = current.selected?.let { readings.history(it.id) } ?: ReadingHistory()
+        val rating = current.selected?.let { ratings.current(it.id) } ?: Rating()
         mutable.update { it.copy(books = books, libraries = collections, collectionId = collectionId,
             collectionBooks = collectionBooks, bookLibraries = bookLibraries, readingHistory = readingHistory,
-            night = night, loading = false, loadError = null) }
+            rating = rating, night = night, loading = false, loadError = null) }
     }
 
     fun collection(id: String?) {
@@ -98,7 +102,7 @@ class CatalogViewModel @JvmOverloads constructor(
         libraryMutation { libraries.delete(id) }
     }
     fun organize() {
-        if (!state.value.busy) mutable.update { it.copy(membershipDraft = it.bookLibraries.map { library -> library.id }.toSet(), error = null) }
+        if (!state.value.busy && state.value.ratingDraft == null) mutable.update { it.copy(membershipDraft = it.bookLibraries.map { library -> library.id }.toSet(), error = null) }
     }
     fun toggleMembership(id: String) {
         if (state.value.busy) return
@@ -136,15 +140,16 @@ class CatalogViewModel @JvmOverloads constructor(
 
     fun navigate(page: String) {
         if (state.value.busy || state.value.loading) return
-        mutable.update { it.copy(page = page, selected = null, error = null, libraryDraft = null, membershipDraft = null, readingDraft = null) }
+        mutable.update { it.copy(page = page, selected = null, error = null, libraryDraft = null, membershipDraft = null, readingDraft = null, ratingDraft = null) }
     }
     fun open(book: Book) {
         if (state.value.busy || state.value.loading) return
-        mutable.update { it.copy(selected = book, bookLibraries = emptyList(), readingHistory = ReadingHistory(), readingDraft = null, error = null, libraryDraft = null) }
+        mutable.update { it.copy(selected = book, bookLibraries = emptyList(), readingHistory = ReadingHistory(), readingDraft = null,
+            rating = Rating(), ratingDraft = null, error = null, libraryDraft = null) }
         reload()
     }
     fun edit(book: Book? = null) {
-        if (state.value.busy || state.value.loading) return
+        if (state.value.busy || state.value.loading || state.value.ratingDraft != null) return
         mutable.update { it.copy(draft = book?.metadata ?: BookDraft(), editingId = book?.id,
             error = null, invalidField = null, duplicates = emptyList()) }
     }
@@ -154,6 +159,7 @@ class CatalogViewModel @JvmOverloads constructor(
         if (state.value.busy || state.value.loading) return
         mutable.update {
             when {
+                it.ratingDraft != null -> it.copy(ratingDraft = null, error = null)
                 it.readingDraft != null -> it.copy(readingDraft = null, error = null)
                 it.membershipDraft != null -> it.copy(membershipDraft = null, error = null)
                 it.libraryDraft != null -> it.copy(libraryDraft = null, libraryEditingId = null, error = null)
@@ -176,6 +182,7 @@ class CatalogViewModel @JvmOverloads constructor(
                     mutable.update { it.copy(busy = false, draft = null, editingId = null,
                         selected = result.book, page = "Acervo", invalidField = null,
                         readingHistory = if (current.editingId == null) ReadingHistory() else it.readingHistory,
+                        rating = if (current.editingId == null) Rating() else it.rating,
                         bookLibraries = if (current.editingId == null) emptyList() else it.bookLibraries,
                         collectionId = if (current.editingId == null) null else it.collectionId,
                         collectionBooks = it.collectionBooks.map { book -> if (book.id == result.book.id) result.book else book }.sortedBy { book -> book.title.lowercase() },
@@ -191,7 +198,7 @@ class CatalogViewModel @JvmOverloads constructor(
 
     fun editReading(mode: ReadingEditMode, record: ReadingRecord? = null) {
         val current = state.value
-        if (current.busy || current.loading || current.selected == null) return
+        if (current.busy || current.loading || current.selected == null || current.ratingDraft != null) return
         mutable.update { it.copy(readingDraft = ReadingDraft(mode, record?.id,
             record?.status ?: when (mode) {
                 ReadingEditMode.EXTERNAL -> ReadingStatus.COMPLETED
@@ -243,6 +250,39 @@ class CatalogViewModel @JvmOverloads constructor(
                 ReadingResult.ConfirmationRequired -> "Confirme a alteração para salvar a leitura."
                 else -> "Não foi possível salvar a leitura. Libere espaço e tente novamente. Suas alterações continuam aqui."
             }) }
+        }
+    }
+
+    fun editRating() {
+        val current = state.value
+        if (current.busy || current.loading || current.selected == null || current.readingDraft != null || current.membershipDraft != null) return
+        mutable.update { it.copy(ratingDraft = it.rating.toDraft(), error = null) }
+    }
+
+    fun changeRating(draft: RatingDraft) {
+        if (!state.value.busy) mutable.update { it.copy(ratingDraft = draft, error = null) }
+    }
+
+    fun cancelRating() { if (!state.value.busy) mutable.update { it.copy(ratingDraft = null, error = null) } }
+
+    fun saveRating() {
+        val current = state.value
+        val book = current.selected ?: return
+        val draft = current.ratingDraft ?: return
+        if (current.busy || current.loading) return
+        val rating = draft.toRatingOrNull()
+        if (rating == null) {
+            mutable.update { it.copy(error = "Corrija as notas: use 0 a 10 em passos de 0,5 ou deixe em branco.") }
+            return
+        }
+        mutable.update { it.copy(busy = true, error = null) }
+        viewModelScope.launch {
+            when (ratings.save(book.id, rating)) {
+                RatingResult.Saved -> mutable.update { it.copy(busy = false, rating = rating, ratingDraft = null) }
+                RatingResult.Invalid -> mutable.update { it.copy(busy = false, error = "Corrija as notas: use 0 a 10 em passos de 0,5 ou deixe em branco.") }
+                RatingResult.Missing -> mutable.update { it.copy(busy = false, error = "Livro indisponível. Cancele e abra o acervo novamente.") }
+                RatingResult.Failed -> mutable.update { it.copy(busy = false, error = "Não foi possível salvar a avaliação. Libere espaço e tente novamente. Suas alterações continuam aqui.") }
+            }
         }
     }
 

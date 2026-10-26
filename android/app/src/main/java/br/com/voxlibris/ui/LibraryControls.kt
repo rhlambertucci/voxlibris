@@ -26,7 +26,7 @@ internal fun BookLibraries(state: CatalogState, model: CatalogViewModel) {
     if (draft == null) {
         Text(if (state.bookLibraries.isEmpty()) "Sem biblioteca. Este livro continua no acervo."
             else "Bibliotecas: ${state.bookLibraries.joinToString { it.name }}")
-        OutlinedButton(onClick = model::organize, enabled = !state.busy && state.readingDraft == null) { Text("Organizar em bibliotecas") }
+        OutlinedButton(onClick = model::organize, enabled = !state.busy && state.readingDraft == null && state.ratingDraft == null) { Text("Organizar em bibliotecas") }
     } else {
         Text("Marque as coleções desejadas. Desmarcar significa retirar da coleção; não exclui o livro nem seus dados do acervo.")
         if (state.libraries.isEmpty()) Text("Nenhuma biblioteca criada. Cancele e volte ao Acervo para criar uma.")

@@ -15,13 +15,14 @@ data class AccessState(
     val hasCredentials: Boolean = false,
     val message: String? = null,
     val showPlanNotice: Boolean = false,
+    val canRenew: Boolean = false,
 )
 
 data class Registration(val clientId: String, val subject: String? = null, val email: String? = null, val planEnabled: Boolean = true)
 
 /** Never render or log a credential record. Only AccessState is suitable for presentation. */
 data class Credentials(
-    val accessToken: String, val refreshToken: String, val idToken: String,
+    val accessToken: String, val refreshToken: String?, val idToken: String,
     val subject: String, val email: String?, val expiresAt: Long, val scopes: Set<String>,
 ) {
     override fun toString() = "Credentials([protected])"
@@ -146,6 +147,10 @@ class ProviderAccess(
         else {
             val current = record ?: return@operation
             val credentials = current.credentials ?: return@operation
+            if (credentials.refreshToken == null) {
+                publish(message = "Esta conexão não tem sessão renovável. Toque em Continuar com ChatGPT para autorizar o acesso novamente.")
+                return@operation
+            }
             try {
                 val renewed = provider.renew(current.registration!!, credentials)
                 if (renewed.subject != credentials.subject) throw ProviderFailure(AccessProblem.INVALID_IDENTITY)
@@ -163,6 +168,10 @@ class ProviderAccess(
         closeAttempt()
         val current = pendingSave ?: record ?: return@operation
         val credentials = current.credentials ?: return@operation
+        if (credentials.refreshToken == null) {
+            publish(message = "Não há sessão renovável para revogar neste aparelho. Apague as credenciais locais e desconecte o VoxLibris nas configurações do ChatGPT.")
+            return@operation
+        }
         // If remote revocation fails, retain the token for an explicit retry or local removal.
         try { provider.revoke(current.registration!!, credentials)
         } catch (cancelled: CancellationException) { throw cancelled
@@ -206,7 +215,8 @@ class ProviderAccess(
             !credentials.scopes.containsAll(PLAN_SCOPES) -> AccessStatus.PLAN_DISABLED
             else -> AccessStatus.CONNECTED
         }, email = record?.registration?.email, hasCredentials = credentials != null, message = message,
-            showPlanNotice = credentials?.scopes?.containsAll(PLAN_SCOPES) == true && record?.planNoticeSeen == false)
+            showPlanNotice = credentials?.scopes?.containsAll(PLAN_SCOPES) == true && record?.planNoticeSeen == false,
+            canRenew = credentials?.refreshToken != null)
     }
 
     private suspend fun operation(clearMessage: Boolean = true, action: suspend () -> Unit) {

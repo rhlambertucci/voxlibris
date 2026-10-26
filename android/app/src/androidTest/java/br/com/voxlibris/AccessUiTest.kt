@@ -36,6 +36,29 @@ class AccessUiTest {
         database.close(); context.deleteDatabase(name)
     }
 
+    @Test fun identityOnlyConnectionOffersReauthorizationAndLocalRemovalWithoutRenewal() {
+        provider.identityOnly = true
+        val model = CatalogViewModel(context.applicationContext as Application, database)
+        val access = ProviderAccess(store, provider)
+        val accessModel = AccessViewModel(context.applicationContext as Application, access)
+        compose.setContent { VoxLibrisApp(model, accessModel) { } }
+        compose.waitUntil(10_000) { !model.state.value.loading && access.state.value.status == AccessStatus.DISCONNECTED }
+        compose.onNodeWithText("Perfil").performClick()
+        tap("Continuar com ChatGPT")
+        waitFor(access, AccessStatus.WAITING)
+        provider.returned.complete(Unit)
+        waitFor(access, AccessStatus.RETURNED)
+        tap("Concluir conexão")
+        waitFor(access, AccessStatus.PLAN_DISABLED)
+        compose.onNodeWithText("Renovar acesso").assertDoesNotExist()
+        compose.onNodeWithText("Revogar acesso no provedor").assertDoesNotExist()
+        compose.onNodeWithText("Continuar com ChatGPT").assertExists()
+        assertNull(runBlocking { AndroidCredentialStore(context, name).read()!!.credentials!!.refreshToken })
+        tap("Apagar credenciais locais")
+        compose.onNodeWithText("Apagar somente credenciais locais").performClick()
+        waitFor(access, AccessStatus.DISCONNECTED)
+    }
+
     @Test fun optionalConnectionRenewalRevocationAndLocalRemovalPreserveOfflineWorkInBothThemes() {
         val catalog = Catalog(RoomBookStore(database))
         val profiles = Profiles(RoomProfileStore(database))
@@ -126,14 +149,15 @@ class AccessUiTest {
         var returned = CompletableDeferred<Unit>()
         var failRenew = false
         var failRevoke = false
+        var identityOnly = false
         override suspend fun authorize(hostId: String, registration: Registration?): SignInAttempt {
             returned = CompletableDeferred()
             return object : SignInAttempt {
                 override val url = "https://provider.example.test/authorize"
                 override val clientId = "qa-issued-client"
                 override suspend fun awaitReturn() { returned.await() }
-                override suspend fun exchange() = Credentials("qa-access", "qa-refresh", "qa-id", "qa-subject", "qa@example.test",
-                    System.currentTimeMillis() + 3_600_000, setOf("chatgpt.tokens.use.direct", "resource.invoke"))
+                override suspend fun exchange() = Credentials("qa-access", if (identityOnly) null else "qa-refresh", "qa-id", "qa-subject", "qa@example.test",
+                    System.currentTimeMillis() + 3_600_000, if (identityOnly) setOf("openid") else setOf("chatgpt.tokens.use.direct", "resource.invoke"))
                 override fun close() {}
             }
         }

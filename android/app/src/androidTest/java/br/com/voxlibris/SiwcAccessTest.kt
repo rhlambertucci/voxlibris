@@ -19,6 +19,19 @@ import org.junit.Test
 
 /** Controlled provider HTTP and actual loopback/Android JSON; no real login or inference. */
 class SiwcAccessTest {
+    @Test fun validIdentityOnlyGrantDoesNotRequireARefreshToken() = runBlocking {
+        val fixture = SignedProvider().apply { identityOnly = true }
+        val attempt = SiwcProvider(fixture).authorize("urn:uuid:00000000-0000-4000-8000-000000000001", null)
+        try {
+            fixture.authorization = query(attempt.url)
+            returnCode(fixture.authorization); attempt.awaitReturn()
+            val credentials = attempt.exchange()
+            assertEquals("signed-subject", credentials.subject)
+            assertNull(credentials.refreshToken)
+            assertFalse(credentials.scopes.contains("chatgpt.tokens.use.direct"))
+        } finally { attempt.close() }
+    }
+
     @Test fun terminalRefreshErrorsRequireReconnectionAndTemporaryErrorsDoNotBecomeTokenErrors() = runBlocking {
         val credentials = Credentials("fictitious-access", "fictitious-refresh", "fictitious-id", "signed-subject", null,
             System.currentTimeMillis() + 3_600_000, setOf("resource.invoke", "chatgpt.tokens.use.direct"))
@@ -142,6 +155,7 @@ class SiwcAccessTest {
         var authorization = emptyMap<String, String>()
         var invalidField: String? = null
         var tokenError: String? = null
+        var identityOnly = false
         val paths = mutableListOf<String>()
         private val pair = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
         override suspend fun request(path: String, form: Map<String, String>?): SiwcResponse {
@@ -184,6 +198,7 @@ class SiwcAccessTest {
             val tokens = JSONObject().put("id_token", "$payload.${b64(if (invalidField == "signature") ByteArray(256) else signature)}").put("access_token", "fictitious-access")
                 .put("refresh_token", if (refreshing) "fictitious-rotated-refresh" else "fictitious-refresh").put("token_type", "Bearer").put("expires_in", 3600)
                 .put("scope", "openid resource.invoke chatgpt.tokens.use.direct offline_access")
+            if (identityOnly) { tokens.remove("refresh_token"); tokens.put("scope", "openid profile email") }
             return SiwcResponse(200, tokens.toString())
         }
         private fun unsigned(value: BigInteger) = value.toByteArray().let { if (it[0] == 0.toByte()) it.copyOfRange(1, it.size) else it }

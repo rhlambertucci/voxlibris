@@ -99,7 +99,7 @@ class AndroidCredentialStore(context: Context, name: String = "credentials-v1") 
         }
         val credentials = json.optJSONObject("credentials")?.let {
             val scopes = it.getJSONArray("scopes")
-            Credentials(it.getString("access"), it.getString("refresh"), it.getString("id"),
+            Credentials(it.getString("access"), it.optionalText("refresh"), it.getString("id"),
                 it.getString("subject"), it.optionalText("email"), it.getLong("expires"),
                 (0 until scopes.length()).map { index -> scopes.getString(index) }.toSet())
         }

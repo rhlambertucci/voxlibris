@@ -81,12 +81,14 @@ fun AccessControls(model: AccessViewModel, openUrl: ((String) -> Unit)? = null) 
                     Spacer(Modifier.width(8.dp))
                     Text("Continuar com ChatGPT")
                 }
-                if (state.hasCredentials) OutlinedButton(onClick = model::renew, enabled = !state.busy) { Text("Renovar acesso") }
+                if (state.canRenew) OutlinedButton(onClick = model::renew, enabled = !state.busy) { Text("Renovar acesso") }
             }
         }
-        if (state.hasCredentials && state.status != AccessStatus.UNAVAILABLE) {
+        if (state.canRenew && state.status != AccessStatus.UNAVAILABLE) {
             OutlinedButton(onClick = { confirmation = "revoke" }, enabled = !state.busy) { Text("Revogar acesso no provedor") }
         }
+        if (state.hasCredentials && !state.canRenew && state.status != AccessStatus.UNAVAILABLE)
+            Text("Esta conexão não tem sessão renovável. Para autorizar o plano, continue com ChatGPT. Para desconectar o acesso remoto, use as configurações do ChatGPT.")
         if (state.hasCredentials || state.status == AccessStatus.UNAVAILABLE || state.status == AccessStatus.WAITING || state.status == AccessStatus.RETURNED) {
             TextButton(onClick = { confirmation = "remove" }, enabled = !state.busy) { Text("Apagar credenciais locais") }
         }

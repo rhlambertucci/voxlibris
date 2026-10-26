@@ -127,11 +127,19 @@ class ProviderAccessTest {
 
     @Test fun identityWithoutPlanPermissionIsSignedInButCannotUseOnlineAi() = runTest {
         val store = MemoryCredentials()
-        val provider = ControlledProvider().apply { scopes = setOf("openid") }
+        val provider = ControlledProvider().apply { scopes = setOf("openid"); refreshToken = null }
         val access = ProviderAccess(store, provider) { 1_000L }
         access.load(); access.connect(); access.awaitReturn(); access.complete()
         assertEquals(AccessStatus.PLAN_DISABLED, access.state.value.status)
         assertTrue(access.state.value.hasCredentials)
+        assertFalse(access.state.value.canRenew)
+        val before = provider.operations.toList()
+        access.renew()
+        assertEquals(before, provider.operations)
+        assertTrue(access.state.value.message!!.contains("Continuar com ChatGPT"))
+        access.revoke()
+        assertEquals(before, provider.operations)
+        assertTrue(access.state.value.message!!.contains("configurações do ChatGPT"))
     }
     @Test fun revocationAndLocalRemovalAreDistinctAndKeepTheRegistrationForReconnection() = runTest {
         val store = MemoryCredentials()
@@ -211,6 +219,7 @@ private class ControlledProvider : AccessProvider {
     var renewGate: CompletableDeferred<Unit>? = null
     var subject = "subject-test"
     var scopes = setOf("chatgpt.tokens.use.direct", "resource.invoke")
+    var refreshToken: String? = "refresh-test"
     override suspend fun authorize(hostId: String, registration: Registration?): SignInAttempt {
         operations += "authorize"
         return object : SignInAttempt {
@@ -220,7 +229,7 @@ private class ControlledProvider : AccessProvider {
             override suspend fun exchange(): Credentials {
                 operations += "exchange"
                 exchangeFailure?.let { throw ProviderFailure(it) }
-                return Credentials("access-test", "refresh-test", "id-test", subject, "leitor@example.test", 5_000L, scopes)
+                return Credentials("access-test", refreshToken, "id-test", subject, "leitor@example.test", 5_000L, scopes)
             }
             override fun close() {}
         }

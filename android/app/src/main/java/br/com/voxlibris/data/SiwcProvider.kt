@@ -145,10 +145,11 @@ class SiwcProvider(
     }
 
     override suspend fun renew(registration: Registration, credentials: Credentials): Credentials {
+        val refresh = credentials.refreshToken ?: throw ProviderFailure(AccessProblem.PROVIDER)
         val keys = json(http.request("/.well-known/jwks.json", null))
         val response = http.request("/api/accounts/oauth/token", mapOf(
             "grant_type" to "refresh_token", "client_id" to registration.clientId,
-            "refresh_token" to credentials.refreshToken, "resource" to RESOURCE,
+            "refresh_token" to refresh, "resource" to RESOURCE,
         ))
         val tokens = json(response, refreshing = true)
         return try { credentials(tokens, keys, registration.clientId, null, registration.subject, credentials)
@@ -159,11 +160,12 @@ class SiwcProvider(
     }
 
     override suspend fun revoke(registration: Registration, credentials: Credentials) {
+        val refresh = credentials.refreshToken ?: throw ProviderFailure(AccessProblem.PROVIDER)
         val discovery = json(http.request("/.well-known/openid-configuration", null))
         if (discovery.opt("issuer") != AUTH || discovery.opt("revocation_endpoint") != "$AUTH/api/accounts/oauth/revoke")
             throw ProviderFailure(AccessProblem.PROVIDER)
         val response = http.request("/api/accounts/oauth/revoke", mapOf(
-            "token" to credentials.refreshToken, "token_type_hint" to "refresh_token", "client_id" to registration.clientId,
+            "token" to refresh, "token_type_hint" to "refresh_token", "client_id" to registration.clientId,
         ))
         if (response.status != 200) throw ProviderFailure(AccessProblem.PROVIDER)
     }
@@ -189,15 +191,16 @@ class SiwcProvider(
         try {
             require(tokens.opt("token_type") == "Bearer")
             val access = tokens.requiredText("access_token")
-            val refresh = tokens.requiredText("refresh_token")
+            val scopes = if (tokens.has("scope")) tokens.requiredText("scope").split(' ').filter { it.isNotBlank() }.toSet()
+                else previous?.scopes ?: emptySet()
+            val refresh = if (tokens.has("refresh_token")) tokens.requiredText("refresh_token") else null
+            require(refresh != null || (previous == null && "offline_access" !in scopes))
             val id = if (tokens.has("id_token")) tokens.requiredText("id_token") else previous?.idToken
                 ?: throw IllegalArgumentException("Missing identity")
             val identity = if (tokens.has("id_token")) verifyIdentity(id, keys, client, nonce, subject)
                 else previous!!.subject to previous.email
             val seconds = tokens.opt("expires_in") as? Number ?: throw IllegalArgumentException("Missing expiry")
             require(seconds.toLong() in 1..86_400 && seconds.toDouble() == seconds.toLong().toDouble())
-            val scopes = if (tokens.has("scope")) tokens.requiredText("scope").split(' ').filter { it.isNotBlank() }.toSet()
-                else previous?.scopes ?: emptySet()
             return Credentials(access, refresh, id, identity.first, identity.second, now() + seconds.toLong() * 1000, scopes)
         } catch (failure: ProviderFailure) { throw failure
         } catch (_: Exception) { throw ProviderFailure(AccessProblem.INVALID_IDENTITY) }

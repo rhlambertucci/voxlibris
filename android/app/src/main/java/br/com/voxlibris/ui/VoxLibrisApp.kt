@@ -93,7 +93,7 @@ fun VoxLibrisApp(model: CatalogViewModel) {
     }
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     fun back() {
-        if (state.draft != null || state.readingDraft != null) confirmLeave = true else model.back()
+        if (state.draft != null || state.readingDraft != null || state.ratingDraft != null) confirmLeave = true else model.back()
     }
     MaterialTheme(colorScheme = if (state.night) Night else Paper, typography = AppTypography) {
         BackHandler(enabled = state.draft != null || state.selected != null || state.page != "Início") {
@@ -170,7 +170,9 @@ fun VoxLibrisApp(model: CatalogViewModel) {
             confirmButton = { TextButton(onClick = model::deleteLibrary, enabled = !state.busy) { Text("Excluir somente a coleção") } },
             dismissButton = { TextButton(onClick = { model.confirmDeleteLibrary(null) }, enabled = !state.busy) { Text("Cancelar") } })
         if (confirmLeave) AlertDialog(onDismissRequest = { confirmLeave = false },
-            title = { Text(if (state.readingDraft != null) "Sair da edição de leitura?" else "Sair do cadastro?") }, text = { Text("As alterações ainda não foram salvas.") },
+            title = { Text(when { state.ratingDraft != null -> "Sair da avaliação?"
+                state.readingDraft != null -> "Sair da edição de leitura?"
+                else -> "Sair do cadastro?" }) }, text = { Text("As alterações ainda não foram salvas.") },
             confirmButton = { TextButton(onClick = { confirmLeave = false; model.back() }) { Text("Descartar alterações") } },
             dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text("Continuar editando") } })
         if (state.duplicates.isNotEmpty()) AlertDialog(onDismissRequest = model::cancelDuplicates,
@@ -280,7 +282,9 @@ private fun BookDetails(state: CatalogState, model: CatalogViewModel) {
         Cover(book.metadata.cover, Modifier.size(100.dp, 144.dp))
         Text(book.title, style = MaterialTheme.typography.headlineLarge)
         Text(book.author ?: "Autor desconhecido", style = MaterialTheme.typography.titleMedium)
-        OutlinedButton(onClick = { model.edit(book) }, enabled = !state.busy && state.membershipDraft == null && state.readingDraft == null) { Icon(Icons.Default.Edit, null); Spacer(Modifier.width(8.dp)); Text("Editar livro") }
+        OutlinedButton(onClick = { model.edit(book) }, enabled = !state.busy && state.membershipDraft == null && state.readingDraft == null && state.ratingDraft == null) { Icon(Icons.Default.Edit, null); Spacer(Modifier.width(8.dp)); Text("Editar livro") }
+        BookRating(state, model)
+        HorizontalDivider()
         BookReadings(state, model)
         HorizontalDivider()
         BookLibraries(state, model)

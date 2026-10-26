@@ -37,13 +37,14 @@ interface CatalogDao {
 }
 
 @Database(entities = [BookRow::class, SettingsRow::class, LibraryRow::class, MembershipRow::class,
-    ReadingStateRow::class, ReadingRow::class],
-    version = 3, exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)])
+    ReadingStateRow::class, ReadingRow::class, RatingRow::class],
+    version = 4, exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)])
 abstract class CatalogDatabase : RoomDatabase() {
     abstract fun catalogDao(): CatalogDao
     abstract fun libraryDao(): LibraryDao
     abstract fun readingDao(): ReadingDao
+    abstract fun ratingDao(): RatingDao
     companion object {
         fun open(context: Context, name: String = "voxlibris.db"): CatalogDatabase =
             Room.databaseBuilder(context.applicationContext, CatalogDatabase::class.java, name).build()

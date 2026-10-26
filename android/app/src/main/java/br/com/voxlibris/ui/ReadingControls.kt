@@ -41,7 +41,7 @@ internal fun BookReadings(state: CatalogState, model: CatalogViewModel) {
     Text("Situação: ${state.readingHistory.status.label}", style = MaterialTheme.typography.titleMedium)
     val draft = state.readingDraft
     if (draft == null) {
-        val enabled = !state.busy && state.membershipDraft == null
+        val enabled = !state.busy && state.membershipDraft == null && state.ratingDraft == null
         OutlinedButton(onClick = { model.editReading(ReadingEditMode.STATUS) }, enabled = enabled) { Text("Alterar situação") }
         OutlinedButton(onClick = { model.editReading(ReadingEditMode.EXTERNAL) }, enabled = enabled) { Text("Registrar leitura externa") }
         if (state.readingHistory.records.lastOrNull()?.status in setOf(ReadingStatus.COMPLETED, ReadingStatus.ABANDONED))
@@ -85,7 +85,7 @@ internal fun BookReadings(state: CatalogState, model: CatalogViewModel) {
             Text("Início: ${record.startedOn?.format(ReadingDateFormat) ?: "não informado"} · Término: ${record.finishedOn?.format(ReadingDateFormat) ?: "não informado"}",
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             TextButton(onClick = { model.editReading(ReadingEditMode.CORRECTION, record) },
-                enabled = !state.busy && draft == null && state.membershipDraft == null) { Text("Editar leitura ${record.number}") }
+                enabled = !state.busy && draft == null && state.membershipDraft == null && state.ratingDraft == null) { Text("Editar leitura ${record.number}") }
         }
     }
 }

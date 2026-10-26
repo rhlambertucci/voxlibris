@@ -1,14 +1,12 @@
 package br.com.voxlibris.ui
 
 import android.app.Application
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.voxlibris.catalog.*
 import br.com.voxlibris.data.*
-import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -37,11 +35,17 @@ data class CatalogState(
     val readingDraft: ReadingDraft? = null,
     val rating: Rating = Rating(),
     val ratingDraft: RatingDraft? = null,
+    val onlineSuggestions: Boolean = true,
+    val searching: Boolean = false,
+    val bibliographicSearch: BibliographicSearch? = null,
+    val previewing: Boolean = false,
+    val bibliographicPreview: BibliographicPreview? = null,
 )
 
 class CatalogViewModel @JvmOverloads constructor(
     application: Application,
     private val database: CatalogDatabase = CatalogDatabase.open(application),
+    private val bibliographicProvider: BibliographicProvider = OpenLibraryProvider(),
 ) : AndroidViewModel(application) {
     private val catalog = Catalog(RoomBookStore(database))
     private val libraries = Libraries(RoomLibraryStore(database))
@@ -49,6 +53,11 @@ class CatalogViewModel @JvmOverloads constructor(
     private val ratings = Ratings(RoomRatingStore(database))
     private val mutable = MutableStateFlow(CatalogState())
     val state: StateFlow<CatalogState> = mutable.asStateFlow()
+    private val bibliography = Bibliography(bibliographicProvider)
+    private var searchJob: Job? = null
+    private var previewJob: Job? = null
+    private var searchGeneration = 0L
+    private var draftRevision = 0L
 
     init { reload() }
 
@@ -150,13 +159,89 @@ class CatalogViewModel @JvmOverloads constructor(
     }
     fun edit(book: Book? = null) {
         if (state.value.busy || state.value.loading || state.value.ratingDraft != null) return
+        stopBibliography()
         mutable.update { it.copy(draft = book?.metadata ?: BookDraft(), editingId = book?.id,
             error = null, invalidField = null, duplicates = emptyList()) }
     }
-    fun change(draft: BookDraft) { mutable.update { it.copy(draft = draft, error = null, invalidField = null, duplicates = emptyList()) } }
+    fun change(draft: BookDraft) {
+        val current = state.value
+        if (current.busy || current.draft == null) return
+        draftRevision++
+        previewJob?.cancel()
+        mutable.update { it.copy(draft = draft, error = null, invalidField = null, duplicates = emptyList(),
+            previewing = false, bibliographicPreview = null) }
+        if (query(draft) != query(current.draft)) searchBibliography()
+    }
+
+    fun onlineSuggestions(enabled: Boolean) {
+        if (state.value.busy) return
+        stopBibliography()
+        mutable.update { it.copy(onlineSuggestions = enabled) }
+        if (enabled) searchBibliography()
+    }
+
+    fun searchBibliography() {
+        val current = state.value
+        val draft = current.draft ?: return
+        searchJob?.cancel()
+        val generation = ++searchGeneration
+        mutable.update { it.copy(bibliographicSearch = null, searching = false) }
+        if (!current.onlineSuggestions || current.busy) return
+        val query = query(draft)
+        if (query.title.trim().length < 3 && query.author.trim().length < 3 && query.isbn.trim().length < 3) return
+        searchJob = viewModelScope.launch {
+            delay(800)
+            if (generation != searchGeneration) return@launch
+            mutable.update { it.copy(searching = true) }
+            val result = bibliography.search(query)
+            if (generation == searchGeneration && state.value.draft != null)
+                mutable.update { it.copy(searching = false, bibliographicSearch = result) }
+        }
+    }
+
+    fun previewBibliography(match: BibliographicMatch) {
+        val current = state.value
+        if (current.busy || current.draft == null || !current.onlineSuggestions ||
+            (current.bibliographicSearch as? BibliographicSearch.Found)?.matches?.contains(match) != true) return
+        previewJob?.cancel()
+        val revision = ++draftRevision
+        mutable.update { it.copy(previewing = true, bibliographicPreview = null) }
+        previewJob = viewModelScope.launch {
+            val preview = bibliography.preview(match)
+            if (revision == draftRevision && state.value.draft != null && !state.value.busy)
+                mutable.update { it.copy(previewing = false, bibliographicPreview = preview) }
+        }
+    }
+
+    fun cancelBibliographicPreview() {
+        draftRevision++
+        previewJob?.cancel()
+        mutable.update { it.copy(previewing = false, bibliographicPreview = null) }
+    }
+
+    fun incorporateBibliography(useCover: Boolean) {
+        val current = state.value
+        val draft = current.draft ?: return
+        val preview = current.bibliographicPreview ?: return
+        if (current.busy) return
+        val reviewed = bibliography.incorporate(draft, preview, useCover)
+        stopBibliography()
+        mutable.update { it.copy(draft = reviewed, error = null, invalidField = null, duplicates = emptyList()) }
+    }
+
+    private fun query(draft: BookDraft) = BibliographicQuery(draft.title, draft.author, draft.isbn)
+
+    private fun stopBibliography() {
+        searchGeneration++
+        draftRevision++
+        searchJob?.cancel()
+        previewJob?.cancel()
+        mutable.update { it.copy(searching = false, bibliographicSearch = null, previewing = false, bibliographicPreview = null) }
+    }
     fun cancelDuplicates() { mutable.update { it.copy(duplicates = emptyList()) } }
     fun back() {
         if (state.value.busy || state.value.loading) return
+        if (state.value.draft != null) stopBibliography()
         mutable.update {
             when {
                 it.ratingDraft != null -> it.copy(ratingDraft = null, error = null)
@@ -174,6 +259,7 @@ class CatalogViewModel @JvmOverloads constructor(
         val current = state.value
         val draft = current.draft ?: return
         if (current.busy) return
+        stopBibliography()
         mutable.update { it.copy(busy = true, error = null, duplicates = emptyList()) }
         viewModelScope.launch {
             when (val result = catalog.save(draft, current.editingId, allowDuplicate)) {
@@ -302,6 +388,7 @@ class CatalogViewModel @JvmOverloads constructor(
 
     fun importCover(uri: Uri) {
         if (state.value.busy || state.value.draft == null) return
+        cancelBibliographicPreview()
         mutable.update { it.copy(busy = true, error = null) }
         viewModelScope.launch {
             try {
@@ -318,18 +405,9 @@ class CatalogViewModel @JvmOverloads constructor(
         val resolver = getApplication<Application>().contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         resolver.openInputStream(uri).use { BitmapFactory.decodeStream(it, null, bounds) }
-        require(bounds.outWidth > 0 && bounds.outHeight > 0)
-        var sample = 1
-        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 640) sample *= 2
-        val options = BitmapFactory.Options().apply { inSampleSize = sample }
-        val bitmap = resolver.openInputStream(uri).use { BitmapFactory.decodeStream(it, null, options) }
-            ?: error("Invalid image")
-        return try {
-            ByteArrayOutputStream().use { output ->
-                check(bitmap.compress(Bitmap.CompressFormat.JPEG, 80, output))
-                output.toByteArray().also { require(it.size <= 300_000) }
-            }
-        } finally { bitmap.recycle() }
+        return CoverImages.encode(bounds) { options ->
+            resolver.openInputStream(uri).use { BitmapFactory.decodeStream(it, null, options) }
+        }
     }
 
     override fun onCleared() { database.close() }

@@ -23,12 +23,17 @@ class CatalogUiTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val name = "ui-${UUID.randomUUID()}.db"
     private val database = CatalogDatabase.open(context, name)
+    private val bibliography = object : BibliographicProvider {
+        override suspend fun search(query: BibliographicQuery) = emptyList<BibliographicMatch>()
+        override suspend fun details(match: BibliographicMatch) = match.metadata
+        override suspend fun cover(match: BibliographicMatch): ByteArray? = null
+    }
 
     @After fun cleanup() { database.close(); context.deleteDatabase(name) }
 
     @Test fun organizeBookInCollectionsAndDeleteOnlyCollection() {
         runBlocking { Catalog(RoomBookStore(database)).save(BookDraft(title = "Livro preservado")) }
-        val model = CatalogViewModel(context.applicationContext as Application, database)
+        val model = CatalogViewModel(context.applicationContext as Application, database, bibliography)
         compose.setContent { VoxLibrisApp(model) }
         fun settle() { compose.waitUntil(10_000) { !model.state.value.loading && !model.state.value.busy } }
         settle()
@@ -78,16 +83,19 @@ class CatalogUiTest {
         compose.onNodeWithText("Nome da biblioteca").performTextReplacement("Leituras")
         compose.onNodeWithText("Salvar biblioteca").performScrollTo().performClick()
         settle()
-        compose.onNodeWithText("Leituras · 1").performScrollTo().assertExists()
+        compose.onNodeWithTag("catalog-list").performScrollToNode(hasText("Leituras · 1"))
+        compose.onNodeWithText("Leituras · 1").assertIsDisplayed()
         capture("bibliotecas-noturno-colecao.png")
         compose.onNodeWithText("Excluir coleção").performScrollTo().performClick()
         capture("bibliotecas-noturno-exclusao.png")
         compose.onNodeWithText("Cancelar").performClick()
-        compose.onNodeWithText("Leituras · 1").assertExists()
+        compose.onNodeWithTag("catalog-list").performScrollToNode(hasText("Leituras · 1"))
+        compose.onNodeWithText("Leituras · 1").assertIsDisplayed()
         compose.onNodeWithText("Excluir coleção").performScrollTo().performClick()
         compose.onNodeWithText("Excluir somente a coleção").performClick()
         settle()
-        compose.onNodeWithText("Todos os livros · 1").performScrollTo().assertExists()
+        compose.onNodeWithTag("catalog-list").performScrollToNode(hasText("Todos os livros · 1"))
+        compose.onNodeWithText("Todos os livros · 1").assertIsDisplayed()
         compose.onNodeWithText("Livro preservado").performScrollTo().performClick()
         settle()
         compose.onNodeWithText("Sem biblioteca. Este livro continua no acervo.").performScrollTo().assertExists()
@@ -97,7 +105,7 @@ class CatalogUiTest {
         // Inject a missing-table read failure only in this disposable QA database.
         runBlocking { database.catalogDao().books() }
         database.openHelper.writableDatabase.execSQL("DROP TABLE books")
-        val model = CatalogViewModel(context.applicationContext as Application, database)
+        val model = CatalogViewModel(context.applicationContext as Application, database, bibliography)
         compose.setContent { VoxLibrisApp(model) }
         compose.waitUntil(10_000) { !model.state.value.loading }
         compose.onNodeWithText("Tentar abrir acervo novamente").assertExists()
@@ -111,7 +119,7 @@ class CatalogUiTest {
     }
 
     @Test fun navigateRegisterCorrectAndSwitchThemes() {
-        val model = CatalogViewModel(context.applicationContext as Application, database)
+        val model = CatalogViewModel(context.applicationContext as Application, database, bibliography)
         compose.setContent { VoxLibrisApp(model) }
         compose.waitUntil(10_000) { !model.state.value.loading }
         compose.onNodeWithText("Cadastrar primeiro livro").performClick()

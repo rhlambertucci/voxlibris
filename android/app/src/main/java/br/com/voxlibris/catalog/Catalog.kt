@@ -15,6 +15,7 @@ data class BookDraft(
     val year: String = "",
     val isbn: String = "",
     val cover: ByteArray? = null,
+    val bibliographicSource: String = "",
 )
 
 data class Book(val id: String, val title: String, val author: String?, val metadata: BookDraft)

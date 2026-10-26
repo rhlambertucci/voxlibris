@@ -12,13 +12,14 @@ data class DeclaredPreferences(
 enum class ProfileField { INTERESTS, THEMES, REFERENCES }
 enum class InferenceState { PROPOSED, ACCEPTED, REFUSED }
 
-/** Persistent groundwork for reviewed interpretations; this slice does not generate any. */
+/** Reader-reviewed interpretation, retaining its original wording after correction. */
 data class ProfileInference(
     val id: String,
     val field: ProfileField,
     val text: String,
     val source: String,
     val state: InferenceState = InferenceState.PROPOSED,
+    val originalText: String = text,
 )
 
 data class ReaderProfile(

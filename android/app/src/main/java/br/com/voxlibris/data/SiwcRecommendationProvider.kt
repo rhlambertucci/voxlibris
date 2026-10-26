@@ -34,7 +34,7 @@ class SiwcRecommendationProvider(private val credentials: CredentialStore,
             val answer = JSONObject(response.completedAnswerText())
             require(answer.keys().asSequence().toSet() == setOf("suggestions"))
             val proposals = answer.getJSONArray("suggestions")
-            require(proposals.length() <= 5)
+            require(proposals.length() <= MAX_SUGGESTIONS)
             val suggestions = (0 until proposals.length()).map { index ->
                 val proposal = proposals.getJSONObject(index)
                 require(proposal.keys().asSequence().toSet() ==
@@ -47,6 +47,8 @@ class SiwcRecommendationProvider(private val credentials: CredentialStore,
                     RecommendationCategory.valueOf(proposal.getString("category")),
                     LanguageHint.valueOf(proposal.getString("language")))
             }
+            require(suggestions.count { it.category == RecommendationCategory.CLOSE } <= MAX_CLOSE)
+            require(suggestions.count { it.category == RecommendationCategory.EXPAND } <= MAX_EXPAND)
             return suggestions
         } catch (failure: GenerationFailure) { throw failure }
         catch (_: Exception) { throw GenerationFailure(GenerationProblem.INVALID_RESPONSE) }
@@ -59,6 +61,10 @@ class SiwcRecommendationProvider(private val credentials: CredentialStore,
     }
 
     companion object {
+        private const val MAX_SUGGESTIONS = 5
+        private const val MAX_CLOSE = 3
+        private const val MAX_EXPAND = 2
+
         private const val INSTRUCTIONS = """Você recomenda obras literárias a um leitor, em português brasileiro.
 O JSON do usuário contém somente request (pedido atual), summary (resumo autorizado do perfil) e context (contexto pontual opcional), além de focus.
 Use apenas esses dados; não presuma histórico de leitura, conversas, arquivos ou trechos. Não aplique filtro automático de conteúdo sensível.

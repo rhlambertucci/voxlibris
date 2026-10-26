@@ -64,7 +64,7 @@ class RecommendationsUiTest {
         assertEquals(0, provider.inputs.size)
 
         replace("Pedido de recomendações", "Quero algo novo")
-        tap("Mais perto dos interesses")
+        tapEnabled("Mais perto dos interesses")
         tapEnabled("Revisar pedido")
         compose.waitUntil(10_000) { recommendationModel.state.value.preview != null }
         settle()

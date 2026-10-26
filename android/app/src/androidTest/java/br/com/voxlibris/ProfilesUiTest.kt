@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -128,13 +129,13 @@ class ProfilesUiTest {
         tap("Editar interesses")
         replace("Interesses (opcional)", "Preservar meu texto")
         database.openHelper.writableDatabase.execSQL("CREATE TRIGGER profile_full BEFORE INSERT ON declared_profile BEGIN SELECT RAISE(ABORT, 'QA storage failure'); END")
-        tap("Salvar perfil")
+        tapAction("Salvar perfil")
         settle(model)
         compose.onNodeWithText("Não foi possível salvar. Libere espaço e tente novamente. Suas alterações continuam aqui.").assertExists()
         compose.onNodeWithText("Preservar meu texto").performScrollTo().assertExists()
         assertEquals(DeclaredPreferences(), runBlocking { Profiles(RoomProfileStore(database)).current().declared })
         database.openHelper.writableDatabase.execSQL("DROP TRIGGER profile_full")
-        tap("Salvar perfil")
+        tapAction("Salvar perfil")
         settle(model)
         compose.onNodeWithText("Preservar meu texto").performScrollTo().assertExists()
         assertEquals("Preservar meu texto", runBlocking { Profiles(RoomProfileStore(database)).current().declared.interests })
@@ -145,6 +146,8 @@ class ProfilesUiTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Salvar contexto").fetchSemanticsNodes().isEmpty() }
     }
     private fun tap(text: String) = compose.onNodeWithText(text).performScrollTo().performClick()
+    private fun tapAction(text: String) = compose.onNodeWithText(text).performScrollTo()
+        .performSemanticsAction(SemanticsActions.OnClick) { it() }
     private fun replace(label: String, value: String) = compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
     private fun capture(name: String) {
         val file = File(context.getExternalFilesDir(null), "qa/$name")

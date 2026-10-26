@@ -49,11 +49,23 @@ class SiwcRecommendationGenerationTest {
         assertFalse(payload.has("kind"))
     }
 
+    @Test fun categoryLimitsAcceptUpToThreeCloseAndTwoExpand() = runBlocking {
+        val provider = SiwcRecommendationProvider(credentials(), ProfileHttp { _, _ -> ProfileHttpResponse(200,
+            completed(suggestions(*((1..3).map { suggestion("Próxima $it", "Autora $it", "CLOSE") } +
+                (1..2).map { suggestion("Ampla $it", "Autora $it", "EXPAND") }).toTypedArray()))) },
+            now = { 100 })
+        val generated = provider.generate(input())
+        assertEquals(3, generated.count { it.category == RecommendationCategory.CLOSE })
+        assertEquals(2, generated.count { it.category == RecommendationCategory.EXPAND })
+    }
+
     @Test fun invalidQuotaAndFailedStreamsNeverBecomeAListAndAreNotRetried() = runBlocking {
         val samples = listOf(
             suggestions(suggestion("", "Autora", "CLOSE")),
             suggestions(*(1..6).map { suggestion("Obra $it", "Autora $it", if (it <= 3) "CLOSE" else "EXPAND") }
                 .toTypedArray()),
+            suggestions(*(1..4).map { suggestion("Próxima $it", "Autora $it", "CLOSE") }.toTypedArray()),
+            suggestions(*(1..3).map { suggestion("Ampla $it", "Autora $it", "EXPAND") }.toTypedArray()),
             suggestions(suggestion("Obra", "Autora", "UNKNOWN")),
             suggestions(suggestion("Obra", "Autora", "CLOSE").put("language", "Klingon")))
         for ((index, answer) in samples.withIndex()) {
@@ -69,11 +81,6 @@ class SiwcRecommendationGenerationTest {
             }
             assertEquals(1, calls)
         }
-
-        val imbalanced = SiwcRecommendationProvider(credentials(), ProfileHttp { _, _ -> ProfileHttpResponse(200,
-            completed(suggestions(*(1..4).map { suggestion("Obra $it", "Autora $it", "CLOSE") }.toTypedArray()))) },
-            now = { 100 })
-        assertEquals(4, imbalanced.generate(input()).size)
 
         var calls = 0
         val limited = SiwcRecommendationProvider(credentials(), ProfileHttp { _, _ ->

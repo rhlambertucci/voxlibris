@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -39,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.voxlibris.catalog.*
+import br.com.voxlibris.profile.ContextScope
 
 private val Paper = lightColorScheme(
     primary = Color(0xFFA33A22), onPrimary = Color(0xFFFFF8EC),
@@ -93,13 +93,14 @@ fun VoxLibrisApp(model: CatalogViewModel) {
     }
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     fun back() {
-        if (state.draft != null || state.readingDraft != null || state.ratingDraft != null) confirmLeave = true else model.back()
+        if (state.draft != null || state.readingDraft != null || state.ratingDraft != null ||
+            state.profileDraft != null || state.contextDraft != null) confirmLeave = true else model.back()
     }
     MaterialTheme(colorScheme = if (state.night) Night else Paper, typography = AppTypography) {
         BackHandler(enabled = state.draft != null || state.selected != null || state.page != "Início") {
             if (!state.busy && !state.loading) back()
         }
-        val root = state.draft == null && state.selected == null
+        val root = state.draft == null && state.selected == null && state.profileDraft == null && state.contextDraft == null
         BoxWithConstraints {
             val rail = maxWidth >= 600.dp
             Row(Modifier.fillMaxSize()) {
@@ -113,6 +114,8 @@ fun VoxLibrisApp(model: CatalogViewModel) {
                     topBar = {
                         TopAppBar(title = {
                             Text(when { state.draft != null -> if (state.editingId == null) "Cadastrar livro" else "Editar livro"
+                                state.profileDraft != null -> "Editar interesses"
+                                state.contextDraft != null -> "Editar contexto"
                                 state.selected != null -> "Detalhes do livro"
                                 else -> state.page }, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }, navigationIcon = {
@@ -143,34 +146,53 @@ fun VoxLibrisApp(model: CatalogViewModel) {
                                 CircularProgressIndicator(Modifier.semantics { contentDescription = "Abrindo acervo" })
                             }
                             state.draft != null -> BookForm(state, model)
-                            state.loadError != null && state.page != "Perfil" ->
+                            state.profileDraft != null -> ProfileForm(state, model)
+                            state.contextDraft != null -> ContextForm(state, model)
+                            state.loadError != null ->
                                 TextButton(onClick = model::reload, modifier = Modifier.padding(16.dp)) { Text("Tentar abrir acervo novamente") }
                             state.selected != null -> BookDetails(state, model)
                             else -> when (state.page) {
                                 "Início" -> Home(state.books.size, onCatalog = { model.navigate("Acervo") }, onAdd = { model.edit() })
                                 "Acervo" -> CatalogList(state, model)
                                 "Descobrir" -> EmptyPage("Novas leituras, no seu tempo", "As recomendações ainda não estão disponíveis nesta versão. Seu acervo continua acessível sem internet ou conta.", Icons.Default.Search) {
+                                    Text("Contexto do próximo pedido", style = MaterialTheme.typography.titleLarge)
+                                    Text(state.requestContext.ifBlank { "Nenhum contexto informado. Você pode direcionar uma leitura sem alterar seu perfil global." })
+                                    OutlinedButton(onClick = { model.editContext(ContextScope.Request) }, enabled = !state.busy) { Text("Editar contexto do pedido") }
+                                    Text("Salvar o contexto apenas guarda o texto neste aparelho; não solicita nem envia um pedido.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     OutlinedButton(onClick = { model.navigate("Acervo") }) { Text("Ver meu acervo") }
                                 }
-                                "Perfil" -> Profile(state, model::theme)
+                                "Perfil" -> ProfileScreen(state, model)
                             }
                         }
                     }
                 }
             }
         }
+        if (state.restartProfile) AlertDialog(
+            onDismissRequest = { model.confirmRestartProfile(false) },
+            title = { Text("Recomeçar seu perfil?") },
+            text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Seus interesses, temas, referências e interpretações aceitas ou pendentes serão apagados. Recusas anteriores continuam guardadas para não voltarem automaticamente.")
+                Text("Acervo, avaliações, histórico, contextos pontuais e aparência serão preservados. Nenhuma análise ou transmissão será iniciada.")
+                state.error?.let { ErrorMessage(it) }
+            } },
+            confirmButton = { TextButton(onClick = model::restartProfile, enabled = !state.busy) { Text("Confirmar recomeço") } },
+            dismissButton = { TextButton(onClick = { model.confirmRestartProfile(false) }, enabled = !state.busy) { Text("Manter meu perfil") } },
+        )
         if (state.deleteLibraryId != null) AlertDialog(
             onDismissRequest = { model.confirmDeleteLibrary(null) },
             title = { Text("Excluir coleção?") },
             text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val library = state.libraries.firstOrNull { it.id == state.deleteLibraryId }
-                Text("Excluir a biblioteca ‘${library?.name.orEmpty()}’ remove a coleção e suas associações. Os livros e seus dados permanecem em Todos os livros. Excluir livro do acervo é uma ação diferente.")
+                Text("Excluir a biblioteca ‘${library?.name.orEmpty()}’ remove a coleção, seu contexto e suas associações. Os livros e seus dados permanecem em Todos os livros. Excluir livro do acervo é uma ação diferente.")
                 state.error?.let { ErrorMessage(it) }
             } },
             confirmButton = { TextButton(onClick = model::deleteLibrary, enabled = !state.busy) { Text("Excluir somente a coleção") } },
             dismissButton = { TextButton(onClick = { model.confirmDeleteLibrary(null) }, enabled = !state.busy) { Text("Cancelar") } })
         if (confirmLeave) AlertDialog(onDismissRequest = { confirmLeave = false },
             title = { Text(when { state.ratingDraft != null -> "Sair da avaliação?"
+                state.profileDraft != null -> "Sair da edição do perfil?"
+                state.contextDraft != null -> "Sair da edição do contexto?"
                 state.readingDraft != null -> "Sair da edição de leitura?"
                 else -> "Sair do cadastro?" }) }, text = { Text("As alterações ainda não foram salvas.") },
             confirmButton = { TextButton(onClick = { confirmLeave = false; model.back() }) { Text("Descartar alterações") } },
@@ -239,6 +261,9 @@ private fun CatalogList(state: CatalogState, model: CatalogViewModel) {
         if (collection != null) item {
             Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = { model.editLibrary(collection) }, enabled = !state.busy) { Text("Renomear biblioteca") }
+                Text("Contexto desta biblioteca", style = MaterialTheme.typography.titleMedium)
+                Text(state.libraryContext.ifBlank { "Nenhum contexto informado." })
+                TextButton(onClick = { model.editContext(ContextScope.Library(collection.id)) }, enabled = !state.busy) { Text("Editar contexto da biblioteca") }
                 TextButton(onClick = { model.confirmDeleteLibrary(collection.id) }, enabled = !state.busy) { Text("Excluir coleção") }
                 Text("Retirar da coleção preserva o livro. Para escolher associações, abra os detalhes do livro.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -341,26 +366,4 @@ private fun DraftField(label: String, value: String, busy: Boolean, lines: Int =
     OutlinedTextField(value = value, onValueChange = change, label = { Text(label) },
         modifier = Modifier.fillMaxWidth(), enabled = !busy, minLines = lines,
         keyboardOptions = KeyboardOptions(keyboardType = keyboard))
-}
-
-@Composable
-private fun Profile(state: CatalogState, onTheme: (Boolean) -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Text("Do seu jeito", style = MaterialTheme.typography.headlineMedium)
-        Text("Você não precisa de login ou questionário para organizar seus livros.")
-        Text("Aparência", style = MaterialTheme.typography.titleLarge)
-        Column(Modifier.selectableGroup()) {
-            listOf("Papel" to false, "Noturno" to true).forEach { (label, night) ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                    .selectable(selected = state.night == night, enabled = !state.busy, role = Role.RadioButton, onClick = { onTheme(night) }),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    RadioButton(selected = state.night == night, onClick = null, enabled = !state.busy)
-                    Text(label)
-                }
-            }
-        }
-        HorizontalDivider()
-        Text("Perfil de leitura", style = MaterialTheme.typography.titleLarge)
-        Text("Interesses e conversa com IA ainda não estão disponíveis. No cadastro, sugestões online enviam somente os termos bibliográficos ao Open Library e podem ser desligadas.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
 }

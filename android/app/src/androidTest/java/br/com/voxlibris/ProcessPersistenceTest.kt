@@ -3,6 +3,7 @@ package br.com.voxlibris
 import androidx.test.platform.app.InstrumentationRegistry
 import br.com.voxlibris.catalog.*
 import br.com.voxlibris.data.*
+import br.com.voxlibris.profile.*
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -35,6 +36,13 @@ class ProcessPersistenceTest {
                 libraries.setMemberships(withoutCollection.book.id, setOf(deleted.id))
                 assertEquals(LibraryResult.Changed, libraries.delete(deleted.id))
                 database.catalogDao().settings(SettingsRow(night = true))
+                val profiles = Profiles(RoomProfileStore(database))
+                profiles.save(DeclaredPreferences("Antes de recomeçar"))
+                profiles.saveContext(ContextScope.Library(kept.id), "Ensaios nesta coleção")
+                profiles.saveContext(ContextScope.Request, "Uma leitura curta")
+                database.profileDao().putInference(ProfileInferenceRow("refused", "THEMES", "Recusado", "Conversa anterior", "REFUSED"))
+                assertEquals(ProfileResult.Saved, profiles.restart(true))
+                profiles.save(DeclaredPreferences("Poesia revista", "Memória", "Autora de referência"))
             }
             if (phase == "both") {
                 database.close()
@@ -62,6 +70,12 @@ class ProcessPersistenceTest {
                 val kept = libraries.collections().single()
                 assertEquals("Mantida", kept.name)
                 assertEquals(listOf(book.id), libraries.books(kept.id).map { it.id })
+                val profiles = Profiles(RoomProfileStore(database))
+                assertEquals(DeclaredPreferences("Poesia revista", "Memória", "Autora de referência"), profiles.current().declared)
+                assertEquals(InferenceState.REFUSED, profiles.current().inferences.single().state)
+                assertEquals("Conversa anterior", profiles.current().inferences.single().source)
+                assertEquals("Ensaios nesta coleção", profiles.context(ContextScope.Library(kept.id)))
+                assertEquals("Uma leitura curta", profiles.context(ContextScope.Request))
                 assertEquals(listOf(kept), libraries.forBook(book.id))
                 val withoutCollection = catalog.books().single { it.title == "Sem coleção" }
                 assertTrue(libraries.forBook(withoutCollection.id).isEmpty())

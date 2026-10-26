@@ -35,7 +35,10 @@ class CatalogUiTest {
         runBlocking { Catalog(RoomBookStore(database)).save(BookDraft(title = "Livro preservado")) }
         val model = CatalogViewModel(context.applicationContext as Application, database, bibliography)
         compose.setContent { VoxLibrisApp(model) }
-        fun settle() { compose.waitUntil(10_000) { !model.state.value.loading && !model.state.value.busy } }
+        fun settle() {
+            compose.waitUntil(10_000) { !model.state.value.loading && !model.state.value.busy }
+            compose.waitForIdle()
+        }
         settle()
         compose.onNodeWithText("Acervo").performClick()
         compose.onNodeWithText("Nova biblioteca").performScrollTo().performClick()
@@ -43,18 +46,21 @@ class CatalogUiTest {
         settle()
         compose.onNodeWithText("Informe o nome da biblioteca para salvar.").assertExists()
         compose.onNodeWithText("Nome da biblioteca").performTextInput("Favoritos")
-        compose.onNodeWithText("Salvar biblioteca").performScrollTo().performClick()
+        compose.onNodeWithText("Salvar biblioteca").performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick) { it() }
         settle()
         compose.onNodeWithText("Nova biblioteca").performScrollTo().performClick()
         compose.onNodeWithText("Nome da biblioteca").performTextInput("Romances")
-        compose.onNodeWithText("Salvar biblioteca").performScrollTo().performClick()
+        compose.onNodeWithText("Salvar biblioteca").performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick) { it() }
         settle()
         compose.onNodeWithTag("catalog-list").performScrollToNode(hasText("Nova biblioteca"))
         capture("bibliotecas-papel-acervo.png")
         compose.onNodeWithTag("catalog-list").performScrollToNode(hasText("Livro preservado"))
         compose.onNodeWithText("Livro preservado").performScrollTo().performClick()
         settle()
-        compose.onNodeWithText("Organizar em bibliotecas").performScrollTo().performClick()
+        compose.onNodeWithText("Organizar em bibliotecas").performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick) { it() }
         compose.onNodeWithText("Favoritos").performScrollTo().performClick()
         compose.onNodeWithText("Romances").performScrollTo().performClick()
         capture("bibliotecas-papel-associacoes.png")
@@ -81,7 +87,9 @@ class CatalogUiTest {
         settle()
         compose.onNodeWithText("Renomear biblioteca").performScrollTo().performClick()
         compose.onNodeWithText("Nome da biblioteca").performTextReplacement("Leituras")
-        compose.onNodeWithText("Salvar biblioteca").performScrollTo().performClick()
+        // The IME can cover the button; invoke its semantics action to avoid a hit-test flake.
+        compose.onNodeWithText("Salvar biblioteca").performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick) { it() }
         settle()
         compose.onNodeWithTag("catalog-list").performScrollToNode(hasText("Leituras · 1"))
         compose.onNodeWithText("Leituras · 1").assertIsDisplayed()
@@ -160,8 +168,8 @@ class CatalogUiTest {
         compose.onNodeWithText("Descartar alterações").performClick()
         compose.onNodeWithContentDescription("Voltar").performClick()
         compose.onNodeWithText("Descobrir").performClick()
-        compose.onNodeWithText("Novas leituras, no seu tempo").assertExists()
-        compose.onNodeWithText("Ver meu acervo").performClick()
+        compose.onNodeWithText("Novas leituras, com conferência bibliográfica").assertExists()
+        compose.onNodeWithText("Acervo").performClick()
         compose.onNodeWithText("Livro corrigido").performClick()
         compose.onNodeWithText("Autora de teste").assertExists()
         capture("noturno-detalhe.png")

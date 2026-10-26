@@ -1,6 +1,7 @@
 package br.com.voxlibris.data
 
 import br.com.voxlibris.access.CredentialStore
+import br.com.voxlibris.access.Credentials
 import br.com.voxlibris.profile.*
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -29,66 +30,17 @@ class SiwcProfileProvider(private val credentials: CredentialStore, private val 
     override fun estimate(input: GenerationInput): BigDecimal? = null
 
     override suspend fun generate(input: GenerationInput): ProfileReply {
-        val record = try { credentials.read() } catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { throw GenerationFailure(GenerationProblem.ACCESS) }
-        val grant = record?.credentials ?: throw GenerationFailure(GenerationProblem.ACCESS)
-        if (grant.expiresAt <= now() || record.registration?.subject != grant.subject || record.registration.planEnabled != true ||
-            !grant.scopes.containsAll(setOf("chatgpt.tokens.use.direct", "resource.invoke")))
-            throw GenerationFailure(GenerationProblem.ACCESS)
+        val grant = credentials.generationGrant(now())
         val payload = JSONObject().put("kind", input.kind.name).put("request", input.request).put("summary", input.summary)
-        val body = JSONObject().put("model", "gpt-6-luna").put("store", false).put("stream", true)
-            .put("max_output_tokens", 2048).put("instructions", INSTRUCTIONS)
-            .put("input", JSONArray().put(JSONObject().put("role", "user").put("content", payload.toString())))
+        val body = requestBody(JSONArray().put(JSONObject().put("role", "user")
+            .put("content", payload.toString())), 2048, INSTRUCTIONS)
         val response = http.responses(grant.accessToken, body.toString())
         if (response.status != 200) {
             val code = try { JSONObject(response.events).optJSONObject("error")?.optString("code") } catch (_: Exception) { null }
-            throw GenerationFailure(problem(response.status, code))
+            throw GenerationFailure(siwcProblem(response.status, code))
         }
         try {
-            require(response.events.length <= 1_048_576)
-            var completed: JSONObject? = null
-            val data = mutableListOf<String>()
-            fun event() {
-                if (data.isEmpty()) return
-                val value = data.joinToString("\n")
-                data.clear()
-                if (value == "[DONE]") return
-                val event = JSONObject(value)
-                when (event.getString("type")) {
-                    "response.failed", "error" -> {
-                        val error = event.optJSONObject("response")?.optJSONObject("error") ?: event.optJSONObject("error")
-                        throw GenerationFailure(problem(0, error?.optString("code")))
-                    }
-                    "response.incomplete" -> throw GenerationFailure(GenerationProblem.INVALID_RESPONSE)
-                    "response.completed" -> {
-                        require(completed == null)
-                        completed = event.getJSONObject("response")
-                    }
-                }
-            }
-            response.events.lineSequence().forEach { line ->
-                if (line.isEmpty()) event()
-                else if (line.startsWith("data:")) data += line.substring(5).removePrefix(" ")
-            }
-            event()
-            val result = completed ?: throw GenerationFailure(GenerationProblem.INVALID_RESPONSE)
-            require(result.getString("status") == "completed")
-            val output = result.getJSONArray("output")
-            val texts = mutableListOf<String>()
-            for (index in 0 until output.length()) {
-                val item = output.getJSONObject(index)
-                if (item.getString("type") == "message") {
-                    require(item.getString("role") == "assistant")
-                    val content = item.getJSONArray("content")
-                    for (part in 0 until content.length()) {
-                        val piece = content.getJSONObject(part)
-                        require(piece.getString("type") == "output_text")
-                        texts += piece.getString("text")
-                    }
-                } else require(item.getString("type") == "reasoning")
-            }
-            require(texts.size == 1 && texts.single().length <= 96_000)
-            val answer = JSONObject(texts.single())
+            val answer = JSONObject(response.completedAnswerText())
             require(answer.keys().asSequence().toSet() == setOf("message", "interpretations"))
             val message = answer.opt("message")
             require(message is String && message.isNotBlank() && message.length <= 16_000)
@@ -105,14 +57,6 @@ class SiwcProfileProvider(private val credentials: CredentialStore, private val 
         catch (_: Exception) { throw GenerationFailure(GenerationProblem.INVALID_RESPONSE) }
     }
 
-    private fun problem(status: Int, code: String?): GenerationProblem = when {
-        code == "subscription_sharing_usage_limit_exceeded" || status == 429 -> GenerationProblem.LIMIT
-        status == 401 -> GenerationProblem.ACCESS
-        status == 403 || code == "subscription_sharing_user_not_eligible" ||
-            code == "subscription_sharing_usage_unavailable" || status == 503 -> GenerationProblem.UNAVAILABLE
-        else -> GenerationProblem.INVALID_RESPONSE
-    }
-
     companion object {
         private const val INSTRUCTIONS = """Você auxilia um leitor a refletir sobre preferências literárias, em português brasileiro.
 O JSON do usuário contém somente kind, request (pedido atual) e summary (resumo autorizado). Use apenas esses dados.
@@ -122,6 +66,77 @@ Toda interpretação será revisada pelo leitor. Não afirme que ela já foi inc
 Responda somente com um objeto JSON: {"message":"resposta em texto simples","interpretations":[{"field":"INTERESTS|THEMES|REFERENCES","text":"hipótese literária concisa"}]}.
 Use um dos três nomes exatos de field por item. interpretations pode ser vazio. Sem markdown, campos extras ou mais de 20 interpretações."""
     }
+}
+
+/** Shared SIWC guard: an expired, unregistered or unpermitted grant never starts inference. */
+internal suspend fun CredentialStore.generationGrant(now: Long): Credentials {
+    val record = try { read() } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { throw GenerationFailure(GenerationProblem.ACCESS) }
+    val grant = record?.credentials ?: throw GenerationFailure(GenerationProblem.ACCESS)
+    if (grant.expiresAt <= now || record.registration?.subject != grant.subject || record.registration.planEnabled != true ||
+        !grant.scopes.containsAll(setOf("chatgpt.tokens.use.direct", "resource.invoke")))
+        throw GenerationFailure(GenerationProblem.ACCESS)
+    return grant
+}
+
+internal fun requestBody(content: JSONArray, maxOutputTokens: Int, instructions: String): JSONObject =
+    JSONObject().put("model", "gpt-6-luna").put("store", false).put("stream", true)
+        .put("max_output_tokens", maxOutputTokens).put("instructions", instructions).put("input", content)
+
+/** A completed SSE stream with exactly one assistant output_text; failures never become answers. */
+internal fun ProfileHttpResponse.completedAnswerText(): String {
+    require(events.length <= 1_048_576)
+    var completed: JSONObject? = null
+    val data = mutableListOf<String>()
+    fun event() {
+        if (data.isEmpty()) return
+        val value = data.joinToString("\n")
+        data.clear()
+        if (value == "[DONE]") return
+        val event = JSONObject(value)
+        when (event.getString("type")) {
+            "response.failed", "error" -> {
+                val error = event.optJSONObject("response")?.optJSONObject("error") ?: event.optJSONObject("error")
+                throw GenerationFailure(siwcProblem(0, error?.optString("code")))
+            }
+            "response.incomplete" -> throw GenerationFailure(GenerationProblem.INVALID_RESPONSE)
+            "response.completed" -> {
+                require(completed == null)
+                completed = event.getJSONObject("response")
+            }
+        }
+    }
+    events.lineSequence().forEach { line ->
+        if (line.isEmpty()) event()
+        else if (line.startsWith("data:")) data += line.substring(5).removePrefix(" ")
+    }
+    event()
+    val result = completed ?: throw GenerationFailure(GenerationProblem.INVALID_RESPONSE)
+    require(result.getString("status") == "completed")
+    val output = result.getJSONArray("output")
+    val texts = mutableListOf<String>()
+    for (index in 0 until output.length()) {
+        val item = output.getJSONObject(index)
+        if (item.getString("type") == "message") {
+            require(item.getString("role") == "assistant")
+            val content = item.getJSONArray("content")
+            for (part in 0 until content.length()) {
+                val piece = content.getJSONObject(part)
+                require(piece.getString("type") == "output_text")
+                texts += piece.getString("text")
+            }
+        } else require(item.getString("type") == "reasoning")
+    }
+    require(texts.size == 1 && texts.single().length <= 96_000)
+    return texts.single()
+}
+
+internal fun siwcProblem(status: Int, code: String?): GenerationProblem = when {
+    code == "subscription_sharing_usage_limit_exceeded" || status == 429 -> GenerationProblem.LIMIT
+    status == 401 -> GenerationProblem.ACCESS
+    status == 403 || code == "subscription_sharing_user_not_eligible" ||
+        code == "subscription_sharing_usage_unavailable" || status == 503 -> GenerationProblem.UNAVAILABLE
+    else -> GenerationProblem.INVALID_RESPONSE
 }
 
 class OpenAiProfileHttp : ProfileHttp {

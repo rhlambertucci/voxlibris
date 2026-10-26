@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import br.com.voxlibris.catalog.*
 import br.com.voxlibris.data.*
 import br.com.voxlibris.profile.*
+import br.com.voxlibris.recommendation.Recommendations
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -63,6 +64,11 @@ class CatalogViewModel @JvmOverloads constructor(
     private val profiles = Profiles(RoomProfileStore(database))
     internal fun profileConversations() = ProfileConversations(RoomConversationStore(database),
         SiwcProfileProvider(AndroidCredentialStore(getApplication())), onlineGenerations)
+    internal fun recommendations() = Recommendations(RoomRecommendationStore(database),
+        SiwcRecommendationProvider(AndroidCredentialStore(getApplication())), OpenLibraryWikidataConfirmation(),
+        CatalogKnownWorks(database), onlineGenerations)
+    internal suspend fun recommendationProfile() = profiles.current()
+    internal suspend fun recommendationContext() = profiles.context(ContextScope.Request)
     private val mutable = MutableStateFlow(CatalogState())
     val state: StateFlow<CatalogState> = mutable.asStateFlow()
     private val bibliography = Bibliography(bibliographicProvider)

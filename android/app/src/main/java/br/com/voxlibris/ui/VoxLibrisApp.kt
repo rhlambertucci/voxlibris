@@ -37,6 +37,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import br.com.voxlibris.catalog.*
 import br.com.voxlibris.profile.ContextScope
 
@@ -80,7 +81,7 @@ private val Destinations = listOf(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VoxLibrisApp(model: CatalogViewModel) {
+fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewModel(), openAccessUrl: ((String) -> Unit)? = null) {
     val state by model.state.collectAsStateWithLifecycle()
     val view = LocalView.current
     SideEffect {
@@ -161,7 +162,7 @@ fun VoxLibrisApp(model: CatalogViewModel) {
                                     Text("Salvar o contexto apenas guarda o texto neste aparelho; não solicita nem envia um pedido.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     OutlinedButton(onClick = { model.navigate("Acervo") }) { Text("Ver meu acervo") }
                                 }
-                                "Perfil" -> ProfileScreen(state, model)
+                                "Perfil" -> ProfileScreen(state, model) { AccessControls(accessModel, openAccessUrl) }
                             }
                         }
                     }

@@ -21,8 +21,9 @@ data class ProfileInferenceRow(
     val text: String,
     val source: String,
     val state: String,
+    @ColumnInfo(defaultValue = "''") val originalText: String = "",
 ) {
-    fun toInference() = ProfileInference(id, ProfileField.valueOf(field), text, source, InferenceState.valueOf(state))
+    fun toInference() = ProfileInference(id, ProfileField.valueOf(field), text, source, InferenceState.valueOf(state), originalText.ifBlank { text })
 }
 
 @Entity(tableName = "library_contexts", foreignKeys = [

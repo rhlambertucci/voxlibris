@@ -81,8 +81,11 @@ private val Destinations = listOf(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewModel(), openAccessUrl: ((String) -> Unit)? = null) {
+fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewModel(),
+    conversationModel: ConversationViewModel = viewModel(factory = ConversationViewModel.factory(model)),
+    openAccessUrl: ((String) -> Unit)? = null) {
     val state by model.state.collectAsStateWithLifecycle()
+    val conversationState by conversationModel.state.collectAsStateWithLifecycle()
     val view = LocalView.current
     SideEffect {
         (view.context as? Activity)?.window?.let { window ->
@@ -94,14 +97,15 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
     }
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     fun back() {
+        if (conversationState.open) { conversationModel.back(); return }
         if (state.draft != null || state.readingDraft != null || state.ratingDraft != null ||
             state.profileDraft != null || state.contextDraft != null) confirmLeave = true else model.back()
     }
     MaterialTheme(colorScheme = if (state.night) Night else Paper, typography = AppTypography) {
-        BackHandler(enabled = state.draft != null || state.selected != null || state.page != "Início") {
+        BackHandler(enabled = conversationState.open || state.draft != null || state.selected != null || state.page != "Início") {
             if (!state.busy && !state.loading) back()
         }
-        val root = state.draft == null && state.selected == null && state.profileDraft == null && state.contextDraft == null
+        val root = !conversationState.open && state.draft == null && state.selected == null && state.profileDraft == null && state.contextDraft == null
         BoxWithConstraints {
             val rail = maxWidth >= 600.dp
             Row(Modifier.fillMaxSize()) {
@@ -114,7 +118,8 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
                 Scaffold(
                     topBar = {
                         TopAppBar(title = {
-                            Text(when { state.draft != null -> if (state.editingId == null) "Cadastrar livro" else "Editar livro"
+                            Text(when { conversationState.open -> "Conversas e análises"
+                                state.draft != null -> if (state.editingId == null) "Cadastrar livro" else "Editar livro"
                                 state.profileDraft != null -> "Editar interesses"
                                 state.contextDraft != null -> "Editar contexto"
                                 state.selected != null -> "Detalhes do livro"
@@ -143,6 +148,7 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
                         if (state.error != null) ErrorMessage(state.error!!)
                         if (state.busy && state.draft == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                         when {
+                            conversationState.open -> ConversationScreen(conversationState, conversationModel)
                             state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 CircularProgressIndicator(Modifier.semantics { contentDescription = "Abrindo acervo" })
                             }
@@ -162,7 +168,7 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
                                     Text("Salvar o contexto apenas guarda o texto neste aparelho; não solicita nem envia um pedido.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     OutlinedButton(onClick = { model.navigate("Acervo") }) { Text("Ver meu acervo") }
                                 }
-                                "Perfil" -> ProfileScreen(state, model) { AccessControls(accessModel, openAccessUrl) }
+                                "Perfil" -> ProfileScreen(state, model, conversationModel::open) { AccessControls(accessModel, openAccessUrl) }
                             }
                         }
                     }

@@ -61,6 +61,8 @@ class CatalogViewModel @JvmOverloads constructor(
     private val readings = Readings(RoomReadingStore(database))
     private val ratings = Ratings(RoomRatingStore(database))
     private val profiles = Profiles(RoomProfileStore(database))
+    internal fun profileConversations() = ProfileConversations(RoomConversationStore(database),
+        SiwcProfileProvider(AndroidCredentialStore(getApplication())), onlineGenerations)
     private val mutable = MutableStateFlow(CatalogState())
     val state: StateFlow<CatalogState> = mutable.asStateFlow()
     private val bibliography = Bibliography(bibliographicProvider)
@@ -68,6 +70,8 @@ class CatalogViewModel @JvmOverloads constructor(
     private var previewJob: Job? = null
     private var searchGeneration = 0L
     private var draftRevision = 0L
+
+    companion object { private val onlineGenerations = GenerationPolicy() }
 
     init { reload() }
 

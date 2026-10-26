@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import br.com.voxlibris.profile.*
 
 @Composable
-fun ProfileScreen(state: CatalogState, model: CatalogViewModel, access: @Composable () -> Unit = {}) {
+fun ProfileScreen(state: CatalogState, model: CatalogViewModel, onConversations: () -> Unit = {}, access: @Composable () -> Unit = {}) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Text("Seu perfil de leitura", style = MaterialTheme.typography.headlineMedium)
@@ -41,8 +41,7 @@ fun ProfileScreen(state: CatalogState, model: CatalogViewModel, access: @Composa
                 }
             }
         }
-        Text("Conversa e análise por IA ainda não estão disponíveis. Seus textos ficam neste aparelho.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton(onClick = onConversations, enabled = !state.busy) { Text("Conversas e interpretações da IA") }
         OutlinedButton(onClick = { model.confirmRestartProfile(true) }, enabled = !state.busy) { Text("Recomeçar perfil") }
         HorizontalDivider()
         access()

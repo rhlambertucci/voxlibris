@@ -171,8 +171,7 @@ class NarrationSessionsTest {
     }
 }
 
-internal class ControlledSpeech(private val file: File) : SentenceSpeech {
-    override val configuration = "controlled-canonical-1.0"
+internal class ControlledSpeech(private val file: File, override val configuration: String = "controlled-canonical-1.0") : SentenceSpeech {
     var available = true
     var waiting: CompletableDeferred<Unit>? = null
     val requests = mutableListOf<AudioSegment>()
@@ -193,6 +192,8 @@ internal class ControlledSentencePlayer : SentencePlayer {
         startedAt = offsetMs; this.speed = speed; current = PlayerPosition(offsetMs)
     }
     override fun position() = current
+    override suspend fun playPrepared(clip: AudioClip, offsetMs: Long, speed: Float) = play(clip.file, offsetMs, speed)
+    override fun adjustSpeed(speed: Float) { this.speed = speed }
     override fun pause() { current = current.copy(audible = false) }
     override fun release() {}
 }

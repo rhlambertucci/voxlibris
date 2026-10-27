@@ -32,8 +32,12 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
         VoiceBundle.kokoro(application.assets.open("voices/kokoro-v1.0.tsv")), VoiceDownload::open),
         File(application.filesDir, "audio/epub-immediate"))
     private val player = Media3SentencePlayer(application)
+    private val preparation = PreparedAudioSessions(sessions, speech,
+        AndroidOpusEncoder(File(application.filesDir, "audio/preparation-temporary")),
+        RoomPreparedAudioStore(database), PackedAudioFiles(File(application.filesDir, "audio/prepared")), viewModelScope)
+    val preparationState = preparation.state
     var presentSentence: (suspend (ReadingPoint) -> Unit)? = null
-    private val narration = NarrationSessions(sessions, speech, player, viewModelScope) { point ->
+    private val narration = NarrationSessions(sessions, speech, player, viewModelScope, preparation) { point ->
         val present = presentSentence ?: error("O texto ainda está abrindo. Aguarde o conteúdo e toque Ouvir novamente.")
         present(point)
     }
@@ -65,6 +69,7 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
                 catch (cancelled: CancellationException) { throw cancelled }
                 catch (_: java.io.IOException) { LocalVoice.ALEX }
                 mutable.update { it.copy(title = book.title, night = night, font = font, voice = voice) }
+                preparation.restore()
                 when (val result = sessions.open(bookId, confirmEdition)) {
                     is OpenResult.Opened -> {
                         if (result.session.document.format == "EPUB") publication = publications.open(result.session.file)
@@ -108,9 +113,16 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun narrate(speed: Float = narration.state.value.speed) {
+    fun narrate(speed: Float = narration.state.value.speed) = startNarration(speed, false)
+    fun narratePrepared(speed: Float? = null) = startNarration(speed, true)
+    private fun startNarration(speed: Float?, prepared: Boolean) {
         viewModelScope.launch {
             writes.withLock {
+                if (prepared && speed != null && narration.state.value.prepared && narration.state.value.active) {
+                    narration.changeSpeed(speed)
+                    return@withLock
+                }
+                preparation.cancel()
                 narration.pause()
                 val current = state.value.session ?: return@withLock
                 try {
@@ -123,7 +135,8 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
                 }
                 val point = narration.state.value.point?.takeIf { it.contentPoint() == current.point.contentPoint() } ?: current.point
                 navigationEnabled = false
-                narration.play(current.copy(point = point), state.value.voice, speed)
+                if (prepared) narration.playPrepared(current.copy(point = point), state.value.voice, speed)
+                else narration.play(current.copy(point = point), state.value.voice, speed ?: 1.0f)
             }
         }
     }
@@ -134,21 +147,48 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
             writes.withLock {
                 val current = state.value.session ?: return@withLock
                 val point = current.point.contentPoint()
-                if (narration.navigate(current, point)) narration.play(current.copy(point = point), state.value.voice, narration.state.value.speed)
+                if (narration.navigate(current, point)) {
+                    if (narration.state.value.prepared) narration.playPrepared(current.copy(point = point), state.value.voice, narration.state.value.speed)
+                    else narration.play(current.copy(point = point), state.value.voice, narration.state.value.speed)
+                }
             }
         }
     }
-    fun leave() { viewModelScope.launch { narration.leave() } }
+    fun prepare(selection: PreparationSelection) {
+        viewModelScope.launch { writes.withLock {
+            try {
+                narration.leave()
+                val session = state.value.session ?: return@withLock
+                val voice = withContext(Dispatchers.IO) { voiceSelection.read() }
+                mutable.update { it.copy(voice = voice, error = null) }
+                preparation.prepare(session, voice, selection)
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) { mutable.update { it.copy(error = error.message ?: "Não foi possível preparar. Confira espaço e vozes e tente novamente.") } }
+        } }
+    }
+    fun resumePreparation(id: String) {
+        viewModelScope.launch { writes.withLock {
+            try { narration.leave(); preparation.resume(id); mutable.update { it.copy(error = null) } }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) { mutable.update { it.copy(error = error.message ?: "Não foi possível retomar o preparo. Reabra o livro e tente novamente.") } }
+        } }
+    }
+    fun cancelPreparation() { viewModelScope.launch { writes.withLock { preparation.cancel() } } }
+    fun leave() { viewModelScope.launch { flush() } }
     fun note(text: String?) {
         if (text != null) pauseNarration()
         mutable.update { it.copy(note = text) }
     }
-    suspend fun flush() { writes.withLock { narration.leave() } }
+    suspend fun flush() { writes.withLock { preparation.cancel(); narration.leave() } }
     override fun onCleared() {
         // ViewModel scope cancellation stops the session. Never block Main waiting for a
         // suspended leave() that must return to Main after native-engine cleanup.
-        player.release()
-        CoroutineScope(Dispatchers.IO).launch { speech.close() }
-        publication?.close(); database.close()
+        CoroutineScope(Dispatchers.Main.immediate).launch {
+            writes.withLock {
+                preparation.cancel()
+                narration.leave()
+                publication?.close(); database.close()
+            }
+        }
     }
 }

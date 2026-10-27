@@ -10,6 +10,10 @@ A [#37](https://github.com/rhlambertucci/voxlibris/issues/37) acrescenta obtenç
 
 A [#38](https://github.com/rhlambertucci/voxlibris/issues/38) acrescenta narração local real com destaque por sentença e ponto compartilhado parcial persistente. O leitor oferece 0,9×/1,0× imediatos, pausa/retomada e orientação para velocidades que requerem preparo. A migração v10→v11 conserva os pontos visuais e acrescenta identidade/deslocamento de mídia. Contratos, cache canônico de trabalho, verificações reais no S24 FE e limites de preparo/segundo plano estão em [NARRATION-EPUB.md](NARRATION-EPUB.md).
 
+## Preparar áudio — #39
+
+A [#39](https://github.com/rhlambertucci/voxlibris/issues/39) acrescenta fila retomável para minutos, capítulo/parte ou livro inteiro, com progresso confirmado, cancelamento e recuperação. Áudio canônico Opus nominal 32 kbps empacotado é reproduzido pelo Media3 em 1,15×/1,5×/2,0× sem ressíntese, com preferência e ponto persistentes. A migração v11→v12 preserva dados anteriores. Contratos, testes reais e aceite físico pendente estão em [PREPARED-AUDIO.md](PREPARED-AUDIO.md).
+
 ## Leitura silenciosa — #35
 
 A [#35](https://github.com/rhlambertucci/voxlibris/issues/35) acrescenta importação privada de EPUB, Readium sem TTS, capítulos, notas, fonte/temas e retomada persistente no Início. Contratos, dependências, limites, testes e roteiro de aceite físico estão em [READING-EPUB.md](READING-EPUB.md). A migração v8→v9 apenas acrescenta documentos, pontos e aparência do leitor; os cadastros existentes não recebem arquivo ou sessão presumidos.

@@ -60,6 +60,10 @@ sealed interface OpenResult {
 class ReadingSessions(private val store: SessionStore, private val files: PrivateDocuments, private val reader: EpubReader) {
     suspend fun documents() = store.documents()
 
+    suspend fun isCurrent(session: SilentSession): Boolean = store.active(session.document.bookId)?.let {
+        it.sha256 == session.document.sha256 && !it.reviewRequired
+    } == true
+
     suspend fun import(bookId: String, name: String, source: () -> InputStream): ImportResult = withContext(Dispatchers.IO) {
         try {
             if (!store.bookExists(bookId)) return@withContext ImportResult.MissingBook

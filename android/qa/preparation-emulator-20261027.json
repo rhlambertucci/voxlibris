@@ -1,0 +1,10 @@
+{
+  "device": "sdk_gphone64_x86_64",
+  "sdk": 36,
+  "firstObservedMedia3AudioMs": 4542,
+  "synthesis": "synthetic mono PCM16 24kHz sine; no Kokoro",
+  "speeds": "1.15, 1.5, 2.0",
+  "nonzeroPackOffset": true,
+  "physicalAcceptance": false,
+  "listeningAcceptance": false
+}

@@ -31,6 +31,12 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.core.view.WindowCompat
 import android.app.Activity
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import br.com.voxlibris.ReaderActivity
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
@@ -79,6 +85,11 @@ private val Destinations = listOf(
     "Descobrir" to Icons.Default.Search, "Perfil" to Icons.Default.Person,
 )
 
+@Composable
+internal fun ReaderTheme(night: Boolean, content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = if (night) Night else Paper, typography = AppTypography, content = content)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewModel(),
@@ -88,6 +99,12 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
     val state by model.state.collectAsStateWithLifecycle()
     val conversationState by conversationModel.state.collectAsStateWithLifecycle()
     val recommendationState by recommendationModel.state.collectAsStateWithLifecycle()
+    val lifecycle = LocalLifecycleOwner.current
+    DisposableEffect(lifecycle, model) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) model.refreshDocuments() }
+        lifecycle.lifecycle.addObserver(observer)
+        onDispose { lifecycle.lifecycle.removeObserver(observer) }
+    }
     LaunchedEffect(state.requestContext) { recommendationModel.contextChanged(state.requestContext) }
     LaunchedEffect(state.page, state.draft) {
         if (state.page == "Descobrir" && state.draft == null) recommendationModel.reload()
@@ -166,7 +183,7 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
                                 TextButton(onClick = model::reload, modifier = Modifier.padding(16.dp)) { Text("Tentar abrir acervo novamente") }
                             state.selected != null -> BookDetails(state, model)
                             else -> when (state.page) {
-                                "Início" -> Home(state.books.size, onCatalog = { model.navigate("Acervo") }, onAdd = { model.edit() })
+                                "Início" -> Home(state, onCatalog = { model.navigate("Acervo") }, onAdd = { model.edit() })
                                 "Acervo" -> CatalogList(state, model)
                                 "Descobrir" -> RecommendationScreen(state, recommendationState, recommendationModel,
                                     onWantToRead = model::wantToRead, onOpenBook = model::open) {
@@ -237,10 +254,16 @@ private fun EmptyPage(title: String, description: String, icon: ImageVector, act
 }
 
 @Composable
-private fun Home(count: Int, onCatalog: () -> Unit, onAdd: () -> Unit) {
+private fun Home(state: CatalogState, onCatalog: () -> Unit, onAdd: () -> Unit) {
+    val count = state.books.size
+    val context = LocalContext.current
+    val resume = state.documents.firstOrNull { it.openedAt > 0 && !it.reviewRequired }
+    val book = state.books.firstOrNull { it.id == resume?.bookId }
     EmptyPage("Sua próxima história começa aqui", "O VoxLibris guarda seus livros neste aparelho. Cadastre uma obra mesmo sem arquivo, internet ou acesso à IA.", Icons.Default.Home) {
-        Text(if (count == 0) "Nenhuma leitura para retomar. A leitura e a narração estarão disponíveis em uma próxima etapa."
-            else "$count livro(s) no acervo. A leitura e a narração ainda não estão disponíveis.")
+        if (book != null) {
+            Text(book.title, style = MaterialTheme.typography.titleLarge)
+            Button(onClick = { context.startActivity(Intent(context, ReaderActivity::class.java).putExtra("bookId", book.id)) }) { Text("Retomar leitura") }
+        } else Text("Nenhuma leitura para retomar. Adicione um EPUB nos detalhes de um livro para ler offline.")
         Button(onClick = if (count == 0) onAdd else onCatalog) { Text(if (count == 0) "Cadastrar primeiro livro" else "Abrir acervo") }
     }
 }
@@ -294,7 +317,7 @@ private fun CatalogList(state: CatalogState, model: CatalogViewModel) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(book.title, style = MaterialTheme.typography.titleLarge)
                     Text(book.author ?: "Autor desconhecido", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("Sem arquivo · sem narração", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (state.documents.any { it.bookId == book.id }) "EPUB · leitura silenciosa" else "Sem arquivo · sem narração", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             HorizontalDivider()
@@ -325,8 +348,7 @@ private fun BookDetails(state: CatalogState, model: CatalogViewModel) {
         HorizontalDivider()
         BookLibraries(state, model)
         HorizontalDivider()
-        Text("Sem narração", style = MaterialTheme.typography.titleLarge)
-        Text("Este livro não tem arquivo. O cadastro é válido; adicionar arquivos e ouvir narração ainda não está disponível nesta versão.")
+        BookDocumentControls(state, model)
         Text("Edições e traduções pertencem à mesma obra. Você pode corrigir os dados neste cadastro.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         val draft = book.metadata
         listOf("Sinopse" to draft.synopsis, "Gênero" to draft.genre, "Idioma" to draft.language,

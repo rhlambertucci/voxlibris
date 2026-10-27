@@ -1,0 +1,88 @@
+{
+  "date": "2026-10-27",
+  "issue": 37,
+  "download": {
+    "onDevice": true,
+    "installedBytes": 401239297,
+    "verifiedFiles": 377
+  },
+  "offlineSynthesis": {
+    "device": "SM-S721B",
+    "sdk": 36,
+    "abis": "arm64-v8a",
+    "engine": "Sherpa-ONNX 1.12.32",
+    "model": "Kokoro 82M v1.0",
+    "speed": 1,
+    "text": "Ao abrir o livro, encontrei uma nova história. A manhã estava tranquila, e as palavras convidavam a continuar a leitura.",
+    "samples": [
+      {
+        "voice": "ALEX",
+        "speaker": 43,
+        "file": "kokoro-v1.0-alex.wav",
+        "bytes": 329284,
+        "durationMs": 6859,
+        "generationMs": 6219,
+        "sha256": "c0b32ade6784e7eec233c299fe6ea9ef6ee121601905d6b2df6266054191a70e"
+      },
+      {
+        "voice": "SANTA",
+        "speaker": 44,
+        "file": "kokoro-v1.0-santa.wav",
+        "bytes": 337862,
+        "durationMs": 7038,
+        "generationMs": 6134,
+        "sha256": "3c5ba462dfb1fb4e56ad1fecfb22810e23d21eed755613737d33db8a35f2f0cb"
+      },
+      {
+        "voice": "DORA",
+        "speaker": 42,
+        "file": "kokoro-v1.0-dora.wav",
+        "bytes": 321590,
+        "durationMs": 6699,
+        "generationMs": 5649,
+        "sha256": "3f0792f630b0bf8a64e91c30e79729f2119286808d21f3093f326448bd781a8b"
+      }
+    ],
+    "physicalAcceptance": false,
+    "listeningAcceptance": false
+  },
+  "listening": {
+    "Alex": "accepted-short-sample",
+    "Santa": "accepted-short-sample",
+    "Dora": "accepted-short-sample",
+    "output": "awaiting user detail",
+    "scope": "Only the supplied short samples; no universal pronunciation or prolonged-listening approval"
+  },
+  "playback": {
+    "device": "SM-S721B",
+    "offline": true,
+    "uiTestsPassed": 2,
+    "voicesPlayedToCompletion": [
+      "Alex",
+      "Santa",
+      "Dora"
+    ],
+    "paperAndNight": true,
+    "fontScale": 1.3
+  },
+  "review": {
+    "standards": {
+      "documentedBreaches": 0,
+      "actionableSmells": 0,
+      "recoveryFindings": 1
+    },
+    "spec": {
+      "findings": 1,
+      "scopeCreep": 0
+    },
+    "resolution": "Both axes found the same interrupted-publication recovery gap. Fixed with per-directory exclusion and reclamation during inspection/before space checks; two real-file regression tests."
+  },
+  "validation": {
+    "unitTests": 93,
+    "unitFailures": 0,
+    "lintErrors": 0,
+    "lintWarnings": 19,
+    "finalNativeTestsPassed": 2,
+    "finalApkUpdatedOnS24FE": true
+  }
+}

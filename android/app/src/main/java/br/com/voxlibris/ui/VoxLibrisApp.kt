@@ -189,7 +189,11 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
                                     onWantToRead = model::wantToRead, onOpenBook = model::open) {
                                     model.editContext(ContextScope.Request)
                                 }
-                                "Perfil" -> ProfileScreen(state, model, conversationModel::open) { AccessControls(accessModel, openAccessUrl) }
+                                "Perfil" -> ProfileScreen(state, model, conversationModel::open) {
+                                    VoiceControls()
+                                    HorizontalDivider()
+                                    AccessControls(accessModel, openAccessUrl)
+                                }
                             }
                         }
                     }

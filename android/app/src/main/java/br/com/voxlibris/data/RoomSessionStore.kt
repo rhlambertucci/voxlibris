@@ -7,8 +7,9 @@ import br.com.voxlibris.reader.*
     ForeignKey(entity = BookRow::class, parentColumns = ["id"], childColumns = ["bookId"], onDelete = ForeignKey.CASCADE),
 ])
 data class BookDocumentRow(@PrimaryKey val bookId: String, val sha256: String, val name: String,
-    val bytes: Long, val reviewRequired: Boolean, val openedAt: Long) {
-    fun document() = BookDocument(bookId, sha256, name, bytes, reviewRequired, openedAt)
+    val bytes: Long, val reviewRequired: Boolean, val openedAt: Long,
+    @ColumnInfo(defaultValue = "'EPUB'") val format: String = "EPUB") {
+    fun document() = BookDocument(bookId, sha256, name, bytes, reviewRequired, openedAt, format)
 }
 
 @Entity(tableName = "reader_points", primaryKeys = ["bookId", "sha256"], foreignKeys = [
@@ -43,7 +44,7 @@ class RoomSessionStore(private val database: CatalogDatabase) : SessionStore {
     override suspend fun active(bookId: String) = dao.active(bookId)?.document()
     override suspend fun documents() = dao.documents().map(BookDocumentRow::document)
     override suspend fun attach(document: BookDocument) = with(document) {
-        dao.attach(BookDocumentRow(bookId, sha256, name, bytes, reviewRequired, openedAt))
+        dao.attach(BookDocumentRow(bookId, sha256, name, bytes, reviewRequired, openedAt, format))
     }
     override suspend fun point(bookId: String, sha256: String) = dao.point(bookId, sha256)?.point()
     override suspend fun save(bookId: String, sha256: String, point: ReadingPoint) = with(point) {

@@ -71,7 +71,8 @@ class CatalogViewModel @JvmOverloads constructor(
     private val ratings = Ratings(RoomRatingStore(database))
     private val profiles = Profiles(RoomProfileStore(database))
     private val sessions = ReadingSessions(RoomSessionStore(database),
-        PrivateDocuments(File(application.filesDir, "documents")), ReadiumPublications(application))
+        PrivateDocuments(File(application.filesDir, "documents")),
+        BookFileReader(ReadiumPublications(application), PdfIndex(AndroidPdfExtractor(application))))
     internal fun profileConversations() = ProfileConversations(RoomConversationStore(database),
         SiwcProfileProvider(AndroidCredentialStore(getApplication())), onlineGenerations)
     internal fun recommendations() = Recommendations(RoomRecommendationStore(database),
@@ -151,7 +152,7 @@ class CatalogViewModel @JvmOverloads constructor(
             if (result is ImportResult.Imported) {
                 refreshDocuments()
                 mutable.update { it.copy(busy = false) }
-            } else mutable.update { it.copy(busy = false, error = "Não foi possível importar o EPUB. Confira o espaço e escolha um EPUB válido, sem DRM ou conteúdo ativo/remoto. O arquivo e os dados anteriores foram preservados.") }
+            } else mutable.update { it.copy(busy = false, error = "Não foi possível importar o arquivo. Confira o espaço e escolha um EPUB válido ou PDF textual sem senha. O arquivo e os dados anteriores foram preservados.") }
         }
     }
 

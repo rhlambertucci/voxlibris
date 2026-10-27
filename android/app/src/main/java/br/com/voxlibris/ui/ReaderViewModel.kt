@@ -21,7 +21,8 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     private val database = CatalogDatabase.open(application)
     private val publications = ReadiumPublications(application)
     private val sessions = ReadingSessions(RoomSessionStore(database),
-        PrivateDocuments(File(application.filesDir, "documents")), publications)
+        PrivateDocuments(File(application.filesDir, "documents")),
+        BookFileReader(publications, PdfIndex(AndroidPdfExtractor(application))))
     private val mutable = MutableStateFlow(ReaderState())
     val state = mutable.asStateFlow()
     var publication: Publication? = null
@@ -42,15 +43,16 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
                 mutable.update { it.copy(title = book.title, night = night, font = font) }
                 when (val result = sessions.open(bookId, confirmEdition)) {
                     is OpenResult.Opened -> {
-                        publication = publications.open(result.session.file)
+                        if (result.session.document.format == "EPUB") publication = publications.open(result.session.file)
+                        navigationEnabled = result.session.document.format == "PDF"
                         mutable.update { it.copy(session = result.session, loading = false) }
                     }
                     OpenResult.EditionReviewRequired -> mutable.update { it.copy(loading = false, review = true) }
-                    else -> error("Cannot open EPUB")
+                    else -> error("Cannot open document")
                 }
             } catch (cancelled: CancellationException) { throw cancelled
             } catch (_: Exception) {
-                mutable.update { it.copy(loading = false, error = "Não foi possível abrir o EPUB. Volte ao livro e importe uma cópia válida. Seus dados e o ponto anterior foram preservados.") }
+                mutable.update { it.copy(loading = false, error = "Não foi possível abrir o arquivo. Volte ao livro e importe uma cópia válida. Seus dados e o ponto anterior foram preservados.") }
             } finally { loading = false }
         }
     }

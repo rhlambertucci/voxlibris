@@ -6,6 +6,10 @@ Implementação das issues [#25](https://github.com/rhlambertucci/voxlibris/issu
 
 A [#35](https://github.com/rhlambertucci/voxlibris/issues/35) acrescenta importação privada de EPUB, Readium sem TTS, capítulos, notas, fonte/temas e retomada persistente no Início. Contratos, dependências, limites, testes e roteiro de aceite físico estão em [READING-EPUB.md](READING-EPUB.md). A migração v8→v9 apenas acrescenta documentos, pontos e aparência do leitor; os cadastros existentes não recebem arquivo ou sessão presumidos.
 
+## Leitura silenciosa de PDF — #36
+
+A [#36](https://github.com/rhlambertucci/voxlibris/issues/36) acrescenta PDF.js offline, texto em fluxo, páginas/outline, anotações sob demanda, avisos de extração e limite observável para a futura narração. Reutiliza identidade, ponto e aparência do EPUB. A migração v9→v10 acrescenta o formato com padrão EPUB. Contratos, dependências, testes e aceite físico pendente estão em [READING-PDF.md](READING-PDF.md).
+
 ## Continuidade das sugestões — #34
 
 Descobrir oferece seções para novas obras, escolha do próprio acervo, histórico de listas, sugestões adiadas e obras bloqueadas. O histórico inclui pedidos vazios/falhos, resumo autorizado, contexto, foco, sinopses, justificativas e evidências, disponíveis offline. “Agora não” grava o estado `DISMISSED` e retira a sugestão da lista corrente; Recuperar sugestão devolve `PENDING`, sem escrever no perfil. Bloquear usa a identidade normalizada de título/autoria, sem ampliar para autor ou gênero; Desbloquear remove só esse bloqueio. Os bloqueios sobrevivem à exclusão de listas e afetam apenas novas descobertas, sem esconder livros já cadastrados.

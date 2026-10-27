@@ -63,10 +63,11 @@ internal fun SilentReaderScreen(activity: ReaderActivity, model: ReaderViewModel
                     state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     state.review -> Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text("Revisar a posição", style = MaterialTheme.typography.headlineMedium)
-                        Text("Este EPUB tem conteúdo diferente. O ponto da edição anterior permanece guardado e não será aplicado a este arquivo. Comece na narrativa e escolha sua posição pelos capítulos.")
+                        Text("Este arquivo tem conteúdo diferente ou um índice incompatível. O ponto anterior permanece guardado e não será aplicado a este conteúdo. Comece nesta edição e escolha sua posição pelos capítulos ou páginas.")
                         Button(onClick = { model.load(bookId, confirmEdition = true) }) { Text("Começar nesta edição") }
                         TextButton(onClick = ::close) { Text("Voltar sem abrir") }
                     }
+                    state.session?.content?.pdf != null -> PdfFlowReader(state, model)
                     state.session != null && model.publication != null -> {
                         val publication = model.publication!!
                         val session = state.session!!
@@ -183,7 +184,7 @@ internal fun SilentReaderScreen(activity: ReaderActivity, model: ReaderViewModel
                             } }, confirmButton = { TextButton(onClick = { chapters = false }) { Text("Fechar capítulos") } })
                     }
                     else -> Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Text(state.error ?: "EPUB indisponível.")
+                        Text(state.error ?: "Arquivo indisponível.")
                         Button(onClick = { model.load(bookId) }) { Text("Tentar abrir novamente") }
                     }
                 }

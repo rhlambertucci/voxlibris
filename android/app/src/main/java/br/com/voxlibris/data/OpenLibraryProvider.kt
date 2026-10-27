@@ -20,7 +20,7 @@ class HttpsBibliographicHttp : BibliographicHttp {
     private var lastRequest = 0L
     override suspend fun get(url: String, maxBytes: Int): ByteArray = withContext(Dispatchers.IO) {
         val target = URL(url)
-        require(target.protocol == "https" && target.host in setOf("openlibrary.org", "covers.openlibrary.org") &&
+        require(target.protocol == "https" && target.host in setOf("openlibrary.org", "covers.openlibrary.org", "www.wikidata.org") &&
             target.port == -1 && target.userInfo == null)
         gate.withLock {
             val remaining = 1_000 - (System.nanoTime() - lastRequest) / 1_000_000

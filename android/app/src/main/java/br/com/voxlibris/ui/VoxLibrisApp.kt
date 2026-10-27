@@ -83,9 +83,12 @@ private val Destinations = listOf(
 @Composable
 fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewModel(),
     conversationModel: ConversationViewModel = viewModel(factory = ConversationViewModel.factory(model)),
+    recommendationModel: RecommendationViewModel = viewModel(factory = RecommendationViewModel.factory(model)),
     openAccessUrl: ((String) -> Unit)? = null) {
     val state by model.state.collectAsStateWithLifecycle()
     val conversationState by conversationModel.state.collectAsStateWithLifecycle()
+    val recommendationState by recommendationModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.requestContext) { recommendationModel.contextChanged(state.requestContext) }
     val view = LocalView.current
     SideEffect {
         (view.context as? Activity)?.window?.let { window ->
@@ -98,6 +101,7 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     fun back() {
         if (conversationState.open) { conversationModel.back(); return }
+        if (state.page == "Descobrir" && recommendationState.preview != null) { recommendationModel.editPreview(); return }
         if (state.draft != null || state.readingDraft != null || state.ratingDraft != null ||
             state.profileDraft != null || state.contextDraft != null) confirmLeave = true else model.back()
     }
@@ -161,12 +165,8 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
                             else -> when (state.page) {
                                 "Início" -> Home(state.books.size, onCatalog = { model.navigate("Acervo") }, onAdd = { model.edit() })
                                 "Acervo" -> CatalogList(state, model)
-                                "Descobrir" -> EmptyPage("Novas leituras, no seu tempo", "As recomendações ainda não estão disponíveis nesta versão. Seu acervo continua acessível sem internet ou conta.", Icons.Default.Search) {
-                                    Text("Contexto do próximo pedido", style = MaterialTheme.typography.titleLarge)
-                                    Text(state.requestContext.ifBlank { "Nenhum contexto informado. Você pode direcionar uma leitura sem alterar seu perfil global." })
-                                    OutlinedButton(onClick = { model.editContext(ContextScope.Request) }, enabled = !state.busy) { Text("Editar contexto do pedido") }
-                                    Text("Salvar o contexto apenas guarda o texto neste aparelho; não solicita nem envia um pedido.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    OutlinedButton(onClick = { model.navigate("Acervo") }) { Text("Ver meu acervo") }
+                                "Descobrir" -> RecommendationScreen(state, recommendationState, recommendationModel) {
+                                    model.editContext(ContextScope.Request)
                                 }
                                 "Perfil" -> ProfileScreen(state, model, conversationModel::open) { AccessControls(accessModel, openAccessUrl) }
                             }

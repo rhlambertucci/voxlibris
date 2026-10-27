@@ -20,7 +20,7 @@ enum class RecommendationFocus { BALANCED, CLOSER, MORE_VARIETY }
 enum class RecommendationCategory { CLOSE, EXPAND }
 
 /** Only pending suggestions block a repeat; dismissed ones stay recoverable for a later decision. */
-enum class RecommendationState { PENDING, DISMISSED }
+enum class RecommendationState { PENDING, DISMISSED, INCORPORATED }
 
 /** A hint authored by the model. It never proves the language of an available edition. */
 enum class LanguageHint { PT_BR, PT_PT, OTHER, UNKNOWN }

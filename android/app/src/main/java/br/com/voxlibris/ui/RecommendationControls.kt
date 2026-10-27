@@ -15,13 +15,15 @@ import br.com.voxlibris.recommendation.*
 /** Discover page: explicit request, authorization preview, confirmed list and offline evidence. */
 @Composable
 fun RecommendationScreen(catalog: CatalogState, state: RecommendationState, model: RecommendationViewModel,
+    onWantToRead: (String) -> Unit = {}, onOpenBook: (br.com.voxlibris.catalog.Book) -> Unit = {},
     onEditContext: () -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+    val scroll = rememberScrollState()
+    LaunchedEffect(state.section, state.selectedListId, state.preview?.id) { scroll.scrollTo(0) }
+    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("Novas leituras, com conferência bibliográfica", style = MaterialTheme.typography.headlineMedium)
-        Text("Peça sugestões ao seu perfil declarado. Título e autoria de cada obra serão conferidos em catálogos colaborativos antes de entrar na lista.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SuggestionNavigation(state, model)
         if (catalog.loadError != null) Text(catalog.loadError, color = MaterialTheme.colorScheme.error)
+        catalog.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         state.message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
         if (state.loading) {
@@ -30,10 +32,24 @@ fun RecommendationScreen(catalog: CatalogState, state: RecommendationState, mode
                 Text("Abrindo recomendações guardadas…")
             }
         }
-        if (state.preview != null) SendPreview(state, model)
-        else RequestForm(catalog, state, model, onEditContext)
-        LatestList(state.workspace.latest, state.workspace.lists.lastOrNull { it.items.isNotEmpty() })
+        when (state.section) {
+            SuggestionSection.DISCOVER -> {
+                Text("Novas leituras, com conferência bibliográfica", style = MaterialTheme.typography.headlineMedium)
+                Text("Peça sugestões ao seu perfil declarado. Título e autoria de cada obra serão conferidos em catálogos colaborativos antes de entrar na lista.")
+                if (state.preview != null) SendPreview(state, model)
+                else RequestForm(catalog, state, model, onEditContext)
+                LatestList(state.workspace.latest, state.workspace.lists.lastOrNull { it.items.isNotEmpty() }) { list ->
+                    val pending = list.copy(items = list.items.filter { it.state == br.com.voxlibris.recommendation.RecommendationState.PENDING &&
+                        state.workspace.blocked.none { block -> block.workKey == it.workKey } })
+                    if (pending.items.isEmpty()) Text("Sem sugestões pendentes nesta lista. Consulte o histórico, as adiadas ou as bloqueadas.")
+                    RecommendationItems(pending) { SuggestionActions(it, state, model, onWantToRead) }
+                }
+            }
+            SuggestionSection.CATALOG -> OwnCatalogChoices(catalog, state, model, onOpenBook)
+            else -> SavedSuggestions(state, model, onWantToRead)
+        }
     }
+    DeleteSuggestionListDialog(state, model)
 }
 
 @Composable
@@ -100,7 +116,8 @@ private fun SendPreview(state: RecommendationState, model: RecommendationViewMod
 }
 
 @Composable
-private fun LatestList(list: RecommendationList?, lastConfirmed: RecommendationList?) {
+private fun LatestList(list: RecommendationList?, lastConfirmed: RecommendationList?,
+    content: @Composable (RecommendationList) -> Unit) {
     if (list == null) return
     HorizontalDivider()
     Text("Lista mais recente", style = MaterialTheme.typography.titleLarge)
@@ -111,17 +128,17 @@ private fun LatestList(list: RecommendationList?, lastConfirmed: RecommendationL
             HorizontalDivider()
             Text("Última lista com sugestões confirmadas", style = MaterialTheme.typography.titleMedium)
             Text(lastConfirmed.explanation)
-            RecommendationItems(lastConfirmed)
+            content(lastConfirmed)
         }
         return
     }
-    RecommendationItems(list)
+    content(list)
     Text("O catálogo confirma somente a correspondência de título e autoria. Sinopse e justificativa vêm do modelo e não foram verificadas pelo catálogo.",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
-private fun RecommendationItems(list: RecommendationList) {
+internal fun RecommendationItems(list: RecommendationList, actions: @Composable (ConfirmedRecommendation) -> Unit = {}) {
     list.items.forEach { item ->
         HorizontalDivider()
         Text(item.title, style = MaterialTheme.typography.titleLarge)
@@ -140,6 +157,7 @@ private fun RecommendationItems(list: RecommendationList) {
             Text("Conferido em ${evidence.verifiedAt}", style = MaterialTheme.typography.bodySmall)
             Text(evidence.source, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
         }
+        actions(item)
     }
 }
 

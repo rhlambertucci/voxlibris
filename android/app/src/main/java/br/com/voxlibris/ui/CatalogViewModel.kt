@@ -9,6 +9,8 @@ import br.com.voxlibris.catalog.*
 import br.com.voxlibris.data.*
 import br.com.voxlibris.profile.*
 import br.com.voxlibris.recommendation.Recommendations
+import br.com.voxlibris.recommendation.Suggestions
+import br.com.voxlibris.recommendation.CatalogChoices
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -29,6 +31,8 @@ data class CatalogState(
     val selected: Book? = null,
     val draft: BookDraft? = null,
     val editingId: String? = null,
+    val suggestionId: String? = null,
+    val suggestionLibraries: Set<String> = emptySet(),
     val busy: Boolean = false,
     val error: String? = null,
     val invalidField: String? = null,
@@ -69,6 +73,8 @@ class CatalogViewModel @JvmOverloads constructor(
         CatalogKnownWorks(database), onlineGenerations)
     internal suspend fun recommendationProfile() = profiles.current()
     internal suspend fun recommendationContext() = profiles.context(ContextScope.Request)
+    internal fun suggestions() = Suggestions(RoomRecommendationStore(database), catalog, libraries)
+    internal fun catalogChoices() = CatalogChoices(catalog, libraries, readings, RoomRecommendationStore(database))
     private val mutable = MutableStateFlow(CatalogState())
     val state: StateFlow<CatalogState> = mutable.asStateFlow()
     private val bibliography = Bibliography(bibliographicProvider)
@@ -240,8 +246,30 @@ class CatalogViewModel @JvmOverloads constructor(
     fun edit(book: Book? = null) {
         if (state.value.busy || state.value.loading || state.value.ratingDraft != null) return
         stopBibliography()
-        mutable.update { it.copy(draft = book?.metadata ?: BookDraft(), editingId = book?.id,
+        mutable.update { it.copy(draft = book?.metadata ?: BookDraft(), editingId = book?.id, suggestionId = null,
+            suggestionLibraries = emptySet(),
             error = null, invalidField = null, duplicates = emptyList()) }
+    }
+    fun wantToRead(id: String) {
+        if (state.value.busy || state.value.loading) return
+        stopBibliography()
+        mutable.update { it.copy(busy = true, error = null) }
+        viewModelScope.launch {
+            try {
+                val draft = suggestions().registration(id)
+                mutable.update { it.copy(busy = false, draft = draft, editingId = null,
+                    suggestionId = if (draft != null) id else null, suggestionLibraries = emptySet(),
+                    onlineSuggestions = false, invalidField = null, duplicates = emptyList(),
+                    error = if (draft == null) "Esta sugestão não está disponível para cadastro. Atualize as listas." else null) }
+            } catch (cancelled: CancellationException) { throw cancelled
+            } catch (_: Exception) {
+                mutable.update { it.copy(busy = false, error = "Não foi possível abrir a sugestão. Tente novamente.") }
+            }
+        }
+    }
+    fun toggleSuggestionLibrary(id: String) {
+        if (!state.value.busy) mutable.update { it.copy(suggestionLibraries =
+            if (id in it.suggestionLibraries) it.suggestionLibraries - id else it.suggestionLibraries + id) }
     }
     fun change(draft: BookDraft) {
         val current = state.value
@@ -330,7 +358,8 @@ class CatalogViewModel @JvmOverloads constructor(
                 it.readingDraft != null -> it.copy(readingDraft = null, error = null)
                 it.membershipDraft != null -> it.copy(membershipDraft = null, error = null)
                 it.libraryDraft != null -> it.copy(libraryDraft = null, libraryEditingId = null, error = null)
-                it.draft != null -> it.copy(draft = null, editingId = null, error = null, invalidField = null, duplicates = emptyList())
+                it.draft != null -> it.copy(draft = null, editingId = null, suggestionId = null,
+                    suggestionLibraries = emptySet(), error = null, invalidField = null, duplicates = emptyList())
                 it.selected != null -> it.copy(selected = null, error = null)
                 else -> it.copy(page = "Início", error = null)
             }
@@ -344,14 +373,17 @@ class CatalogViewModel @JvmOverloads constructor(
         stopBibliography()
         mutable.update { it.copy(busy = true, error = null, duplicates = emptyList()) }
         viewModelScope.launch {
-            when (val result = catalog.save(draft, current.editingId, allowDuplicate)) {
+            val saved = current.suggestionId?.let { suggestions().incorporate(it, draft, current.suggestionLibraries, allowDuplicate) }
+                ?: catalog.save(draft, current.editingId, allowDuplicate)
+            when (val result = saved) {
                 is SaveResult.Saved -> {
                     // A successful commit is never reported as a failed write if a later refresh fails.
-                    mutable.update { it.copy(busy = false, draft = null, editingId = null,
+                    mutable.update { it.copy(busy = false, draft = null, editingId = null, suggestionId = null, suggestionLibraries = emptySet(),
                         selected = result.book, page = "Acervo", invalidField = null,
                         readingHistory = if (current.editingId == null) ReadingHistory() else it.readingHistory,
                         rating = if (current.editingId == null) Rating() else it.rating,
-                        bookLibraries = if (current.editingId == null) emptyList() else it.bookLibraries,
+                        bookLibraries = if (current.suggestionId != null) it.libraries.filter { library -> library.id in current.suggestionLibraries }
+                            else if (current.editingId == null) emptyList() else it.bookLibraries,
                         collectionId = if (current.editingId == null) null else it.collectionId,
                         collectionBooks = it.collectionBooks.map { book -> if (book.id == result.book.id) result.book else book }.sortedBy { book -> book.title.lowercase() },
                         books = (it.books.filterNot { book -> book.id == result.book.id } + result.book).sortedBy { book -> book.title.lowercase() }) }

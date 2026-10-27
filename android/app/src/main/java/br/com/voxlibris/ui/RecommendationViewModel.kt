@@ -25,13 +25,27 @@ data class RecommendationState(
     val preview: RecommendationPreview? = null,
     val error: String? = null,
     val message: String? = null,
+    val section: SuggestionSection = SuggestionSection.DISCOVER,
+    val selectedListId: String? = null,
+    val deleteListId: String? = null,
+    val managing: Boolean = false,
+    val choices: List<CatalogChoice>? = null,
+    val includeRereads: Boolean = false,
+    val libraryId: String? = null,
 )
+
+enum class SuggestionSection(val label: String) {
+    DISCOVER("Descobrir novas obras"), CATALOG("O que ler do meu acervo"), HISTORY("Histórico de listas"),
+    DEFERRED("Sugestões adiadas"), BLOCKED("Obras bloqueadas")
+}
 
 /** Explicit review and authorization around a single recommendation request. */
 class RecommendationViewModel(
     private val recommendations: Recommendations,
     private val profile: suspend () -> ReaderProfile = { ReaderProfile() },
     private val requestContext: suspend () -> String = { "" },
+    private val suggestions: Suggestions? = null,
+    private val catalogChoices: CatalogChoices? = null,
 ) : ViewModel() {
     private val mutable = MutableStateFlow(RecommendationState())
     val state = mutable.asStateFlow()
@@ -60,6 +74,58 @@ class RecommendationViewModel(
 
     fun contextChanged(text: String) {
         if (text != mutable.value.context) mutable.update { it.copy(context = text, preview = null) }
+    }
+
+    fun section(section: SuggestionSection) {
+        if (state.value.busy || state.value.managing) return
+        editPreview()
+        mutable.update { it.copy(section = section, selectedListId = null, choices = null, message = null, error = null) }
+        reload()
+    }
+    fun selectList(id: String?) { mutable.update { it.copy(selectedListId = id) } }
+    fun confirmDelete(id: String?) { if (!state.value.managing) mutable.update { it.copy(deleteListId = id) } }
+    fun postpone(id: String) = manage { postpone(id) }
+    fun recover(id: String) = manage { recover(id) }
+    fun block(id: String) = manage { block(id) }
+    fun unblock(key: String) = manage { unblock(key) }
+    fun deleteList() {
+        val id = state.value.deleteListId ?: return
+        manage { deleteList(id, confirmed = true) }
+    }
+
+    private fun manage(action: suspend Suggestions.() -> SuggestionResult) {
+        val useCases = suggestions ?: return
+        if (state.value.managing || state.value.busy) return
+        mutable.update { it.copy(managing = true, error = null, message = null) }
+        viewModelScope.launch {
+            try {
+                val result = useCases.action()
+                mutable.update { it.copy(managing = false, workspace = useCases.current(), deleteListId = null,
+                    message = if (result == SuggestionResult.Changed) "Escolha guardada neste aparelho." else null,
+                    error = if (result != SuggestionResult.Changed) "Não foi possível alterar esta sugestão. Atualize as listas e tente novamente." else null) }
+            } catch (cancelled: CancellationException) { throw cancelled
+            } catch (_: Exception) {
+                mutable.update { it.copy(managing = false, error = "Não foi possível atualizar as listas. Tente novamente.") }
+            }
+        }
+    }
+
+    fun rereads(include: Boolean) { mutable.update { it.copy(includeRereads = include, choices = null) } }
+    fun library(id: String?) { mutable.update { it.copy(libraryId = id, choices = null) } }
+    fun chooseCatalog() {
+        val useCases = catalogChoices ?: return
+        if (state.value.managing) return
+        val current = state.value
+        mutable.update { it.copy(managing = true, error = null) }
+        viewModelScope.launch {
+            try {
+                val choices = useCases.choose(current.includeRereads, current.libraryId)
+                mutable.update { it.copy(managing = false, choices = choices) }
+            } catch (cancelled: CancellationException) { throw cancelled
+            } catch (_: Exception) {
+                mutable.update { it.copy(managing = false, error = "Não foi possível consultar o acervo. Tente novamente.") }
+            }
+        }
     }
 
     fun changeRequest(text: String) {
@@ -140,7 +206,7 @@ class RecommendationViewModel(
     companion object {
         fun factory(catalog: CatalogViewModel) = viewModelFactory {
             initializer { RecommendationViewModel(catalog.recommendations(), catalog::recommendationProfile,
-                catalog::recommendationContext) }
+                catalog::recommendationContext, catalog.suggestions(), catalog.catalogChoices()) }
         }
     }
 }

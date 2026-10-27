@@ -17,6 +17,12 @@ O primeiro ensaio PDF encontrou timeout: callbacks enviados por `View.post` a um
 
 Com livro autoral `QA36-PDF`, sugestões online desligadas e emulador em modo avião: importar `gap.pdf` por Downloads/SAF, remover o original por adb, abrir a cópia no leitor, navegar até a página sem texto, alternar Papel/Noturno e aumentar fonte. Conferidos texto em fluxo, aviso de limite anterior à página 2, marcador explícito de lacuna, controles alcançáveis e retomada no Início após encerrar o processo. Capturas Papel e Noturno inspecionadas visualmente; sem truncamento dos avisos ou dos controles nas capturas. Nenhum TTS, login, inferência ou pedido bibliográfico foi iniciado nesse percurso.
 
+Uma segunda amostra autoral temporária, com página longa e anotação, verificou substituição/revisão de identidade, rolagem, abertura/fechamento da nota mantendo o trecho visível e seleção da página atual no diálogo. Esta última operação agora retorna visualmente ao início, coerente com o ponto confirmado, em vez de apenas atualizar a persistência. Após o ajuste, compilação, testes focados do leitor e lint passaram novamente; o novo APK foi reinstalado no emulador e a seleção retornou de `Linha 04` para `Linha 00`, com captura final inspecionada.
+
+## Revisão interna
+
+Revisores separados para Standards e Spec, na execução de `implement`, sobre a base confirmada `293c523`. Standards: zero violações documentadas, uma sugestão opcional de extrair a chave marginal repetida em `PdfIndex`; mantida como melhoria de manutenção, sem defeito funcional demonstrado. Spec: nenhum defeito adicional identificado no código; demonstração física permanece bloqueante para o aceite da Issue. A revisão interna não comprova a auditoria independente em nova thread exigida antes de PR.
+
 ## Pendências de aceite
 
 O **S24 FE físico não estava conectado**. Permanecem pendentes demonstração/parecer humano no aparelho, leitura de PDFs representativos do usuário, notas/outline e substituição no percurso completo físico, pouco espaço real e limites observados nesses arquivos. Nenhuma medição de memória, bateria ou desempenho prolongado foi produzida nesta fatia. O emulador/corpus autoral não comprova suporte universal a PDF nem substitui esse aceite.

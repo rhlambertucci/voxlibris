@@ -28,8 +28,10 @@ internal fun PdfFlowReader(state: ReaderState, model: ReaderViewModel) {
     val sentences = session.content.sentences.filter { it.source == session.point.source }
     var navigation by rememberSaveable { mutableStateOf(false) }
     var notices by rememberSaveable { mutableStateOf(false) }
+    var requestedPage by remember { mutableStateOf<Int?>(null) }
     fun go(number: Int) {
         val target = session.content.sentences.first { it.source == "pdf:$number" }
+        requestedPage = number
         model.navigationEnabled = true
         model.checkpoint(target.point())
     }
@@ -52,6 +54,12 @@ internal fun PdfFlowReader(state: ReaderState, model: ReaderViewModel) {
         state.error?.let { Text(it, Modifier.padding(20.dp), color = MaterialTheme.colorScheme.error) }
         key(page.number) {
             val list = rememberLazyListState(initialFirstVisibleItemIndex = sentences.indexOfFirst { it.point() == session.point.copy(locator = "") }.coerceAtLeast(0))
+            LaunchedEffect(requestedPage) {
+                if (requestedPage == page.number) {
+                    list.scrollToItem(0)
+                    requestedPage = null
+                }
+            }
             LaunchedEffect(list) {
                 snapshotFlow { list.firstVisibleItemIndex to list.isScrollInProgress }.collect { (index, scrolling) ->
                     if (scrolling && model.navigationEnabled && model.state.value.note == null) model.checkpoint(sentences[index].point())

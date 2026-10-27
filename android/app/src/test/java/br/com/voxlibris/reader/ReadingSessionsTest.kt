@@ -20,7 +20,7 @@ class ReadingSessionsTest {
         assertEquals("private book", opened.session.file.readText())
         assertEquals("chapter.xhtml", opened.session.point.source)
         assertEquals(64, opened.session.document.sha256.length)
-        assertEquals("book", store.active("book")!!.bookId)
+        assertEquals("book", opened.session.document.bookId)
     }
 
     @Test fun `same bytes recover point and another edition requires review`() = runTest {

@@ -1,12 +1,20 @@
 package br.com.voxlibris
 
 import androidx.test.platform.app.InstrumentationRegistry
+import android.app.Application
+import android.content.ContentValues
+import android.provider.MediaStore
 import br.com.voxlibris.catalog.*
 import br.com.voxlibris.data.*
 import br.com.voxlibris.reader.*
+import br.com.voxlibris.ui.CatalogViewModel
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.flow.first
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
@@ -15,6 +23,36 @@ class EpubPersistenceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
     private fun corpus(edition: Int = 1) = instrumentation.context.assets.open("epub/corpus-$edition.epub")
+
+    @androidx.test.filters.SdkSuppress(minSdkVersion = 29)
+    @Test fun androidImportReadsADownloadsContentUriAndNeedsNoOriginalPermissionAfterCopy() = runBlocking {
+        val name = "epub-download-${UUID.randomUUID()}.db"
+        val database = CatalogDatabase.open(context, name)
+        val resolver = context.contentResolver
+        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, "$name.epub")
+            put(MediaStore.MediaColumns.MIME_TYPE, "application/epub+zip")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/")
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        })!!
+        try {
+            corpus().use { input -> resolver.openOutputStream(uri)!!.use { input.copyTo(it) } }
+            resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+            val book = (Catalog(RoomBookStore(database)).save(BookDraft(title = "Downloads real")) as SaveResult.Saved).book
+            val model = CatalogViewModel(context.applicationContext as Application, database)
+            withTimeout(15_000) { model.state.first { !it.loading } }
+            withContext(Dispatchers.Main) { model.open(book) }
+            withTimeout(15_000) { model.state.first { !it.loading && it.selected?.id == book.id } }
+            withContext(Dispatchers.Main) { model.importDocument(uri) }
+            val state = withTimeout(15_000) { model.state.first { !it.busy && (it.documents.isNotEmpty() || it.error != null) } }
+            assertNull(state.error)
+            assertEquals("$name.epub", state.documents.single().name)
+            assertEquals(1, resolver.delete(uri, null, null))
+            val sessions = ReadingSessions(RoomSessionStore(database), PrivateDocuments(File(context.filesDir, "documents")), ReadiumPublications(context))
+            assertTrue(sessions.open(book.id) is OpenResult.Opened)
+            assertEquals(book, Catalog(RoomBookStore(database)).book(book.id))
+        } finally { resolver.delete(uri, null, null); database.close(); context.deleteDatabase(name) }
+    }
 
     @Test fun realReadiumFilesAndRoomPreserveBookHistoryAndExactRepeatedOccurrenceAfterReopen() = runBlocking {
         val name = "epub-${UUID.randomUUID()}.db"

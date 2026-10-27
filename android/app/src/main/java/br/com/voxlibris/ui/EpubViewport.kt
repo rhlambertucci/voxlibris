@@ -17,6 +17,28 @@ internal fun ReadingPoint.readiumLocator(): Locator = Locator.fromJSON(runCatchi
 /** Source offsets, rather than string search, disambiguate repeated sentences and inline nodes. */
 @OptIn(ExperimentalReadiumApi::class)
 internal object EpubViewport {
+    suspend fun prepare(navigator: EpubNavigatorFragment) {
+        // Presentation only: typed notes remain in the original EPUB and in Readium's link context.
+        navigator.evaluateJavascript("""(function(){
+            if (window.__voxNotesPrepared) return true;
+            for (const element of document.querySelectorAll('*')) {
+                const types = (element.getAttribute('epub:type') || '').split(/\s+/);
+                if (types.some(type => ['footnote','endnote','rearnote'].includes(type)) ||
+                    ['doc-footnote','doc-endnote'].includes(element.getAttribute('role'))) element.style.setProperty('display', 'none', 'important');
+                if (types.includes('noteref')) {
+                    const href = element.getAttribute('href') || '';
+                    if (href.startsWith('#')) {
+                        let id = href.substring(1); try { id = decodeURIComponent(id); } catch (_) {}
+                        const target = document.getElementById(id);
+                        if (target) target.style.setProperty('display', 'none', 'important');
+                    }
+                }
+            }
+            window.__voxNotesPrepared = true;
+            return true;
+        })()""")
+    }
+
     private val rangeFunction = """
         function sourceRange(item) {
           const element = document.querySelector(item.css);

@@ -95,6 +95,7 @@ internal fun SilentReaderScreen(activity: ReaderActivity, model: ReaderViewModel
                                     override fun onPageLoaded() {
                                         scope.launch {
                                             val nav = holder[0] ?: return@launch
+                                            EpubViewport.prepare(nav)
                                             if (!restored && nav.currentLocator.value.href.toString() == session.point.source) {
                                                 EpubViewport.restore(nav, session.point)
                                                 restored = true
@@ -145,6 +146,7 @@ internal fun SilentReaderScreen(activity: ReaderActivity, model: ReaderViewModel
                         LaunchedEffect(navigator, attached) {
                             if (!attached) return@LaunchedEffect
                             navigator.currentLocator.collectLatest { locator ->
+                                EpubViewport.prepare(navigator)
                                 if (model.navigationEnabled && state.note == null) {
                                     val point = EpubViewport.visible(navigator, session, locator)
                                     if (point != null && navigator.currentLocator.value.href == locator.href) model.checkpoint(point)

@@ -50,6 +50,7 @@ class EpubReaderUiTest {
                 withTimeout(10_000) { result.await() }
             }
             compose.waitUntil(20_000) { evaluate("document.body && document.body.innerText")?.contains("Capítulo um") == true }
+            compose.waitUntil(10_000) { evaluate("document.getElementById('note').getBoundingClientRect().height === 0") == "true" }
             compose.onNodeWithText("Capítulos").assertExists()
             val first = runBlocking { RoomSessionStore(database).point(book.id, sessions.documents().first { it.bookId == book.id }.sha256)!! }
             evaluate("""document.querySelector('a[href="#note"]').click()""")
@@ -92,6 +93,7 @@ class EpubReaderUiTest {
     }
 
     private fun capture(name: String) {
+        compose.waitForIdle()
         val directory = File(context.getExternalFilesDir(null), "qa").apply { mkdirs() }
         instrumentation.uiAutomation.takeScreenshot()?.let { bitmap ->
             File(directory, name).outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }

@@ -29,13 +29,14 @@ class PrivateDocuments(private val directory: File) {
         } catch (error: Throwable) { temporary.delete(); throw error }
     }
 
-    fun file(sha256: String): File {
+    fun file(sha256: String, format: String = "EPUB"): File {
         require(sha256.matches(Regex("[a-f0-9]{64}")))
-        return File(directory, "$sha256.epub")
+        require(format == "EPUB" || format == "PDF")
+        return File(directory, "$sha256.${format.lowercase(java.util.Locale.ROOT)}")
     }
 
-    fun publish(staged: File, sha256: String) {
-        val destination = file(sha256)
+    fun publish(staged: File, sha256: String, format: String = "EPUB") {
+        val destination = file(sha256, format)
         if (destination.exists() && digest(destination) == sha256) return
         Files.move(staged.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
     }

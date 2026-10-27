@@ -7,7 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 data class BookDocument(val bookId: String, val sha256: String, val name: String, val bytes: Long,
-    val reviewRequired: Boolean = false, val openedAt: Long = 0)
+    val reviewRequired: Boolean = false, val openedAt: Long = 0, val format: String = "EPUB")
 
 /** Offsets address the source DOM text, before whitespace normalization (UTF-16, as in WebView). */
 data class ReadingSentence(val source: String, val block: Int, val sentence: Int, val selector: String,
@@ -16,10 +16,19 @@ data class ReadingSentence(val source: String, val block: Int, val sentence: Int
 }
 data class ReadingPoint(val source: String, val block: Int, val sentence: Int, val selector: String,
     val start: Int, val end: Int, val locator: String = "", val indexVersion: Int = 1)
-data class EpubContent(val sentences: List<ReadingSentence>, val narrativeSource: String, val narrativeBlock: Int? = null) {
+data class EpubContent(val sentences: List<ReadingSentence>, val narrativeSource: String, val narrativeBlock: Int? = null,
+    val pdf: PdfContent? = null) {
     val beginning: ReadingSentence get() = sentences.first { it.source == narrativeSource && (narrativeBlock == null || it.block >= narrativeBlock) }
 }
-data class SilentSession(val document: BookDocument, val file: File, val content: EpubContent, val point: ReadingPoint)
+data class SilentSession(val document: BookDocument, val file: File, val content: EpubContent, val point: ReadingPoint) {
+    /** A valid visual point is not permission to synthesize past a detected extraction gap. */
+    fun canNarrate(point: ReadingPoint): Boolean {
+        if (content.sentences.none { it.point() == point.copy(locator = "") }) return false
+        val pdf = content.pdf ?: return true
+        val page = pdf.pages.firstOrNull { "pdf:${it.number}" == point.source } ?: return false
+        return pdf.narrationStopPage?.let { page.number < it } ?: true
+    }
+}
 enum class PositionOrigin { NAVIGATION, APPEARANCE, NOTE }
 
 interface EpubReader { suspend fun inspect(file: File): EpubContent }
@@ -53,15 +62,16 @@ class ReadingSessions(private val store: SessionStore, private val files: Privat
             if (!store.bookExists(bookId)) return@withContext ImportResult.MissingBook
             val staged = files.stage(source)
             try {
-                reader.inspect(staged)
+                val content = reader.inspect(staged)
+                val format = if (content.pdf != null) "PDF" else "EPUB"
                 val hash = files.digest(staged)
-                files.publish(staged, hash)
+                files.publish(staged, hash, format)
                 val document = store.transaction {
                     val previous = store.active(bookId)
-                    BookDocument(bookId, hash, name.take(240), files.file(hash).length(),
+                    BookDocument(bookId, hash, name.take(240), files.file(hash, format).length(),
                         reviewRequired = (previous?.reviewRequired == true && previous.sha256 == hash) ||
                             (previous != null && previous.sha256 != hash && store.point(bookId, hash) == null),
-                        openedAt = previous?.openedAt ?: 0).also { store.attach(it) }
+                        openedAt = previous?.openedAt ?: 0, format = format).also { store.attach(it) }
                 }
                 ImportResult.Imported(document)
             } finally { staged.delete() }
@@ -73,7 +83,7 @@ class ReadingSessions(private val store: SessionStore, private val files: Privat
         try {
             val document = store.active(bookId) ?: return@withContext OpenResult.Missing
             if (document.reviewRequired && !confirmEdition) return@withContext OpenResult.EditionReviewRequired
-            val file = files.file(document.sha256)
+            val file = files.file(document.sha256, document.format)
             check(files.digest(file) == document.sha256)
             val content = reader.inspect(file)
             val saved = store.point(bookId, document.sha256)

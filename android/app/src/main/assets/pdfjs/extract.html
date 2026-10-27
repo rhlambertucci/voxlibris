@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self'">
+<script type="module">
+import {getDocument, GlobalWorkerOptions} from './pdf.mjs';
+// Keep worker execution in this isolated WebView so every resource passes the native allowlist.
+// No document scripts, sandbox, viewer actions or external Worker fetches are enabled.
+globalThis.pdfjsWorker = await import('./pdf.worker.mjs');
+GlobalWorkerOptions.workerSrc = './pdf.worker.mjs';
+let task;
+try {
+  task = getDocument({url: './document', stopAtErrors: true, isEvalSupported: false,
+    disableFontFace: true, useSystemFonts: true, disableAutoFetch: true, disableStream: true,
+    cMapUrl: './cmaps/', cMapPacked: true, standardFontDataUrl: './standard_fonts/',
+    wasmUrl: './wasm/', verbosity: 0});
+  const pdf = await task.promise;
+  if (pdf.numPages > 2000) throw new Error('Page limit');
+  const pages = [];
+  let characters = 0;
+  for (let number = 1; number <= pdf.numPages; number++) {
+    let page;
+    try {
+      page = await pdf.getPage(number);
+      const content = await page.getTextContent();
+      const items = content.items.filter(i => typeof i.str === 'string' && i.str.trim()).map(i => ({
+        text: i.str, x: i.transform[4], y: i.transform[5], width: i.width, height: i.height,
+        rotated: Math.abs(i.transform[1]) > 0.1 || Math.abs(i.transform[2]) > 0.1 || i.dir !== 'ltr' || page.rotate !== 0
+      }));
+      const annotations = await page.getAnnotations();
+      const notes = annotations.filter(a => ['Text', 'FreeText'].includes(a.subtype))
+        .map(a => a.contentsObj?.str || '').filter(Boolean);
+      characters += items.reduce((sum, i) => sum + i.text.length, 0) + notes.join('').length;
+      if (characters > 4000000) throw new Error('Text limit');
+      pages.push({number, width: page.view[2] - page.view[0], height: page.view[3] - page.view[1], items, notes});
+    } catch (error) {
+      if (characters > 4000000) throw error;
+      pages.push({number, width: 0, height: 0, items: [], notes: [], failed: true});
+    } finally { page?.cleanup(); }
+  }
+  const chapters = [];
+  async function outline(entries) {
+    for (const entry of entries || []) {
+      const dest = typeof entry.dest === 'string' ? await pdf.getDestination(entry.dest) : entry.dest;
+      if (dest?.length) {
+        const page = (Number.isInteger(dest[0]) ? dest[0] : await pdf.getPageIndex(dest[0])) + 1;
+        if (page >= 1 && page <= pdf.numPages) chapters.push({title: entry.title, page});
+      }
+      await outline(entry.items);
+    }
+  }
+  await outline(await pdf.getOutline());
+  const result = JSON.stringify({pages, chapters});
+  if (result.length > 16000000) throw new Error('Result limit');
+  NativePdf.complete(result);
+} catch (_) { NativePdf.failed(); }
+finally { if (task) await task.destroy(); }
+</script>

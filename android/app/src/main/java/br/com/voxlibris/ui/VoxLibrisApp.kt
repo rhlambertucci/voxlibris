@@ -263,7 +263,7 @@ private fun Home(state: CatalogState, onCatalog: () -> Unit, onAdd: () -> Unit) 
         if (book != null) {
             Text(book.title, style = MaterialTheme.typography.titleLarge)
             Button(onClick = { context.startActivity(Intent(context, ReaderActivity::class.java).putExtra("bookId", book.id)) }) { Text("Retomar leitura") }
-        } else Text("Nenhuma leitura para retomar. Adicione um EPUB nos detalhes de um livro para ler offline.")
+        } else Text("Nenhuma leitura para retomar. Adicione um EPUB ou PDF textual nos detalhes de um livro para ler offline.")
         Button(onClick = if (count == 0) onAdd else onCatalog) { Text(if (count == 0) "Cadastrar primeiro livro" else "Abrir acervo") }
     }
 }
@@ -317,7 +317,7 @@ private fun CatalogList(state: CatalogState, model: CatalogViewModel) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(book.title, style = MaterialTheme.typography.titleLarge)
                     Text(book.author ?: "Autor desconhecido", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(if (state.documents.any { it.bookId == book.id }) "EPUB · leitura silenciosa" else "Sem arquivo · sem narração", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (state.documents.any { it.bookId == book.id }) "${state.documents.first { it.bookId == book.id }.format} · leitura silenciosa" else "Sem arquivo · sem narração", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             HorizontalDivider()

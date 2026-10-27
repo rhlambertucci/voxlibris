@@ -16,8 +16,10 @@ data class BookDocumentRow(@PrimaryKey val bookId: String, val sha256: String, v
     ForeignKey(entity = BookRow::class, parentColumns = ["id"], childColumns = ["bookId"], onDelete = ForeignKey.CASCADE),
 ])
 data class ReaderPointRow(val bookId: String, val sha256: String, val source: String, val block: Int,
-    val sentence: Int, val selector: String, val start: Int, val end: Int, val locator: String, val indexVersion: Int) {
-    fun point() = ReadingPoint(source, block, sentence, selector, start, end, locator, indexVersion)
+    val sentence: Int, val selector: String, val start: Int, val end: Int, val locator: String, val indexVersion: Int,
+    @ColumnInfo(defaultValue = "''") val mediaId: String = "",
+    @ColumnInfo(defaultValue = "0") val mediaOffsetMs: Long = 0) {
+    fun point() = ReadingPoint(source, block, sentence, selector, start, end, locator, indexVersion, mediaId, mediaOffsetMs)
 }
 
 @Entity(tableName = "reader_appearance")
@@ -48,7 +50,7 @@ class RoomSessionStore(private val database: CatalogDatabase) : SessionStore {
     }
     override suspend fun point(bookId: String, sha256: String) = dao.point(bookId, sha256)?.point()
     override suspend fun save(bookId: String, sha256: String, point: ReadingPoint) = with(point) {
-        dao.save(ReaderPointRow(bookId, sha256, source, block, sentence, selector, start, end, locator, indexVersion))
+        dao.save(ReaderPointRow(bookId, sha256, source, block, sentence, selector, start, end, locator, indexVersion, mediaId, mediaOffsetMs))
     }
     override suspend fun <T> transaction(block: suspend () -> T): T = database.withTransaction { block() }
 }

@@ -15,7 +15,10 @@ data class ReadingSentence(val source: String, val block: Int, val sentence: Int
     fun point(locator: String = "") = ReadingPoint(source, block, sentence, selector, start, end, locator)
 }
 data class ReadingPoint(val source: String, val block: Int, val sentence: Int, val selector: String,
-    val start: Int, val end: Int, val locator: String = "", val indexVersion: Int = 1)
+    val start: Int, val end: Int, val locator: String = "", val indexVersion: Int = 1,
+    val mediaId: String = "", val mediaOffsetMs: Long = 0) {
+    fun contentPoint() = copy(locator = "", mediaId = "", mediaOffsetMs = 0)
+}
 data class EpubContent(val sentences: List<ReadingSentence>, val narrativeSource: String, val narrativeBlock: Int? = null,
     val pdf: PdfContent? = null) {
     val beginning: ReadingSentence get() = sentences.first { it.source == narrativeSource && (narrativeBlock == null || it.block >= narrativeBlock) }
@@ -23,7 +26,7 @@ data class EpubContent(val sentences: List<ReadingSentence>, val narrativeSource
 data class SilentSession(val document: BookDocument, val file: File, val content: EpubContent, val point: ReadingPoint) {
     /** A valid visual point is not permission to synthesize past a detected extraction gap. */
     fun canNarrate(point: ReadingPoint): Boolean {
-        if (content.sentences.none { it.point() == point.copy(locator = "") }) return false
+        if (content.sentences.none { it.point() == point.contentPoint() }) return false
         val pdf = content.pdf ?: return true
         val page = pdf.pages.firstOrNull { "pdf:${it.number}" == point.source } ?: return false
         return pdf.narrationStopPage?.let { page.number < it } ?: true
@@ -87,7 +90,7 @@ class ReadingSessions(private val store: SessionStore, private val files: Privat
             check(files.digest(file) == document.sha256)
             val content = reader.inspect(file)
             val saved = store.point(bookId, document.sha256)
-            val valid = saved != null && content.sentences.any { it.point() == saved.copy(locator = "") }
+            val valid = saved != null && content.sentences.any { it.point() == saved.contentPoint() }
             if (saved != null && !valid && !confirmEdition) return@withContext OpenResult.EditionReviewRequired
             val point = saved?.takeIf { valid } ?: content.beginning.point()
             val opened = document.copy(reviewRequired = false, openedAt = System.currentTimeMillis())
@@ -102,7 +105,8 @@ class ReadingSessions(private val store: SessionStore, private val files: Privat
     }
 
     suspend fun checkpoint(session: SilentSession, point: ReadingPoint, origin: PositionOrigin = PositionOrigin.NAVIGATION): Boolean = try {
-        val valid = session.content.sentences.any { it.point() == point.copy(locator = "") }
+        val valid = point.mediaOffsetMs >= 0 && (point.mediaOffsetMs == 0L || point.mediaId.isNotBlank()) &&
+            session.content.sentences.any { it.point() == point.contentPoint() }
         if (!valid || origin != PositionOrigin.NAVIGATION) false else store.transaction {
             val document = store.active(session.document.bookId)
             if (document?.sha256 != session.document.sha256 || document.reviewRequired) false

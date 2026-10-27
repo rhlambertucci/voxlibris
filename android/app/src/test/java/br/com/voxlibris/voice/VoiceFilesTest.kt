@@ -22,6 +22,34 @@ import org.junit.rules.TemporaryFolder
 class VoiceFilesTest {
     @get:Rule val temporary = TemporaryFolder()
 
+    @Test fun reopeningReclaimsFilesLeftAfterPublicationWithoutTouchingValidResources() = runTest {
+        val fixture = bundle()
+        val root = temporary.newFolder()
+        fixture.open(root).install()
+        // Disk image of a process stopped after publishing current but before staging cleanup.
+        File(root, "voices/staging-interrupted").mkdirs()
+        File(root, "voices/staging-interrupted/download.tar.bz2").writeText("leftover")
+        val reopened = fixture.open(root, download = { throw IOException("offline") })
+        reopened.load()
+        assertTrue(reopened.state.value.available)
+        assertEquals(5L, reopened.state.value.installedBytes)
+        assertEquals(0L, reopened.state.value.temporaryBytes)
+    }
+
+    @Test fun retryReclaimsUnpublishedDirectoryBeforeCheckingSpace() = runTest {
+        val fixture = bundle()
+        val root = temporary.newFolder()
+        // Disk image of a process stopped after moving resources but before publishing current.
+        val orphan = File(root, "voices/installed-00000000-0000-0000-0000-000000000001").apply { mkdirs() }
+        File(orphan, "model.onnx").writeText("model")
+        val voices = LocalVoices(FileVoiceResources(File(root, "voices"), fixture.descriptor,
+            { fixture.archive.inputStream() }, { if (orphan.exists()) 0 else Long.MAX_VALUE }),
+            FileVoiceSelection(File(root, "voice-selection")))
+        voices.install()
+        assertTrue(voices.state.value.message, voices.state.value.available)
+        assertEquals(0L, voices.state.value.temporaryBytes)
+    }
+
     @Test fun unwritableResourceDirectoryOffersRecoveryInsteadOfThrowing() = runTest {
         val fixture = bundle()
         val root = temporary.newFolder()

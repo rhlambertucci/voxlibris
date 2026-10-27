@@ -9,10 +9,13 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
 
@@ -36,6 +39,10 @@ class FileVoiceResources(private val root: File, private val bundle: VoiceBundle
     private val download: () -> InputStream,
     private val freeBytes: (File) -> Long = { it.usableSpace },
 ) : VoiceResources {
+    companion object {
+        private val storageLocks = ConcurrentHashMap<String, Mutex>()
+    }
+    private val storageLock = storageLocks.computeIfAbsent(root.canonicalPath) { Mutex() }
     private val pointer get() = File(root, "current")
     fun directory(): File? {
         if (!pointer.isFile) return null
@@ -44,50 +51,63 @@ class FileVoiceResources(private val root: File, private val bundle: VoiceBundle
         return File(root, name).takeIf { it.isDirectory }
     }
     override suspend fun inspect(): ResourceStatus = withContext(Dispatchers.IO) {
-        val current = directory()
-        ResourceStatus(current != null && verified(current), size(current),
-            root.listFiles()?.filter { it.name.startsWith("staging-") }?.sumOf { size(it) } ?: 0)
+        storageLock.withLock {
+            val current = directory()
+            cleanAbandoned(current)
+            ResourceStatus(current != null && verified(current), size(current),
+                abandoned(current).sumOf { size(it) })
+        }
     }
     override suspend fun install(progress: (Long, Long) -> Unit) = withContext(Dispatchers.IO) {
-        ensureDirectory(root)
-        if (directory()?.let { verified(it) } == true) return@withContext
-        // Only our abandoned workspaces are removed; the published installation stays in place.
-        root.listFiles()?.filter { it.name.startsWith("staging-") }?.forEach { it.deleteRecursively() }
-        if (freeBytes(root) < bundle.archiveBytes + bundle.unpackedBytes + 32L * 1024 * 1024)
-            throw VoiceResourceException("Espaço insuficiente. Libere cerca de 800 MB e tente obter as vozes novamente. Seus dados foram preservados.")
-        val staging = File(root, "staging-${UUID.randomUUID()}")
-        ensureDirectory(staging)
-        try {
-            val archive = File(staging, "download.tar.bz2")
-            download().use { input -> FileOutputStream(archive).use { output ->
-                val digest = MessageDigest.getInstance("SHA-256")
-                val buffer = ByteArray(65536)
-                var received = 0L
-                while (true) {
-                    currentCoroutineContext().ensureActive()
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    received += count
-                    if (received > bundle.archiveBytes) invalid()
-                    output.write(buffer, 0, count)
-                    digest.update(buffer, 0, count)
-                    progress(received, bundle.archiveBytes)
-                }
-                output.fd.sync()
-                if (received != bundle.archiveBytes || hex(digest.digest()) != bundle.sha256) invalid()
-            } }
-            val extracted = File(staging, "resources").apply { ensureDirectory(this) }
-            extract(archive, extracted)
-            if (!verified(extracted)) invalid()
-            currentCoroutineContext().ensureActive()
-            val destination = File(root, "installed-${UUID.randomUUID()}")
-            Files.move(extracted.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE)
-            val next = File(staging, "current")
-            FileOutputStream(next).use { it.write(destination.name.toByteArray(Charsets.UTF_8)); it.fd.sync() }
-            Files.move(next.toPath(), pointer.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-            // A crash before publication leaves an unreferenced directory, never a partial current one.
-            root.listFiles()?.filter { it.name.startsWith("installed-") && it != destination }?.forEach { it.deleteRecursively() }
-        } finally { staging.deleteRecursively() }
+        storageLock.withLock {
+            ensureDirectory(root)
+            cleanAbandoned(directory())
+            if (directory()?.let { verified(it) } == true) return@withContext
+            if (freeBytes(root) < bundle.archiveBytes + bundle.unpackedBytes + 32L * 1024 * 1024)
+                throw VoiceResourceException("Espaço insuficiente. Libere cerca de 800 MB e tente obter as vozes novamente. Seus dados foram preservados.")
+            val staging = File(root, "staging-${UUID.randomUUID()}")
+            ensureDirectory(staging)
+            try {
+                val archive = File(staging, "download.tar.bz2")
+                download().use { input -> FileOutputStream(archive).use { output ->
+                    val digest = MessageDigest.getInstance("SHA-256")
+                    val buffer = ByteArray(65536)
+                    var received = 0L
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        received += count
+                        if (received > bundle.archiveBytes) invalid()
+                        output.write(buffer, 0, count)
+                        digest.update(buffer, 0, count)
+                        progress(received, bundle.archiveBytes)
+                    }
+                    output.fd.sync()
+                    if (received != bundle.archiveBytes || hex(digest.digest()) != bundle.sha256) invalid()
+                } }
+                val extracted = File(staging, "resources").apply { ensureDirectory(this) }
+                extract(archive, extracted)
+                if (!verified(extracted)) invalid()
+                currentCoroutineContext().ensureActive()
+                val destination = File(root, "installed-${UUID.randomUUID()}")
+                Files.move(extracted.toPath(), destination.toPath(), StandardCopyOption.ATOMIC_MOVE)
+                val next = File(staging, "current")
+                FileOutputStream(next).use { it.write(destination.name.toByteArray(Charsets.UTF_8)); it.fd.sync() }
+                Files.move(next.toPath(), pointer.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+                // A crash before publication leaves an unreferenced directory, never a partial current one.
+                cleanAbandoned(destination, keepStaging = staging)
+            } finally { staging.deleteRecursively() }
+        }
+    }
+    private fun abandoned(current: File?): List<File> = root.listFiles()?.filter {
+        it != current && (it.name.startsWith("staging-") || it.name.matches(Regex("installed-[a-f0-9-]{36}")))
+    } ?: emptyList()
+    private fun cleanAbandoned(current: File?, keepStaging: File? = null) {
+        // Shared by every repository instance for this root: inspection cannot erase an active download.
+        abandoned(current).filter { it != keepStaging }.forEach { file ->
+            if (file.canonicalPath.startsWith(root.canonicalPath + File.separator)) file.deleteRecursively()
+        }
     }
     private suspend fun extract(archive: File, destination: File) {
         val expected = bundle.files.associateBy { it.path }

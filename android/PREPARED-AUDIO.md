@@ -4,7 +4,7 @@ Implementação de [#39](https://github.com/rhlambertucci/voxlibris/issues/39), 
 
 ## Uso e execução
 
-No leitor EPUB, **Preparar áudio** oferece 5, 15 ou 30 minutos a partir do ponto, capítulo/parte atual (recurso XHTML) e livro inteiro. Minutos são duração do áudio base, arredondados para a sentença inteira que alcança a meta ou limitados ao texto restante. O livro inclui as partes acessíveis do índice, sem notas identificadas. Preparar não desloca o ponto de leitura. Pedidos entram em fila, com voz, seleção, progresso confirmado, duração e tempo de preparo persistidos.
+No leitor EPUB, **Preparar áudio** oferece 5, 15 ou 30 minutos a partir do ponto, capítulo atual e livro inteiro. Capítulos seguem as âncoras do sumário EPUB 3/NCX, inclusive vários capítulos no mesmo XHTML; partes sem âncora de sumário usam o limite do recurso. Minutos são duração do áudio base, arredondados para a sentença inteira que alcança a meta ou limitados ao texto restante. O livro inclui as partes acessíveis do índice, sem notas identificadas. Preparar não desloca o ponto de leitura. Pedidos entram em fila, com voz, seleção, progresso confirmado, duração e tempo de preparo persistidos.
 
 Cancelar pausa a fila, preservando segmentos confirmados. Retomar continua explicitamente; reabrir nunca dispara geração ou reprodução automática. Sair, apagar a tela ou colocar o leitor em segundo plano cancela o trabalho corrente e libera o motor. O preparo é limitado à tela ativa: não há serviço/permissão novo ou alegação de execução ilimitada. Segundo plano pertence à #41. A infraestrutura aceita sessões PDF e recusa seleções que atravessam avisos de extração; interface e narração PDF pertencem à #40.
 

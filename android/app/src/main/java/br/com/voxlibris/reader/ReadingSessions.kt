@@ -19,8 +19,9 @@ data class ReadingPoint(val source: String, val block: Int, val sentence: Int, v
     val mediaId: String = "", val mediaOffsetMs: Long = 0) {
     fun contentPoint() = copy(locator = "", mediaId = "", mediaOffsetMs = 0)
 }
+data class ReadingChapter(val title: String, val startIndex: Int, val endIndex: Int)
 data class EpubContent(val sentences: List<ReadingSentence>, val narrativeSource: String, val narrativeBlock: Int? = null,
-    val pdf: PdfContent? = null) {
+    val pdf: PdfContent? = null, val chapters: List<ReadingChapter> = emptyList()) {
     val beginning: ReadingSentence get() = sentences.first { it.source == narrativeSource && (narrativeBlock == null || it.block >= narrativeBlock) }
 }
 data class SilentSession(val document: BookDocument, val file: File, val content: EpubContent, val point: ReadingPoint) {

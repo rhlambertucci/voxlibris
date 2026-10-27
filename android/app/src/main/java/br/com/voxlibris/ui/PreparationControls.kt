@@ -11,7 +11,8 @@ import br.com.voxlibris.reader.*
 
 @Composable
 internal fun PreparationControls(state: PreparationState, session: SilentSession,
-    prepare: (PreparationSelection) -> Unit, resume: (String) -> Unit, cancel: () -> Unit, play: () -> Unit) {
+    prepare: (PreparationSelection) -> Unit, resume: (String) -> Unit, cancel: () -> Unit, play: () -> Unit,
+    error: String? = null) {
     var expanded by remember { mutableStateOf(false) }
     val jobs = state.jobs.filter { it.bookId == session.document.bookId }
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -22,6 +23,7 @@ internal fun PreparationControls(state: PreparationState, session: SilentSession
         text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Escolha quanto preparar. Você pode enfileirar partes e retomar depois. Ao sair desta tela, o preparo pausa e conserva os segmentos confirmados. Para ouvir, o preparo será pausado e o motor de voz liberado.")
             state.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             FlowRow {
                 listOf(5, 15, 30).forEach { minutes -> TextButton(onClick = { prepare(PreparationSelection.Minutes(minutes)) }) { Text("$minutes minutos") } }
                 TextButton(onClick = { prepare(PreparationSelection.Chapter(session.point.source)) }) { Text("Capítulo atual") }

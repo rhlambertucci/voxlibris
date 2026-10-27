@@ -117,26 +117,31 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     fun narratePrepared(speed: Float? = null) = startNarration(speed, true)
     private fun startNarration(speed: Float?, prepared: Boolean) {
         viewModelScope.launch {
-            writes.withLock {
-                if (prepared && speed != null && narration.state.value.prepared && narration.state.value.active) {
-                    narration.changeSpeed(speed)
-                    return@withLock
+            try {
+                writes.withLock {
+                    if (prepared && speed != null && narration.state.value.prepared && narration.state.value.active) {
+                        narration.changeSpeed(speed)
+                        return@withLock
+                    }
+                    preparation.cancel()
+                    narration.pause()
+                    val current = state.value.session ?: return@withLock
+                    try {
+                        val selected = withContext(Dispatchers.IO) { voiceSelection.read() }
+                        mutable.update { it.copy(voice = selected, error = null) }
+                    } catch (cancelled: CancellationException) { throw cancelled }
+                    catch (_: java.io.IOException) {
+                        mutable.update { it.copy(error = "Não foi possível ler a voz escolhida. Selecione uma voz em Perfil → Vozes offline e tente ouvir novamente. A leitura visual continua disponível.") }
+                        return@withLock
+                    }
+                    val point = narration.state.value.point?.takeIf { it.contentPoint() == current.point.contentPoint() } ?: current.point
+                    navigationEnabled = false
+                    if (prepared) narration.playPrepared(current.copy(point = point), state.value.voice, speed)
+                    else narration.play(current.copy(point = point), state.value.voice, speed ?: 1.0f)
                 }
-                preparation.cancel()
-                narration.pause()
-                val current = state.value.session ?: return@withLock
-                try {
-                    val selected = withContext(Dispatchers.IO) { voiceSelection.read() }
-                    mutable.update { it.copy(voice = selected, error = null) }
-                } catch (cancelled: CancellationException) { throw cancelled }
-                catch (_: java.io.IOException) {
-                    mutable.update { it.copy(error = "Não foi possível ler a voz escolhida. Selecione uma voz em Perfil → Vozes offline e tente ouvir novamente. A leitura visual continua disponível.") }
-                    return@withLock
-                }
-                val point = narration.state.value.point?.takeIf { it.contentPoint() == current.point.contentPoint() } ?: current.point
-                navigationEnabled = false
-                if (prepared) narration.playPrepared(current.copy(point = point), state.value.voice, speed)
-                else narration.play(current.copy(point = point), state.value.voice, speed ?: 1.0f)
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) {
+                mutable.update { it.copy(error = "Não foi possível ajustar a reprodução. Confira espaço e saída de áudio e toque Ouvir novamente; o ponto confirmado foi preservado.") }
             }
         }
     }

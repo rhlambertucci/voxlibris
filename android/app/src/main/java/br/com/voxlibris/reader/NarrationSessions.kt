@@ -64,7 +64,15 @@ class NarrationSessions(private val reading: ReadingSessions, private val speech
         check(mutable.value.prepared && mutable.value.active)
         player.adjustSpeed(speed)
         mutable.value = mutable.value.copy(speed = speed)
-        preparedAudio?.preference(speed)
+        rememberSpeed(speed)
+    }
+
+    private suspend fun rememberSpeed(speed: Float) {
+        try { preparedAudio?.preference(speed) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) {
+            mutable.value = mutable.value.copy(message = "A velocidade foi ajustada, mas a preferência não pôde ser guardada. Libere espaço e escolha a velocidade novamente. O ponto anterior foi preservado.")
+        }
     }
 
     private suspend fun start(session: SilentSession, voice: LocalVoice, speed: Float, prepared: Boolean) = commands.withLock {
@@ -156,7 +164,7 @@ class NarrationSessions(private val reading: ReadingSessions, private val speech
                 playing = segment
                 if (clip != null) player.playPrepared(clip, resume.mediaOffsetMs, mutable.value.speed)
                 else player.play(file!!, resume.mediaOffsetMs, mutable.value.speed)
-                if (prepared && ordinal == 0) preparedAudio!!.preference(mutable.value.speed)
+                if (prepared && ordinal == 0) rememberSpeed(mutable.value.speed)
                 mutable.value = mutable.value.copy(preparing = false)
                 if (!prepared) segments.getOrNull(ordinal + 1)?.let { following -> next = async { speech.audio(following) } }
                 while (currentCoroutineContext().isActive) {

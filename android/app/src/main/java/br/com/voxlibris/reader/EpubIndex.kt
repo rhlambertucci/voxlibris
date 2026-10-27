@@ -57,11 +57,29 @@ class EpubIndex : EpubReader {
             var narrativeLink: String? = packageDocument.select("guide > reference")
                 .firstOrNull { it.attr("type") == "text" }?.let { resolve(opf, it.attr("href")) }
             val navigation = manifest.values.firstOrNull { "nav" in it.attr("properties").split(' ') }
+            val chapterLinks = mutableListOf<Pair<String, String>>()
             if (navigation != null) {
                 val navPath = resolve(opf, navigation.attr("href"))
                 val nav = html(navPath)
                 nav.select("a").firstOrNull { it.hasType("bodymatter") }?.let {
                     narrativeLink = resolve(navPath, it.attr("href"))
+                }
+                nav.select("nav").firstOrNull { it.hasType("toc") }?.select("a[href]")?.forEach { link ->
+                    runCatching { resolve(navPath, link.attr("href")) }.getOrNull()?.let { href ->
+                        chapterLinks += href to link.text()
+                    }
+                }
+            }
+            if (chapterLinks.isEmpty()) {
+                val ncx = manifest.values.firstOrNull { it.attr("media-type") == "application/x-dtbncx+xml" }
+                if (ncx != null) {
+                    val path = resolve(opf, ncx.attr("href"))
+                    for (point in xml(path).select("navPoint")) {
+                        val href = point.selectFirst("content")?.attr("src") ?: continue
+                        runCatching { resolve(path, href) }.getOrNull()?.let { target ->
+                            chapterLinks += target to point.selectFirst("navLabel > text")?.text().orEmpty()
+                        }
+                    }
                 }
             }
             val documents = readingOrder.associateWith { path -> html(path).also(::validateMarkup) }
@@ -72,6 +90,7 @@ class EpubIndex : EpubReader {
                 require(!Regex("(?i)(https?:|//)").containsMatchIn(text(resolve(opf, it.attr("href")))))
             }
             val all = mutableListOf<ReadingSentence>()
+            val chapterStarts = sortedMapOf<Int, String>()
             var narrativeBlock: Int? = null
             val narrativeSource = narrativeLink?.substringBefore('#')?.takeIf { it in readingOrder }
                 ?: documents.entries.firstOrNull { (_, dom) -> dom.allElements.any { it.hasType("bodymatter") } }?.key
@@ -82,6 +101,8 @@ class EpubIndex : EpubReader {
                         dom.select("p").any { it.text().isNotBlank() }
                 } ?: readingOrder.first()
             for ((path, dom) in documents) {
+                val sourceStart = all.size
+                val sentenceEnds = mutableListOf<Pair<Int, Int>>()
                 val noteTargets = dom.select("a").filter { it.hasType("noteref") || it.attr("role") == "doc-noteref" }
                     .mapNotNull { it.attr("href").takeIf { href -> href.startsWith('#') }?.removePrefix("#") }.toSet()
                 val indexed = textRuns(dom.body(), noteTargets)
@@ -103,15 +124,28 @@ class EpubIndex : EpubReader {
                         val segment = raw.substring(start, end)
                         val leading = segment.indexOfFirst { !it.isWhitespace() && it != '\u00a0' }
                         val trailing = segment.indexOfLast { !it.isWhitespace() && it != '\u00a0' }
-                        if (leading >= 0) all += ReadingSentence(path, block, sentence++, selector(run.owner),
-                            segment.trim().replace(Regex("[\\s\u00a0]+"), " "), run.start + start + leading, run.start + start + trailing + 1)
+                        if (leading >= 0) {
+                            sentenceEnds += all.size to (run.globalStart + start + trailing + 1)
+                            all += ReadingSentence(path, block, sentence++, selector(run.owner),
+                                segment.trim().replace(Regex("[\\s\u00a0]+"), " "), run.start + start + leading, run.start + start + trailing + 1)
+                        }
                         start = end
                         end = boundaries.next()
                     }
                 }
+                if (all.size > sourceStart) chapterStarts[sourceStart] = dom.selectFirst("h1, h2, title")?.text().orEmpty()
+                for ((href, title) in chapterLinks.filter { it.first.substringBefore('#') == path }) {
+                    val anchor = URI(href).fragment
+                    val offset = if (anchor.isNullOrEmpty()) 0 else dom.getElementById(anchor)?.let { indexed.starts[it] } ?: continue
+                    sentenceEnds.firstOrNull { it.second > offset }?.let { chapterStarts[it.first] = title }
+                }
             }
             require(all.any { it.source == narrativeSource })
-            EpubContent(all, narrativeSource, narrativeBlock)
+            val starts = chapterStarts.keys.toList()
+            val chapters = starts.mapIndexed { index, start ->
+                ReadingChapter(chapterStarts.getValue(start), start, starts.getOrNull(index + 1) ?: all.size)
+            }
+            EpubContent(all, narrativeSource, narrativeBlock, chapters = chapters)
         }
     }
 

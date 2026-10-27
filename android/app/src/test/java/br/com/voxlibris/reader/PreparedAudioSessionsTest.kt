@@ -3,6 +3,10 @@ package br.com.voxlibris.reader
 import br.com.voxlibris.voice.LocalVoice
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.io.ByteArrayOutputStream
+import java.util.zip.ZipFile
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
 import org.junit.Assert.*
@@ -160,6 +164,110 @@ class PreparedAudioSessionsTest {
         assertTrue(narration.state.value.message!!.contains("Prepare mais"))
         assertTrue(speech.requests.isEmpty())
     }
+
+    @Test fun `a request arriving as the queue finishes starts without another user action`() = runTest {
+        val reading = ReadingSessions(MemorySessionStore(), PrivateDocuments(temporary.newFolder()), TestEpubReader())
+        reading.import("book", "book.epub") { ByteArrayInputStream("book".toByteArray()) }
+        val session = (reading.open("book") as OpenResult.Opened).session
+        val database = MemoryPreparedAudioStore()
+        val idle = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val store = object : PreparedAudioStore by database {
+            var completedReads = 0
+            override suspend fun jobs(): List<PreparationJob> {
+                val jobs = database.jobs()
+                if (jobs.isNotEmpty() && jobs.all { it.status == PreparationStatus.COMPLETE } && ++completedReads == 2) {
+                    idle.complete(Unit); release.await()
+                }
+                return jobs
+            }
+        }
+        val preparation = PreparedAudioSessions(reading, ControlledSpeech(temporary.newFile()),
+            FixtureEncoder(temporary.newFile().apply { writeText("opus") }), store,
+            PackedAudioFiles(temporary.newFolder()), backgroundScope)
+        preparation.prepare(session, LocalVoice.ALEX, PreparationSelection.Book)
+        awaitCondition { idle.isCompleted }
+        val next = preparation.prepare(session, LocalVoice.DORA, PreparationSelection.Book)
+        release.complete(Unit)
+        awaitCondition { preparation.state.value.jobs.first { it.id == next }.status == PreparationStatus.COMPLETE }
+    }
+
+    @Test fun `failure to save the speed preference warns without crashing or losing the media point`() = runTest {
+        val reading = ReadingSessions(MemorySessionStore(), PrivateDocuments(temporary.newFolder()), TestEpubReader())
+        reading.import("book", "book.epub") { ByteArrayInputStream("book".toByteArray()) }
+        val session = (reading.open("book") as OpenResult.Opened).session
+        val store = MemoryPreparedAudioStore()
+        val speech = ControlledSpeech(temporary.newFile())
+        val preparation = PreparedAudioSessions(reading, speech, FixtureEncoder(temporary.newFile().apply { writeText("opus") }),
+            store, PackedAudioFiles(temporary.newFolder()), backgroundScope)
+        preparation.prepare(session, LocalVoice.ALEX, PreparationSelection.Book)
+        awaitCondition { preparation.state.value.jobs.single().status == PreparationStatus.COMPLETE }
+        val player = ControlledSentencePlayer()
+        val narration = NarrationSessions(reading, speech, player, backgroundScope, preparation)
+        narration.playPrepared(session, LocalVoice.ALEX)
+        awaitCondition { player.startedAt == 0L }
+        player.current = PlayerPosition(420, audible = true)
+        store.failSpeed = true
+        narration.changeSpeed(2.0f)
+        assertTrue(narration.state.value.message!!.contains("Libere espaço"))
+        assertEquals(2.0f, player.speed)
+        narration.pause()
+        assertEquals(420L, (reading.open("book") as OpenResult.Opened).session.point.mediaOffsetMs)
+    }
+
+    @Test fun `current chapter respects toc anchors within the same XHTML without preparing its neighbours`() = runTest {
+        verifyAnchoredChapter(false)
+    }
+
+    @Test fun `EPUB2 NCX chapters in one XHTML prepare only the current chapter`() = runTest {
+        verifyAnchoredChapter(true)
+    }
+
+    private suspend fun TestScope.verifyAnchoredChapter(ncx: Boolean) {
+        val bytes = ByteArrayOutputStream()
+        ZipOutputStream(bytes).use { output ->
+            ZipFile("src/androidTest/assets/epub/corpus-1.epub").use { input ->
+                for (entry in input.entries()) {
+                    output.putNextEntry(ZipEntry(entry.name))
+                    val original = input.getInputStream(entry).use { it.readBytes() }
+                    val replacement = when (entry.name) {
+                        "OPS/one.xhtml" -> """<html><head><title>História</title></head><body><p id="first">Primeiro capítulo.</p><p id="second">Segundo capítulo.</p><p>Continuação do segundo.</p><p id="third">Terceiro capítulo.</p></body></html>"""
+                        "OPS/nav.xhtml" -> """<html xmlns:epub="http://www.idpf.org/2007/ops"><body><nav epub:type="toc"><ol><li><a href="one.xhtml#first">Um</a></li><li><a href="one.xhtml#second">Dois</a></li><li><a href="one.xhtml#third">Três</a></li></ol></nav></body></html>"""
+                            .takeUnless { ncx } ?: "<html><body><nav>Sumário NCX</nav></body></html>"
+                        "OPS/book.opf" -> if (ncx) original.toString(Charsets.UTF_8)
+                            .replace("version=\"3.0\"", "version=\"2.0\"")
+                            .replace(" properties=\"nav\"", "")
+                            .replace("</manifest>", "<item id=\"ncx\" href=\"toc.ncx\" media-type=\"application/x-dtbncx+xml\"/></manifest>")
+                            .replace("<spine>", "<spine toc=\"ncx\">") else null
+                        else -> null
+                    }
+                    output.write(replacement?.toByteArray(Charsets.UTF_8) ?: original)
+                    output.closeEntry()
+                }
+                if (ncx) {
+                    output.putNextEntry(ZipEntry("OPS/toc.ncx"))
+                    output.write("""<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><navMap><navPoint id="one"><navLabel><text>Um</text></navLabel><content src="one.xhtml#first"/></navPoint><navPoint id="two"><navLabel><text>Dois</text></navLabel><content src="one.xhtml#second"/></navPoint><navPoint id="three"><navLabel><text>Três</text></navLabel><content src="one.xhtml#third"/></navPoint></navMap></ncx>""".toByteArray(Charsets.UTF_8))
+                    output.closeEntry()
+                }
+            }
+        }
+        val reading = ReadingSessions(MemorySessionStore(), PrivateDocuments(temporary.newFolder()), EpubIndex())
+        assertTrue(reading.import("book", "chapters.epub") { bytes.toByteArray().inputStream() } is ImportResult.Imported)
+        val opened = (reading.open("book") as OpenResult.Opened).session
+        val selected = opened.content.sentences.first { it.text == "Segundo capítulo." }
+        val session = opened.copy(point = selected.point())
+        val preparation = PreparedAudioSessions(reading, ControlledSpeech(temporary.newFile()),
+            FixtureEncoder(temporary.newFile().apply { writeText("opus") }), MemoryPreparedAudioStore(),
+            PackedAudioFiles(temporary.newFolder()), backgroundScope)
+        preparation.prepare(session, LocalVoice.ALEX, PreparationSelection.Chapter(selected.source))
+        awaitCondition { preparation.state.value.jobs.single().status == PreparationStatus.COMPLETE }
+        assertEquals(2000L, preparation.state.value.jobs.single().durationMs)
+        for (sentence in opened.content.sentences) {
+            val audio = preparation.audio(session, sentence, LocalVoice.ALEX)
+            if (sentence.text in listOf("Segundo capítulo.", "Continuação do segundo.")) assertNotNull(audio)
+            else assertNull(audio)
+        }
+    }
 }
 
 internal class FixtureEncoder(val file: File, private val durationMs: Long = 1000) : PreparedAudioEncoder {
@@ -175,6 +283,8 @@ internal class MemoryPreparedAudioStore : PreparedAudioStore {
     private val queue = linkedMapOf<String, PreparationJob>()
     private val audio = mutableMapOf<String, CachedAudio>()
     var failAfter = Int.MAX_VALUE
+    var failSpeed = false
+    private var preferredSpeed = 1.15f
     override suspend fun jobs() = queue.values.toList()
     override suspend fun save(job: PreparationJob) { queue[job.id] = job }
     override suspend fun segment(id: String) = audio[id]
@@ -183,6 +293,6 @@ internal class MemoryPreparedAudioStore : PreparedAudioStore {
         check(job.nextIndex <= failAfter) { "Falta espaço. Retome o preparo depois de liberar espaço." }
         segment?.let { audio[it.id] = it }; save(job)
     }
-    override suspend fun speed() = 1.15f
-    override suspend fun speed(value: Float) {}
+    override suspend fun speed() = preferredSpeed
+    override suspend fun speed(value: Float) { check(!failSpeed) { "full" }; preferredSpeed = value }
 }

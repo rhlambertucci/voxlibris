@@ -12,11 +12,10 @@ import br.com.voxlibris.catalog.*
 import br.com.voxlibris.data.*
 import br.com.voxlibris.reader.*
 import br.com.voxlibris.ui.ReaderViewModel
-import java.io.ByteArrayOutputStream
 import java.io.File
-import java.util.UUID
-import java.util.zip.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
@@ -53,21 +52,7 @@ class PreparedAudioUiTest {
         }
         val book = runBlocking {
             val saved = Catalog(RoomBookStore(database)).save(BookDraft(title = "QA preparo real #39")) as SaveResult.Saved
-            val bytes = ByteArrayOutputStream()
-            ZipOutputStream(bytes).use { output ->
-                output.setComment(UUID.randomUUID().toString())
-                ZipInputStream(instrumentation.context.assets.open("epub/corpus-1.epub")).use { input ->
-                    while (true) {
-                        val entry = input.nextEntry ?: break
-                        output.putNextEntry(ZipEntry(entry.name))
-                        val original = input.readBytes()
-                        output.write(if (entry.name == "OPS/one.xhtml") original.toString(Charsets.UTF_8)
-                            .replace(Regex("<p>Parágrafo .*?</p>"), "").toByteArray(Charsets.UTF_8) else original)
-                        output.closeEntry()
-                    }
-                }
-            }
-            check(reading.import(saved.book.id, "compact.epub") { bytes.toByteArray().inputStream() } is ImportResult.Imported)
+            check(reading.import(saved.book.id, "compact.epub") { compactPreparationEpub(instrumentation.context.assets).inputStream() } is ImportResult.Imported)
             saved.book
         }
         var scenario: ActivityScenario<ReaderActivity>? = null
@@ -121,6 +106,7 @@ class PreparedAudioUiTest {
             assertEquals(point, runBlocking { (reading.open(book.id) as OpenResult.Opened).session.point })
             assertFalse(model!!.narrationState.value.active)
         } finally {
+            runBlocking { withContext(Dispatchers.Main) { model?.flush() } }
             scenario?.close()
             File(evidence, "live-compact-corpus.json").writeText(JSONObject().put("device", Build.MODEL)
                 .put("sdk", Build.VERSION.SDK_INT).put("measurements", measurements)
@@ -128,7 +114,6 @@ class PreparedAudioUiTest {
                 .put("latencyMeasurement", "gesture to first observed Media3 isPlaying; no acoustic measurement")
                 .put("listeningAcceptance", false).put("representativeBookAcceptance", false).toString(2))
             runBlocking {
-                model?.flush()
                 RoomPreparedAudioStore(database).speed(originalSpeed)
                 // Remove only this test's cache files/rows and book; leave all user books and preferences intact.
                 val jobs = database.preparedAudioDao().jobs().filter { it.bookId == book.id }

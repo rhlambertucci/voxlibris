@@ -22,7 +22,8 @@ internal fun NarrationControls(state: NarrationState, voice: LocalVoice,
                     Text("${voice.label} · ${state.speed.toString().replace('.', ',')}×")
                 }
                 DropdownMenu(expanded = speeds, onDismissRequest = { speeds = false }) {
-                    listOf(0.9f to "0,9× · imediato", 1.0f to "1,0× · imediato",
+                    val lowSpeedMode = if (state.prepared && state.active) "preparado" else "imediato"
+                    listOf(0.9f to "0,9× · $lowSpeedMode", 1.0f to "1,0× · $lowSpeedMode",
                         1.15f to "1,15× · preparado", 1.5f to "1,5× · preparado",
                         2.0f to "2,0× · preparado").forEach { (speed, label) ->
                         DropdownMenuItem(text = { Text(label) }, onClick = {

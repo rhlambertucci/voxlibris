@@ -9,7 +9,6 @@ import br.com.voxlibris.reader.*
 import br.com.voxlibris.voice.LocalVoice
 import java.io.*
 import java.util.UUID
-import java.util.zip.*
 import kotlinx.coroutines.*
 import org.json.JSONObject
 import org.junit.Assert.*
@@ -32,7 +31,7 @@ class PreparedAudioPersistenceTest {
         var preparation: PreparedAudioSessions? = null
         try {
             val book = (Catalog(RoomBookStore(database)).save(BookDraft(title = "Preparo transacional")) as SaveResult.Saved).book
-            assertTrue(reading().import(book.id, "compact.epub") { compactPreparationEpub().inputStream() } is ImportResult.Imported)
+            assertTrue(reading().import(book.id, "compact.epub") { compactPreparationEpub(instrumentation.context.assets).inputStream() } is ImportResult.Imported)
             val session = (reading().open(book.id) as OpenResult.Opened).session
             val gatedEncoder = object : PreparedAudioEncoder {
                 var count = 0
@@ -88,7 +87,7 @@ class PreparedAudioPersistenceTest {
         val narration = NarrationSessions(reading, speech, player, scope, preparation)
         try {
             val book = (Catalog(RoomBookStore(database)).save(BookDraft(title = "Player Opus")) as SaveResult.Saved).book
-            reading.import(book.id, "compact.epub") { compactPreparationEpub().inputStream() }
+            reading.import(book.id, "compact.epub") { compactPreparationEpub(instrumentation.context.assets).inputStream() }
             val session = (reading.open(book.id) as OpenResult.Opened).session
             preparation.prepare(session, LocalVoice.ALEX, PreparationSelection.Book)
             withTimeout(60000) { while (preparation.state.value.jobs.single().status != PreparationStatus.COMPLETE) delay(20) }
@@ -160,23 +159,6 @@ class PreparedAudioPersistenceTest {
         } finally { database.close(); context.deleteDatabase(name) }
     }
 
-    private fun compactPreparationEpub(): ByteArray {
-        val bytes = ByteArrayOutputStream()
-        ZipOutputStream(bytes).use { output ->
-            output.setComment(UUID.randomUUID().toString())
-            ZipInputStream(instrumentation.context.assets.open("epub/corpus-1.epub")).use { input ->
-                while (true) {
-                    val entry = input.nextEntry ?: break
-                    output.putNextEntry(ZipEntry(entry.name))
-                    val original = input.readBytes()
-                    output.write(if (entry.name == "OPS/one.xhtml") original.toString(Charsets.UTF_8)
-                        .replace(Regex("<p>Parágrafo .*?</p>"), "").toByteArray(Charsets.UTF_8) else original)
-                    output.closeEntry()
-                }
-            }
-        }
-        return bytes.toByteArray()
-    }
 }
 
 internal class WaveFixtureSpeech(private val file: File) : SentenceSpeech {

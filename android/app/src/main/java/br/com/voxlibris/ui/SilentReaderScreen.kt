@@ -203,7 +203,7 @@ internal fun SilentReaderScreen(activity: ReaderActivity, model: ReaderViewModel
                         state.error?.let { Text(it, Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.error) }
                         NarrationControls(narration, state.voice, model::narrate, model::pauseNarration, model::restartSentence, model::narratePrepared)
                         PreparationControls(preparation, session, model::prepare, model::resumePreparation,
-                            model::cancelPreparation, { model.narratePrepared() })
+                            model::cancelPreparation, { model.narratePrepared() }, state.error)
                         AndroidView(factory = { context -> FragmentContainerView(context).apply { id = R.id.epub_navigator } },
                             modifier = Modifier.fillMaxWidth().weight(1f), update = {
                                 if (!navigator.isAdded) activity.supportFragmentManager.beginTransaction()

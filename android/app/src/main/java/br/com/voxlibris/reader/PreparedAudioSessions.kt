@@ -63,14 +63,20 @@ class PreparedAudioSessions(private val reading: ReadingSessions, private val sp
     suspend fun prepare(session: SilentSession, voice: LocalVoice, selection: PreparationSelection): String = commands.withLock {
         check(reading.isCurrent(session)) { "O arquivo mudou. Reabra o livro antes de preparar." }
         val sentences = session.content.sentences
+        val currentIndex = sentences.indexOfFirst { it.point() == session.point.contentPoint() }
+        val chapter = if (selection is PreparationSelection.Chapter) {
+            val selectedIndex = currentIndex.takeIf { session.point.source == selection.source }
+                ?: sentences.indexOfFirst { it.source == selection.source }
+            session.content.chapters.firstOrNull { selectedIndex in it.startIndex until it.endIndex }
+        } else null
         val start = when (selection) {
             PreparationSelection.Book -> 0
-            is PreparationSelection.Chapter -> sentences.indexOfFirst { it.source == selection.source }
-            is PreparationSelection.Minutes -> sentences.indexOfFirst { it.point() == session.point.contentPoint() }
+            is PreparationSelection.Chapter -> chapter?.startIndex ?: sentences.indexOfFirst { it.source == selection.source }
+            is PreparationSelection.Minutes -> currentIndex
         }
         require(start >= 0)
         val end = if (selection is PreparationSelection.Chapter)
-            (start until sentences.size).firstOrNull { sentences[it].source != selection.source } ?: sentences.size
+            chapter?.endIndex ?: (start until sentences.size).firstOrNull { sentences[it].source != selection.source } ?: sentences.size
             else sentences.size
         check((start until end).all { session.canNarrate(sentences[it].point()) }) {
             "A seleção contém extração problemática. Confira o PDF ou prepare apenas uma parte anterior ao aviso."
@@ -79,7 +85,7 @@ class PreparedAudioSessions(private val reading: ReadingSessions, private val sp
         val limit = if (selection is PreparationSelection.Minutes) selection.count * 60000L else 0L
         val label = when (selection) {
             PreparationSelection.Book -> "Livro inteiro"
-            is PreparationSelection.Chapter -> "Capítulo/parte atual"
+            is PreparationSelection.Chapter -> chapter?.title?.takeIf { it.isNotBlank() } ?: "Parte atual"
             is PreparationSelection.Minutes -> "${selection.count} minutos a partir do ponto"
         }
         val job = PreparationJob(UUID.randomUUID().toString(), session.document.bookId, session.document.sha256,
@@ -122,14 +128,35 @@ class PreparedAudioSessions(private val reading: ReadingSessions, private val sp
     private fun startQueue() {
         if (worker?.isActive == true) return
         mutable.value = mutable.value.copy(message = null)
-        worker = scope.launch {
-            while (isActive) {
-                val job = store.jobs().firstOrNull { it.status == PreparationStatus.QUEUED } ?: break
-                run(job)
-                if (mutable.value.message != null) break
-            }
-            refresh()
+        val next = scope.launch(start = CoroutineStart.LAZY) {
+            try {
+                while (isActive) {
+                    val job = store.jobs().firstOrNull { it.status == PreparationStatus.QUEUED } ?: break
+                    run(job)
+                    if (mutable.value.message != null) break
+                }
+                refresh()
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { reportStorageFailure() }
         }
+        worker = next
+        // A request can arrive after the final empty-queue read, while this worker is still
+        // completing. Hand off under the command lock. Never make cancelAndJoin wait for it.
+        next.invokeOnCompletion {
+            scope.launch {
+                commands.withLock {
+                    if (worker === next) {
+                        worker = null
+                        try {
+                            if (mutable.value.message == null && store.jobs().any { it.status == PreparationStatus.QUEUED })
+                                startQueue()
+                        } catch (cancelled: CancellationException) { throw cancelled }
+                        catch (_: Exception) { reportStorageFailure() }
+                    }
+                }
+            }
+        }
+        next.start()
     }
 
     private suspend fun refresh() {

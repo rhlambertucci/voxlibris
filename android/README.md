@@ -6,6 +6,10 @@ Implementação das issues [#25](https://github.com/rhlambertucci/voxlibris/issu
 
 A [#37](https://github.com/rhlambertucci/voxlibris/issues/37) acrescenta obtenção compartilhada de recursos Kokoro no celular, escolha persistente de Alex/Santa/Dora e amostras geradas/reproduzidas offline no Perfil. Contratos, integridade, dependências/licenças (incluindo eSpeak NG GPL), verificações e limites estão em [VOICES.md](VOICES.md).
 
+## Ouvir EPUB — #38
+
+A [#38](https://github.com/rhlambertucci/voxlibris/issues/38) acrescenta narração local real com destaque por sentença e ponto compartilhado parcial persistente. O leitor oferece 0,9×/1,0× imediatos, pausa/retomada e orientação para velocidades que requerem preparo. A migração v10→v11 conserva os pontos visuais e acrescenta identidade/deslocamento de mídia. Contratos, cache canônico de trabalho, verificações reais no S24 FE e limites de preparo/segundo plano estão em [NARRATION-EPUB.md](NARRATION-EPUB.md).
+
 ## Leitura silenciosa — #35
 
 A [#35](https://github.com/rhlambertucci/voxlibris/issues/35) acrescenta importação privada de EPUB, Readium sem TTS, capítulos, notas, fonte/temas e retomada persistente no Início. Contratos, dependências, limites, testes e roteiro de aceite físico estão em [READING-EPUB.md](READING-EPUB.md). A migração v8→v9 apenas acrescenta documentos, pontos e aparência do leitor; os cadastros existentes não recebem arquivo ou sessão presumidos.

@@ -30,14 +30,15 @@ class EpubProcessPersistenceTest {
                 assertTrue(original.delete())
                 val session = (sessions().open(book.id) as OpenResult.Opened).session
                 val second = session.content.sentences.filter { it.text == "A mesma frase." }[1]
-                assertTrue(sessions().checkpoint(session, second.point()))
+                val point = second.point().copy(mediaId = "canonical-alex-fixture", mediaOffsetMs = 1730)
+                assertTrue(sessions().checkpoint(session, point))
             }
             if (phase == "both") { database.close(); database = CatalogDatabase.open(context, name) }
             if (phase != "write") {
                 val book = Catalog(RoomBookStore(database)).books().single()
                 val session = (sessions().open(book.id) as OpenResult.Opened).session
                 val repeated = session.content.sentences.filter { it.text == "A mesma frase." }
-                assertEquals(repeated[1].point(), session.point)
+                assertEquals(repeated[1].point().copy(mediaId = "canonical-alex-fixture", mediaOffsetMs = 1730), session.point)
                 assertNotEquals(repeated[0].point(), session.point)
                 assertTrue(session.file.isFile)
                 assertEquals(ReadingStatus.WANT_TO_READ, Readings(RoomReadingStore(database)).history(book.id).status)

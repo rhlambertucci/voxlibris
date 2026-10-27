@@ -42,6 +42,7 @@ import org.readium.r2.shared.util.AbsoluteUrl
 @Composable
 internal fun SilentReaderScreen(activity: ReaderActivity, model: ReaderViewModel, bookId: String) {
     val state by model.state.collectAsStateWithLifecycle()
+    val narration by model.narrationState.collectAsStateWithLifecycle()
     SideEffect {
         WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
             isAppearanceLightStatusBars = !state.night
@@ -101,6 +102,9 @@ internal fun SilentReaderScreen(activity: ReaderActivity, model: ReaderViewModel
                                                 EpubViewport.restore(nav, session.point)
                                                 restored = true
                                             }
+                                            val audible = model.narrationState.value.audible
+                                            if (audible != null && nav.currentLocator.value.href.toString().substringBefore('#') == audible.source)
+                                                EpubViewport.highlight(nav, audible, model.state.value.night)
                                         }
                                     }
                                 }
@@ -126,16 +130,34 @@ internal fun SilentReaderScreen(activity: ReaderActivity, model: ReaderViewModel
                             }
                             activity.supportFragmentManager.registerFragmentLifecycleCallbacks(callbacks, true)
                             val input = object : InputListener {
-                                override fun onTap(event: TapEvent): Boolean { model.navigationEnabled = true; return false }
-                                override fun onDrag(event: DragEvent): Boolean { model.navigationEnabled = true; return false }
-                                override fun onKey(event: KeyEvent): Boolean { model.navigationEnabled = true; return false }
+                                override fun onTap(event: TapEvent): Boolean { model.pauseNarration(); model.navigationEnabled = true; return false }
+                                override fun onDrag(event: DragEvent): Boolean { model.pauseNarration(); model.navigationEnabled = true; return false }
+                                override fun onKey(event: KeyEvent): Boolean { model.pauseNarration(); model.navigationEnabled = true; return false }
                             }
                             navigator.addInputListener(input)
                             onDispose {
+                                model.presentSentence = null
                                 activity.supportFragmentManager.unregisterFragmentLifecycleCallbacks(callbacks)
                                 navigator.removeInputListener(input)
                                 if (navigator.isAdded) activity.supportFragmentManager.beginTransaction().remove(navigator).commitNowAllowingStateLoss()
                             }
+                        }
+                        DisposableEffect(navigator, attached) {
+                            if (attached) model.presentSentence = { point ->
+                                model.navigationEnabled = false
+                                if (navigator.currentLocator.value.href.toString().substringBefore('#') != point.source)
+                                    navigator.go(point.readiumLocator(), animated = false)
+                                var ready = false
+                                repeat(40) {
+                                    if (!ready) {
+                                        EpubViewport.prepare(navigator)
+                                        ready = EpubViewport.showSentence(navigator, point)
+                                        if (!ready) kotlinx.coroutines.delay(25)
+                                    }
+                                }
+                                check(ready) { "Não foi possível mostrar a sentença. Reabra o leitor para continuar; o ponto foi preservado." }
+                            }
+                            onDispose { model.presentSentence = null }
                         }
                         LaunchedEffect(navigator, attached, state.night, state.font) {
                             if (!attached) return@LaunchedEffect
@@ -154,8 +176,23 @@ internal fun SilentReaderScreen(activity: ReaderActivity, model: ReaderViewModel
                                 }
                             }
                         }
+                        LaunchedEffect(navigator, attached, narration.audible?.contentPoint(), state.night, state.font) {
+                            if (!attached) return@LaunchedEffect
+                            val point = narration.audible
+                            if (point != null) {
+                                model.navigationEnabled = false
+                                if (navigator.currentLocator.value.href.toString().substringBefore('#') != point.source)
+                                    navigator.go(point.readiumLocator(), animated = false)
+                                // Navigation and preference changes can replace the rendered DOM asynchronously.
+                                repeat(12) {
+                                    if (navigator.currentLocator.value.href.toString().substringBefore('#') == point.source &&
+                                        EpubViewport.highlight(navigator, point, state.night)) return@LaunchedEffect
+                                    kotlinx.coroutines.delay(50)
+                                }
+                            } else EpubViewport.clearHighlight(navigator)
+                        }
                         FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            TextButton(onClick = { chapters = true }) { Text("Capítulos") }
+                            TextButton(onClick = { model.pauseNarration(); chapters = true }) { Text("Capítulos") }
                             TextButton(onClick = { model.appearance(font = state.font - 0.1) }, enabled = state.font > 0.8,
                                 modifier = Modifier.semantics { contentDescription = "Diminuir fonte" }) { Text("A−") }
                             TextButton(onClick = { model.appearance(font = state.font + 0.1) }, enabled = state.font < 2.0,
@@ -163,21 +200,22 @@ internal fun SilentReaderScreen(activity: ReaderActivity, model: ReaderViewModel
                             TextButton(onClick = { model.appearance(night = !state.night) }) { Text(if (state.night) "Papel" else "Noturno") }
                         }
                         state.error?.let { Text(it, Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.error) }
+                        NarrationControls(narration, state.voice, model::narrate, model::pauseNarration, model::restartSentence)
                         AndroidView(factory = { context -> FragmentContainerView(context).apply { id = R.id.epub_navigator } },
                             modifier = Modifier.fillMaxWidth().weight(1f), update = {
                                 if (!navigator.isAdded) activity.supportFragmentManager.beginTransaction()
                                     .replace(R.id.epub_navigator, navigator, "silent-reader").commit()
                             })
                         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            TextButton(onClick = { model.navigationEnabled = true; navigator.goBackward() }) { Text("Anterior") }
-                            TextButton(onClick = { model.navigationEnabled = true; navigator.goForward() }) { Text("Próxima") }
+                            TextButton(onClick = { model.pauseNarration(); model.navigationEnabled = true; navigator.goBackward() }) { Text("Anterior") }
+                            TextButton(onClick = { model.pauseNarration(); model.navigationEnabled = true; navigator.goForward() }) { Text("Próxima") }
                         }
                         if (chapters) AlertDialog(onDismissRequest = { chapters = false }, title = { Text("Capítulos e partes do livro") },
                             text = { Column(Modifier.verticalScroll(rememberScrollState())) {
                                 fun flatten(links: List<Link>): List<Link> = links.flatMap { listOf(it) + flatten(it.children) }
                                 val entries = (flatten(publication.tableOfContents) + publication.readingOrder).distinctBy { it.href }
                                 entries.forEachIndexed { index, link ->
-                                    TextButton(onClick = { model.navigationEnabled = true; navigator.go(link); chapters = false }) {
+                                    TextButton(onClick = { model.pauseNarration(); model.navigationEnabled = true; navigator.go(link); chapters = false }) {
                                         Text(link.title?.takeIf(String::isNotBlank) ?: "Parte ${index + 1}")
                                     }
                                 }

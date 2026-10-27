@@ -1,0 +1,162 @@
+package br.com.voxlibris.reader
+
+import br.com.voxlibris.voice.LocalVoice
+import java.io.File
+import java.security.MessageDigest
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/** A segment addresses one occurrence, not a text search or elapsed session time. */
+data class AudioSegment(val documentHash: String, val sentence: ReadingSentence, val voice: LocalVoice,
+    val configuration: String) {
+    val id: String get() {
+        val fields = listOf(documentHash, sentence.source, sentence.block.toString(), sentence.sentence.toString(),
+            sentence.selector, sentence.start.toString(), sentence.end.toString(), sentence.text, voice.name, configuration)
+        val bytes = fields.joinToString("") { "${it.length}:$it" }.toByteArray(Charsets.UTF_8)
+        return MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    }
+}
+
+interface SentenceSpeech {
+    /** Includes engine, resources, normalization, encoding and canonical synthesis speed. */
+    val configuration: String
+    suspend fun audio(segment: AudioSegment): File
+    suspend fun close()
+}
+data class PlayerPosition(val offsetMs: Long, val audible: Boolean = false, val ended: Boolean = false,
+    val interrupted: Boolean = false)
+interface SentencePlayer {
+    /** Returns when playback starts, ends, fails or is interrupted; buffering is not audible. */
+    suspend fun play(file: File, offsetMs: Long, speed: Float)
+    fun position(): PlayerPosition
+    fun pause()
+    fun release()
+}
+data class NarrationState(val active: Boolean = false, val preparing: Boolean = false,
+    val audible: ReadingPoint? = null, val point: ReadingPoint? = null,
+    val speed: Float = 1.0f, val message: String? = null, val restartRequired: Boolean = false,
+    val stopping: Boolean = false)
+
+/** Reading-session use cases with replaceable synthesis/media boundaries. All offsets are media time. */
+class NarrationSessions(private val reading: ReadingSessions, private val speech: SentenceSpeech,
+    private val player: SentencePlayer, private val scope: CoroutineScope,
+    private val present: suspend (ReadingPoint) -> Unit = {}) {
+    private val mutable = MutableStateFlow(NarrationState())
+    val state = mutable.asStateFlow()
+    private val commands = Mutex()
+    private var worker: Job? = null
+    private var session: SilentSession? = null
+    private var playing: AudioSegment? = null
+
+    suspend fun play(session: SilentSession, voice: LocalVoice, speed: Float) = commands.withLock {
+        stop()
+        if (speed != 0.9f && speed != 1.0f) {
+            mutable.value = mutable.value.copy(message = "${speed}× precisa de áudio preparado. Nesta etapa, escolha o modo imediato em 0,9× ou 1,0×; a preparação ainda não está disponível.")
+            return@withLock
+        }
+        if (session.document.format != "EPUB" || !session.canNarrate(session.point)) {
+            mutable.value = mutable.value.copy(message = "A narração desta tela está disponível para EPUB. Continue pela leitura visual.")
+            return@withLock
+        }
+        this.session = session
+        mutable.value = NarrationState(active = true, preparing = true, point = session.point, speed = speed)
+        worker = scope.launch { narrate(session, voice, speed) }
+    }
+
+    suspend fun pause() = commands.withLock { stop() }
+
+    suspend fun navigate(session: SilentSession, point: ReadingPoint): Boolean = commands.withLock {
+        stop()
+        val saved = reading.checkpoint(session, point)
+        if (saved) {
+            this.session = session
+            mutable.value = mutable.value.copy(point = point, message = null, restartRequired = false)
+        }
+        saved
+    }
+
+    suspend fun leave() = commands.withLock {
+        stop()
+        speech.close()
+        player.release()
+    }
+
+    private suspend fun stop() {
+        player.pause()
+        mutable.value = mutable.value.copy(stopping = true, audible = null)
+        worker?.cancelAndJoin()
+        worker = null
+        if (playing != null) try { savePosition(player.position()) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) {
+            mutable.value = mutable.value.copy(message = "Não foi possível guardar a posição. Libere espaço e tente novamente; o ponto anterior foi preservado.")
+        }
+        playing = null
+        mutable.value = mutable.value.copy(active = false, preparing = false, audible = null, stopping = false)
+    }
+
+    private suspend fun savePosition(position: PlayerPosition) {
+        val current = session ?: return
+        val segment = playing ?: return
+        val locator = current.point.locator.takeIf { current.point.contentPoint() == segment.sentence.point() }.orEmpty()
+        val point = segment.sentence.point(locator).copy(mediaId = segment.id, mediaOffsetMs = position.offsetMs.coerceAtLeast(0))
+        check(reading.checkpoint(current, point)) { "Não foi possível guardar a posição. Libere espaço e tente novamente; o ponto anterior foi preservado." }
+        mutable.value = mutable.value.copy(point = point, audible = point.takeIf { position.audible })
+    }
+
+    private suspend fun narrate(session: SilentSession, voice: LocalVoice, speed: Float) = supervisorScope {
+        var next: Deferred<File>? = null
+        try {
+            val index = session.content.sentences.indexOfFirst { it.point() == session.point.contentPoint() }
+            check(index >= 0)
+            val segments = session.content.sentences.drop(index).map {
+                AudioSegment(session.document.sha256, it, voice, speech.configuration)
+            }
+            for ((ordinal, segment) in segments.withIndex()) {
+                val resume = if (ordinal == 0) session.point else segment.sentence.point()
+                if (resume.mediaId.isNotEmpty() && resume.mediaId != segment.id) {
+                    mutable.value = mutable.value.copy(restartRequired = true)
+                    error("A voz ou a configuração mudou. Recomece esta sentença com o novo áudio ou continue pela leitura visual. O ponto anterior foi preservado.")
+                }
+                check(reading.checkpoint(session, resume)) { "O arquivo mudou ou a posição não pôde ser guardada. Reabra o livro para continuar." }
+                mutable.value = mutable.value.copy(preparing = true, point = resume, audible = null)
+                val file = next?.await() ?: speech.audio(segment)
+                next = null
+                currentCoroutineContext().ensureActive()
+                check(reading.checkpoint(session, resume)) { "O arquivo mudou ou a posição não pôde ser guardada. Reabra o livro para continuar." }
+                present(resume)
+                currentCoroutineContext().ensureActive()
+                check(reading.checkpoint(session, resume)) { "O arquivo mudou ou a posição não pôde ser guardada. Reabra o livro para continuar." }
+                playing = segment
+                player.play(file, resume.mediaOffsetMs, speed)
+                mutable.value = mutable.value.copy(preparing = false)
+                // Only one sentence ahead. A future preparation feature owns durable book-wide audio.
+                segments.getOrNull(ordinal + 1)?.let { following -> next = async { speech.audio(following) } }
+                while (currentCoroutineContext().isActive) {
+                    val position = player.position()
+                    savePosition(position)
+                    if (position.interrupted) {
+                        mutable.value = mutable.value.copy(message = "Narração pausada pela saída de áudio ou por outra atividade. Toque Ouvir para retomar.")
+                        return@supervisorScope
+                    }
+                    if (position.ended) break
+                    delay(200)
+                }
+                playing = null
+            }
+            mutable.value = mutable.value.copy(message = "Fim do texto disponível. A situação de leitura do livro não foi alterada.")
+        } catch (cancelled: CancellationException) { throw cancelled
+        } catch (error: Exception) {
+            mutable.value = mutable.value.copy(message = error.message ?: "Não foi possível narrar. Verifique as vozes e o espaço livre e tente novamente.")
+        } catch (_: LinkageError) {
+            mutable.value = mutable.value.copy(message = "O motor de voz não abriu. Atualize o aplicativo e tente novamente.")
+        } finally {
+            player.pause()
+            next?.cancelAndJoin()
+            mutable.value = mutable.value.copy(active = false, preparing = false, audible = null)
+        }
+    }
+}

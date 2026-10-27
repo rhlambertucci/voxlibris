@@ -1,0 +1,183 @@
+{
+    "issue":  38,
+    "date":  "2026-10-27",
+    "implementationCommit":  "8dfdd73",
+    "device":  "Samsung S24 FE SM-S721B",
+    "android":  16,
+    "sdk":  36,
+    "engine":  "Sherpa-ONNX 1.12.32",
+    "model":  "Kokoro 82M v1.0",
+    "voice":  "Alex",
+    "synthesisSpeed":  1,
+    "documentAndVoiceLocal":  true,
+    "network":  {
+                    "airplaneMode":  true,
+                    "activeDefaultNetwork":  "none",
+                    "previousSettingsRestored":  true
+                },
+    "instrumentation":  {
+                            "classes":  [
+                                            "EpubNarrationUiTest",
+                                            "NarrationPersistenceTest",
+                                            "EpubPersistenceTest",
+                                            "EpubReaderUiTest"
+                                        ],
+                            "tests":  8,
+                            "failures":  0,
+                            "seconds":  27.749
+                        },
+    "processPersistence":  {
+                               "class":  "EpubProcessPersistenceTest",
+                               "separateProcesses":  true,
+                               "write":  "passed",
+                               "forceStopBetweenPhases":  true,
+                               "read":  "passed",
+                               "partialMediaOffsetMs":  1730
+                           },
+    "raw":  {
+                "device":  "SM-S721B",
+                "sdk":  36,
+                "voice":  "Alex",
+                "corpus":  "compact corpus-1.epub; filler paragraphs removed; unique ZIP comment",
+                "measurements":  [
+                                     {
+                                         "condition":  "cold-engine-local-document-and-voice",
+                                         "observedFirstAudioMs":  2869,
+                                         "limitMs":  5000,
+                                         "withinLimit":  true,
+                                         "speed":  1
+                                     },
+                                     {
+                                         "paperHighlightRects":  "1"
+                                     },
+                                     {
+                                         "condition":  "warm-engine-uncached-sentence",
+                                         "observedFirstAudioMs":  1153,
+                                         "limitMs":  3000,
+                                         "withinLimit":  true,
+                                         "speed":  1
+                                     },
+                                     {
+                                         "condition":  "warm-engine-cached-segment",
+                                         "observedFirstAudioMs":  218,
+                                         "limitMs":  1000,
+                                         "withinLimit":  true,
+                                         "speed":  1
+                                     },
+                                     {
+                                         "condition":  "unloaded-engine-cached-segment",
+                                         "observedFirstAudioMs":  368,
+                                         "limitMs":  1000,
+                                         "withinLimit":  true,
+                                         "speed":  0.9
+                                     },
+                                     {
+                                         "nightHighlightRects":  "3"
+                                     },
+                                     {
+                                         "paintedHighlightPixelsSampled":  12067
+                                     },
+                                     {
+                                         "observedSentencePoints":  [
+                                                                        "OPS/one.xhtml:2:0",
+                                                                        "OPS/one.xhtml:3:0",
+                                                                        "OPS/one.xhtml:3:1",
+                                                                        "OPS/one.xhtml:3:2",
+                                                                        "OPS/one.xhtml:4:0",
+                                                                        "OPS/two.xhtml:0:0"
+                                                                    ]
+                                     }
+                                 ],
+                "measurement":  "gesture dispatch to first observed Media3 isPlaying checkpoint; includes polling/test overhead",
+                "physicalAcceptance":  false,
+                "listeningAcceptance":  false
+            },
+    "limits":  [
+                   "Short authored compact corpus, not a representative full book or long sentence benchmark.",
+                   "Observed isPlaying/checkpoint timing includes test overhead; not an acoustic measurement.",
+                   "Cached immediate WAV segment is not durable prepared chapter/book audio.",
+                   "Human listening acceptance remains pending.",
+                   "Background playback and durable Opus preparation are separate slices."
+               ],
+    "physicalAcceptance":  false,
+    "listeningAcceptance":  false,
+    "unitTests":  {
+                      "tests":  101,
+                      "failures":  0,
+                      "errors":  0,
+                      "skipped":  0,
+                      "scope":  "full JVM suite"
+                  },
+    "lint":  {
+                 "errors":  0,
+                 "warnings":  20,
+                 "task":  ":app:lintDebug"
+             },
+    "finalApkSha256":  "83ba790c104d709bc685c54049b2f2fc823a8e7f0ad7f15f8e4523dbef81ea15",
+    "finalUiVerification":  {
+                                "reason":  "Confirmation after review correction to adapter-owned playback timeout",
+                                "tests":  1,
+                                "failures":  0,
+                                "seconds":  23.535,
+                                "offline":  true,
+                                "networkRestored":  true,
+                                "raw":  {
+                                            "device":  "SM-S721B",
+                                            "sdk":  36,
+                                            "voice":  "Alex",
+                                            "corpus":  "compact corpus-1.epub; filler paragraphs removed; unique ZIP comment",
+                                            "measurements":  [
+                                                                 {
+                                                                     "condition":  "cold-engine-local-document-and-voice",
+                                                                     "observedFirstAudioMs":  3123,
+                                                                     "limitMs":  5000,
+                                                                     "withinLimit":  true,
+                                                                     "speed":  1
+                                                                 },
+                                                                 {
+                                                                     "paperHighlightRects":  "1"
+                                                                 },
+                                                                 {
+                                                                     "condition":  "warm-engine-uncached-sentence",
+                                                                     "observedFirstAudioMs":  1063,
+                                                                     "limitMs":  3000,
+                                                                     "withinLimit":  true,
+                                                                     "speed":  1
+                                                                 },
+                                                                 {
+                                                                     "condition":  "warm-engine-cached-segment",
+                                                                     "observedFirstAudioMs":  207,
+                                                                     "limitMs":  1000,
+                                                                     "withinLimit":  true,
+                                                                     "speed":  1
+                                                                 },
+                                                                 {
+                                                                     "condition":  "unloaded-engine-cached-segment",
+                                                                     "observedFirstAudioMs":  307,
+                                                                     "limitMs":  1000,
+                                                                     "withinLimit":  true,
+                                                                     "speed":  0.9
+                                                                 },
+                                                                 {
+                                                                     "nightHighlightRects":  "3"
+                                                                 },
+                                                                 {
+                                                                     "paintedHighlightPixelsSampled":  12067
+                                                                 },
+                                                                 {
+                                                                     "observedSentencePoints":  [
+                                                                                                    "OPS/one.xhtml:2:0",
+                                                                                                    "OPS/one.xhtml:3:0",
+                                                                                                    "OPS/one.xhtml:3:1",
+                                                                                                    "OPS/one.xhtml:3:2",
+                                                                                                    "OPS/one.xhtml:4:0",
+                                                                                                    "OPS/two.xhtml:0:0"
+                                                                                                ]
+                                                                 }
+                                                             ],
+                                            "measurement":  "gesture dispatch to first observed Media3 isPlaying checkpoint; includes polling/test overhead",
+                                            "physicalAcceptance":  false,
+                                            "listeningAcceptance":  false
+                                        }
+                            }
+}

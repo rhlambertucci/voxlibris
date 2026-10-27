@@ -68,6 +68,64 @@ internal object EpubViewport {
         })()""")
     }
 
+    suspend fun clearHighlight(navigator: EpubNavigatorFragment) {
+        navigator.evaluateJavascript("""(function(){
+            if (CSS.highlights) CSS.highlights.delete('vox-sentence');
+            window.__voxAudible = null;
+            const overlay = document.getElementById('vox-sentence-overlay');
+            if (overlay) overlay.remove();
+        })()""")
+    }
+
+    suspend fun showSentence(navigator: EpubNavigatorFragment, point: ReadingPoint): Boolean =
+        navigator.evaluateJavascript("""(function(){ $rangeFunction
+            if (!decodeURIComponent(location.pathname).endsWith('/' + decodeURIComponent(${JSONObject.quote(point.source)}))) return false;
+            const range = sourceRange(${item(point)}); if (!range) return false;
+            const rect = range.getBoundingClientRect();
+            if (rect.height <= 0) return false;
+            if (rect.top < 24 || rect.bottom > innerHeight - 24) window.scrollBy(0, rect.top - 32);
+            return true;
+        })()""") == "true"
+
+    suspend fun highlight(navigator: EpubNavigatorFragment, point: ReadingPoint, night: Boolean): Boolean {
+        val background = if (night) "#6C4700" else "#FFD180"
+        val blend = if (night) "screen" else "multiply"
+        return navigator.evaluateJavascript("""(function(){ $rangeFunction
+            if (!decodeURIComponent(location.pathname).endsWith('/' + decodeURIComponent(${JSONObject.quote(point.source)}))) return false;
+            const range = sourceRange(${item(point)}); if (!range) return false;
+            // Some Android WebViews expose CSS.highlights without painting it. Empty overlays
+            // use the same source Range and leave all source text nodes/offsets untouched.
+            if (CSS.highlights) CSS.highlights.set('vox-sentence', new Highlight(range));
+            const rect = range.getBoundingClientRect();
+            if (rect.top < 24 || rect.bottom > innerHeight - 24) window.scrollBy(0, rect.top - 32);
+            window.__voxAudible = { item: ${item(point)}, color: '$background', blend: '$blend' };
+            if (!window.__voxDrawHighlight) {
+                window.__voxDrawHighlight = function() {
+                    const current = window.__voxAudible;
+                    if (!current) return;
+                    const range = sourceRange(current.item); if (!range) return;
+                    let overlay = document.getElementById('vox-sentence-overlay');
+                    if (!overlay) { overlay = document.createElement('div'); overlay.id = 'vox-sentence-overlay'; document.body.appendChild(overlay); }
+                    overlay.style.cssText = 'all:initial!important;display:block!important;position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147483646!important;mix-blend-mode:' + current.blend + '!important;';
+                    overlay.replaceChildren();
+                    const seen = new Set();
+                    for (const rect of range.getClientRects()) {
+                        const key = [rect.left,rect.top,rect.width,rect.height].map(Math.round).join(',');
+                        if (!rect.width || !rect.height || seen.has(key)) continue;
+                        seen.add(key);
+                        const mark = document.createElement('span');
+                        mark.style.cssText = 'all:initial!important;display:block!important;position:absolute!important;pointer-events:none!important;background-color:' + current.color + '!important;left:' + rect.left + 'px!important;top:' + rect.top + 'px!important;width:' + rect.width + 'px!important;height:' + rect.height + 'px!important;';
+                        overlay.appendChild(mark);
+                    }
+                };
+                window.addEventListener('scroll', window.__voxDrawHighlight, {passive:true});
+                window.addEventListener('resize', window.__voxDrawHighlight, {passive:true});
+            }
+            window.__voxDrawHighlight();
+            return true;
+        })()""") == "true"
+    }
+
     suspend fun visible(navigator: EpubNavigatorFragment, session: SilentSession, locator: Locator): ReadingPoint? {
         val source = locator.href.toString().substringBefore('#')
         val sentences = session.content.sentences.filter { it.source == source }

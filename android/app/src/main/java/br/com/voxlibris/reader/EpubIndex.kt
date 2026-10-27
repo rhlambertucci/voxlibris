@@ -125,7 +125,8 @@ class EpubIndex : EpubReader {
     private fun Element.isNote() = attr("epub:type").split(' ').any { it in setOf("footnote", "endnote", "rearnote") } ||
         attr("role") in setOf("doc-footnote", "doc-endnote")
 
-    private fun selector(element: Element): String = (element.parents().reversed() + element)
+    // Element is Iterable<Element>; adding it directly also appends its descendants.
+    private fun selector(element: Element): String = (element.parents().reversed() + listOf(element))
         .filter { it.tagName() != "#root" }.joinToString(" > ") { current ->
             "${current.tagName()}:nth-of-type(${current.previousElementSiblings().count { it.tagName() == current.tagName() } + 1})"
         }

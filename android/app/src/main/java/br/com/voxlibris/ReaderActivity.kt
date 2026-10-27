@@ -20,4 +20,8 @@ class ReaderActivity : FragmentActivity() {
         model.load(bookId)
         setContent { SilentReaderScreen(this, model, bookId) }
     }
+    override fun onStop() {
+        model.leave()
+        super.onStop()
+    }
 }

@@ -1,0 +1,36 @@
+VoxLibris local voice audition resources
+
+Sherpa-ONNX 1.12.32, Copyright Xiaomi Corporation and contributors, Apache-2.0.
+Source and build recipes (including third-party dependencies):
+https://github.com/k2-fsa/sherpa-onnx/tree/5f3dcc1dce87e8a6d16887d516bb35aaca4c23eb
+Official AAR SHA-256: 43450d480eda70de929be82711851e8e91d82ea640f7d2296c1f6526fd792cad
+
+Kokoro 82M v1.0, hexgrad and contributors, Apache-2.0.
+https://huggingface.co/hexgrad/Kokoro-82M
+ONNX conversion and shared voices:
+https://huggingface.co/csukuangfj/kokoro-multi-lang-v1_0
+The original LICENSE is also retained in the installed resource directory.
+
+eSpeak NG and its language data, GPL-3.0-or-later.
+Source revision selected by the Sherpa build recipe:
+https://github.com/csukuangfj/espeak-ng/tree/f6fed6c58b5e0998b8e68c6610125e2d07d595a7
+https://github.com/k2-fsa/sherpa-onnx/blob/5f3dcc1dce87e8a6d16887d516bb35aaca4c23eb/cmake/espeak-ng-for-piper.cmake
+This is a copyleft component. The Apache licenses of the model and wrapper do
+not remove the GPL conditions of the linked engine. A distributor must supply
+the complete corresponding source and applicable notices for the combined
+distribution. This development APK is for local evaluation, not a release.
+
+ONNX Runtime, Copyright Microsoft Corporation, MIT.
+https://github.com/microsoft/onnxruntime
+
+Apache Commons Compress 1.28.0, Commons IO and Commons Lang, Apache-2.0.
+Copyright The Apache Software Foundation.
+https://commons.apache.org/proper/commons-compress/
+This product includes software developed at The Apache Software Foundation.
+
+AndroidX Media3 1.8.0, Copyright The Android Open Source Project, Apache-2.0.
+https://github.com/androidx/media/tree/1.8.0
+
+Public samples are generated locally from a fixed demonstration text. No
+personal document is transmitted for synthesis. Each voice requires its own
+listening assessment; there is no guarantee of universal pronunciation quality.

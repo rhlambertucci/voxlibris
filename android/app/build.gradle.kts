@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -25,6 +27,9 @@ android {
 }
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 dependencies {
+    implementation("com.k2fsa.sherpa:sherpa-onnx:1.12.32@aar")
+    implementation("org.apache.commons:commons-compress:1.28.0")
+    implementation("androidx.media3:media3-exoplayer:1.8.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     // Readium 3.1.2 uses Kotlin 2.1.21, compatible with this project's Kotlin 2.2.10.
     implementation("org.readium.kotlin-toolkit:readium-shared:3.1.2")
@@ -49,3 +54,22 @@ dependencies {
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
+
+// Verify the upstream release, including native libraries, before compiling or packaging it.
+val sherpaRelease by configurations.creating
+dependencies { sherpaRelease("com.k2fsa.sherpa:sherpa-onnx:1.12.32@aar") }
+val verifySherpaRelease by tasks.registering {
+    inputs.files(sherpaRelease)
+    doLast {
+        val digest = MessageDigest.getInstance("SHA-256")
+        sherpaRelease.singleFile.inputStream().use { input ->
+            val buffer = ByteArray(65536)
+            while (true) { val count = input.read(buffer); if (count < 0) break; digest.update(buffer, 0, count) }
+        }
+        check(digest.digest().joinToString("") { "%02x".format(it) } ==
+            "43450d480eda70de929be82711851e8e91d82ea640f7d2296c1f6526fd792cad") {
+            "Sherpa-ONNX release checksum mismatch"
+        }
+    }
+}
+tasks.named("preBuild") { dependsOn(verifySherpaRelease) }

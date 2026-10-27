@@ -2,6 +2,10 @@
 
 Implementação das issues [#25](https://github.com/rhlambertucci/voxlibris/issues/25), [#26](https://github.com/rhlambertucci/voxlibris/issues/26), [#27](https://github.com/rhlambertucci/voxlibris/issues/27), [#28](https://github.com/rhlambertucci/voxlibris/issues/28), [#29](https://github.com/rhlambertucci/voxlibris/issues/29), [#30](https://github.com/rhlambertucci/voxlibris/issues/30), [#31](https://github.com/rhlambertucci/voxlibris/issues/31), [#32](https://github.com/rhlambertucci/voxlibris/issues/32), [#33](https://github.com/rhlambertucci/voxlibris/issues/33) e [#34](https://github.com/rhlambertucci/voxlibris/issues/34), subordinadas à [spec #24](https://github.com/rhlambertucci/voxlibris/issues/24). Os protótipos não são dependências deste aplicativo.
 
+## Vozes offline — #37
+
+A [#37](https://github.com/rhlambertucci/voxlibris/issues/37) acrescenta obtenção compartilhada de recursos Kokoro no celular, escolha persistente de Alex/Santa/Dora e amostras geradas/reproduzidas offline no Perfil. Contratos, integridade, dependências/licenças (incluindo eSpeak NG GPL), verificações e limites estão em [VOICES.md](VOICES.md).
+
 ## Leitura silenciosa — #35
 
 A [#35](https://github.com/rhlambertucci/voxlibris/issues/35) acrescenta importação privada de EPUB, Readium sem TTS, capítulos, notas, fonte/temas e retomada persistente no Início. Contratos, dependências, limites, testes e roteiro de aceite físico estão em [READING-EPUB.md](READING-EPUB.md). A migração v8→v9 apenas acrescenta documentos, pontos e aparência do leitor; os cadastros existentes não recebem arquivo ou sessão presumidos.
@@ -140,4 +144,4 @@ Versões fixadas para uma combinação compilada, sem exigir a versão mais rece
 - JUnit 4.13.2 (EPL-1.0), AndroidX Test runner 1.7.0/ext 1.3.0 e Compose UI Test (Apache-2.0), apenas para testes. Coroutines-test 1.10.2, apenas testes; a integração Readium da #35 resolve também o runtime em 1.10.2 pela árvore de dependências.
 - Consulta ao [OSV](https://osv.dev/) das 105 coordenadas Maven únicas identificadas na árvore `debugRuntimeClasspath`: nenhuma vulnerabilidade conhecida retornada na consulta desta execução. Isso depende da cobertura do catálogo e não é garantia de ausência de vulnerabilidades.
 
-Lint sinaliza versões mais novas de ferramentas/dependências e alvo Android mais recente; o alvo 36 é intencional para o aparelho/spec desta fatia. A integração Readium da #35 está descrita em [READING-EPUB.md](READING-EPUB.md); PDF.js e TTS ainda pertencem a fatias posteriores.
+Lint sinaliza versões mais novas de ferramentas/dependências e alvo Android mais recente; o alvo 36 é intencional para o aparelho/spec desta fatia. Readium está descrito em [READING-EPUB.md](READING-EPUB.md), PDF.js em [READING-PDF.md](READING-PDF.md) e as amostras TTS em [VOICES.md](VOICES.md). Narração dos livros pertence às próximas fatias.

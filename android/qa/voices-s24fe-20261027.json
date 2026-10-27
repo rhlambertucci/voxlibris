@@ -1,0 +1,65 @@
+{
+    "date":  "2026-10-27",
+    "issue":  37,
+    "download":  {
+                     "onDevice":  true,
+                     "installedBytes":  401239297,
+                     "verifiedFiles":  377
+                 },
+    "offlineSynthesis":  {
+                             "device":  "SM-S721B",
+                             "sdk":  36,
+                             "abis":  "arm64-v8a",
+                             "engine":  "Sherpa-ONNX 1.12.32",
+                             "model":  "Kokoro 82M v1.0",
+                             "speed":  1,
+                             "text":  "Ao abrir o livro, encontrei uma nova história. A manhã estava tranquila, e as palavras convidavam a continuar a leitura.",
+                             "samples":  [
+                                             {
+                                                 "voice":  "ALEX",
+                                                 "speaker":  43,
+                                                 "file":  "kokoro-v1.0-alex.wav",
+                                                 "bytes":  329284,
+                                                 "durationMs":  6859,
+                                                 "generationMs":  6219
+                                             },
+                                             {
+                                                 "voice":  "SANTA",
+                                                 "speaker":  44,
+                                                 "file":  "kokoro-v1.0-santa.wav",
+                                                 "bytes":  337862,
+                                                 "durationMs":  7038,
+                                                 "generationMs":  6134
+                                             },
+                                             {
+                                                 "voice":  "DORA",
+                                                 "speaker":  42,
+                                                 "file":  "kokoro-v1.0-dora.wav",
+                                                 "bytes":  321590,
+                                                 "durationMs":  6699,
+                                                 "generationMs":  5649
+                                             }
+                                         ],
+                             "physicalAcceptance":  false,
+                             "listeningAcceptance":  false
+                         },
+    "listening":  {
+                      "Alex":  "accepted-short-sample",
+                      "Santa":  "accepted-short-sample",
+                      "Dora":  "accepted-short-sample",
+                      "output":  "awaiting user detail",
+                      "scope":  "Only the supplied short samples; no universal pronunciation or prolonged-listening approval"
+                  },
+    "playback":  {
+                     "device":  "SM-S721B",
+                     "offline":  true,
+                     "uiTestsPassed":  2,
+                     "voicesPlayedToCompletion":  [
+                                                      "Alex",
+                                                      "Santa",
+                                                      "Dora"
+                                                  ],
+                     "paperAndNight":  true,
+                     "fontScale":  1.3
+                 }
+}

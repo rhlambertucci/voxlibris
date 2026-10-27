@@ -20,7 +20,7 @@ internal fun BookDocumentControls(state: CatalogState, model: CatalogViewModel) 
     }
     val enabled = !state.busy && state.membershipDraft == null && state.readingDraft == null && state.ratingDraft == null
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(if (document == null) "Sem arquivo · sem narração" else "Leitura silenciosa", style = MaterialTheme.typography.titleLarge)
+        Text(if (document == null) "Sem narração" else "Leitura silenciosa", style = MaterialTheme.typography.titleLarge)
         if (document == null) Text("O cadastro é válido sem arquivo. Adicione um EPUB para ler offline neste aparelho.")
         else {
             Text(document.name)

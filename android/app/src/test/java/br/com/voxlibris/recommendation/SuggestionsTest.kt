@@ -13,6 +13,15 @@ class SuggestionsTest {
     private val libraries = Libraries(collections)
     private val suggestions = Suggestions(store, catalog, libraries)
 
+    @Test fun deletingListPreservesLaterCatalogCorrectionsToIncorporatedBook() = runTest {
+        store.putList(sampleList())
+        val book = (suggestions.incorporate("item", suggestions.registration("item")!!) as SaveResult.Saved).book
+        val corrected = "https://openlibrary.org/books/OL2M"
+        val edited = (catalog.save(book.metadata.copy(bibliographicSource = corrected), book.id) as SaveResult.Saved).book
+        assertEquals(SuggestionResult.Changed, suggestions.deleteList("list", true))
+        assertEquals(edited, catalog.book(edited.id))
+    }
+
     @Test fun decisionsControlNewDiscoveryWithoutBlockingOtherWorksByTheAuthor() = runTest {
         store.putList(sampleList())
         val provider = object : RecommendationGenerationProvider {

@@ -89,6 +89,9 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
     val conversationState by conversationModel.state.collectAsStateWithLifecycle()
     val recommendationState by recommendationModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.requestContext) { recommendationModel.contextChanged(state.requestContext) }
+    LaunchedEffect(state.page, state.draft) {
+        if (state.page == "Descobrir" && state.draft == null) recommendationModel.reload()
+    }
     val view = LocalView.current
     SideEffect {
         (view.context as? Activity)?.window?.let { window ->
@@ -165,7 +168,8 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
                             else -> when (state.page) {
                                 "Início" -> Home(state.books.size, onCatalog = { model.navigate("Acervo") }, onAdd = { model.edit() })
                                 "Acervo" -> CatalogList(state, model)
-                                "Descobrir" -> RecommendationScreen(state, recommendationState, recommendationModel) {
+                                "Descobrir" -> RecommendationScreen(state, recommendationState, recommendationModel,
+                                    onWantToRead = model::wantToRead, onOpenBook = model::open) {
                                     model.editContext(ContextScope.Request)
                                 }
                                 "Perfil" -> ProfileScreen(state, model, conversationModel::open) { AccessControls(accessModel, openAccessUrl) }
@@ -361,6 +365,16 @@ private fun BookForm(state: CatalogState, model: CatalogViewModel) {
         DraftField("Editora (opcional)", draft.publisher, state.busy) { model.change(draft.copy(publisher = it)) }
         DraftField("Ano (opcional)", draft.year, state.busy, keyboard = KeyboardType.Number) { model.change(draft.copy(year = it)) }
         DraftField("ISBN (opcional)", draft.isbn, state.busy) { model.change(draft.copy(isbn = it)) }
+        if (state.suggestionId != null) {
+            Text("Quero ler · escolher bibliotecas", style = MaterialTheme.typography.titleLarge)
+            Text("Salvar incorpora a sugestão ao acervo como Quero ler e preserva a origem. Não atribui nota nem altera seu perfil.")
+            if (state.libraries.isEmpty()) Text("Nenhuma biblioteca criada. Você poderá organizar o livro depois no Acervo.")
+            state.libraries.forEach { library ->
+                FilterChip(selected = library.id in state.suggestionLibraries,
+                    onClick = { model.toggleSuggestionLibrary(library.id) }, enabled = !state.busy,
+                    label = { Text(library.name) })
+            }
+        }
         Button(onClick = { model.save() }, enabled = !state.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             if (state.busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             else Text("Salvar livro")

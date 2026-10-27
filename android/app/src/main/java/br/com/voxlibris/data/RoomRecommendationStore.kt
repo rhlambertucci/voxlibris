@@ -38,7 +38,7 @@ data class RecommendationItemRow(
     val ordinal: Long,
 )
 
-/** Reserved for #34; #33 only reads blocked works to keep them out of every new list. */
+/** Blocks survive deletion of the list that originated them. */
 @Entity(tableName = "blocked_works")
 data class BlockedWorkRow(
     @PrimaryKey val workKey: String,
@@ -58,10 +58,13 @@ interface RecommendationDao {
     @Insert suspend fun putItems(rows: List<RecommendationItemRow>)
     @Query("SELECT * FROM blocked_works ORDER BY blockedAt, workKey") suspend fun blocked(): List<BlockedWorkRow>
     @Query("SELECT costLimitUsd FROM generation_settings WHERE id = 1") suspend fun costLimit(): String?
+    @Query("DELETE FROM recommendation_lists WHERE id = :id") suspend fun deleteList(id: String)
+    @Upsert suspend fun putBlock(row: BlockedWorkRow)
+    @Query("DELETE FROM blocked_works WHERE workKey = :workKey") suspend fun removeBlock(workKey: String)
 }
 
 /** Lists, evidence, origins and blocked works remain consultable offline. */
-class RoomRecommendationStore(private val database: CatalogDatabase) : RecommendationStore {
+class RoomRecommendationStore(private val database: CatalogDatabase) : SuggestionStore {
     private val dao = database.recommendationDao()
 
     override suspend fun workspace(): RecommendationWorkspace = database.withTransaction {
@@ -90,6 +93,11 @@ class RoomRecommendationStore(private val database: CatalogDatabase) : Recommend
     }
 
     override suspend fun <T> transaction(block: suspend () -> T): T = database.withTransaction { block() }
+
+    override suspend fun deleteList(id: String) = dao.deleteList(id)
+    override suspend fun putBlock(work: BlockedWork) = dao.putBlock(
+        BlockedWorkRow(work.workKey, work.title, work.author, work.blockedAt))
+    override suspend fun removeBlock(workKey: String) = dao.removeBlock(workKey)
 
     private fun encode(evidence: List<BibliographicEvidence>): String = JSONArray().also { array ->
         evidence.forEach { array.put(JSONObject().put("sourceName", it.sourceName).put("source", it.source)

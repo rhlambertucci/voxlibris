@@ -8,7 +8,7 @@ import br.com.voxlibris.reader.PlayerPosition
 import br.com.voxlibris.reader.SentencePlayer
 import java.io.File
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Main-thread Media3 adapter. currentPosition is already media time at every playback speed. */
 class Media3SentencePlayer(private val context: Context) : SentencePlayer {
@@ -53,7 +53,9 @@ class Media3SentencePlayer(private val context: Context) : SentencePlayer {
         audio.setPlaybackSpeed(speed)
         audio.prepare()
         audio.play()
-        withTimeout(10000) { started.await() }
+        check(withTimeoutOrNull(10000) { started.await(); true } == true) {
+            "A reprodução demorou demais para iniciar. Confira a saída de áudio e toque Ouvir para tentar novamente. O ponto foi preservado."
+        }
     }
     override fun position(): PlayerPosition {
         failure?.let { throw IllegalStateException("Não foi possível reproduzir. Confira a saída de áudio e tente Ouvir novamente.", it) }

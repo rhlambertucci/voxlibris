@@ -1,0 +1,23 @@
+package br.com.voxlibris
+
+import android.os.Bundle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.fragment.app.FragmentActivity
+import br.com.voxlibris.ui.ReaderViewModel
+import br.com.voxlibris.ui.SilentReaderScreen
+
+class ReaderActivity : FragmentActivity() {
+    private val model: ReaderViewModel by viewModels()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // The publication opens asynchronously. Restore the session explicitly from Room instead
+        // of letting FragmentActivity recreate Readium fragments without their Publication.
+        super.onCreate(null)
+        enableEdgeToEdge()
+        val bookId = intent.getStringExtra("bookId")
+        if (bookId == null) { finish(); return }
+        model.load(bookId)
+        setContent { SilentReaderScreen(this, model, bookId) }
+    }
+}

@@ -11,6 +11,9 @@ import br.com.voxlibris.profile.*
 import br.com.voxlibris.recommendation.Recommendations
 import br.com.voxlibris.recommendation.Suggestions
 import br.com.voxlibris.recommendation.CatalogChoices
+import br.com.voxlibris.reader.*
+import android.provider.OpenableColumns
+import java.io.File
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -52,6 +55,7 @@ data class CatalogState(
     val requestContext: String = "",
     val libraryContext: String = "",
     val restartProfile: Boolean = false,
+    val documents: List<BookDocument> = emptyList(),
 )
 
 data class ContextDraft(val scope: ContextScope, val text: String)
@@ -66,6 +70,8 @@ class CatalogViewModel @JvmOverloads constructor(
     private val readings = Readings(RoomReadingStore(database))
     private val ratings = Ratings(RoomRatingStore(database))
     private val profiles = Profiles(RoomProfileStore(database))
+    private val sessions = ReadingSessions(RoomSessionStore(database),
+        PrivateDocuments(File(application.filesDir, "documents")), ReadiumPublications(application))
     internal fun profileConversations() = ProfileConversations(RoomConversationStore(database),
         SiwcProfileProvider(AndroidCredentialStore(getApplication())), onlineGenerations)
     internal fun recommendations() = Recommendations(RoomRecommendationStore(database),
@@ -112,10 +118,41 @@ class CatalogViewModel @JvmOverloads constructor(
         val profile = profiles.current()
         val requestContext = profiles.context(ContextScope.Request)
         val libraryContext = collectionId?.let { profiles.context(ContextScope.Library(it)) }.orEmpty()
+        val documents = sessions.documents()
         mutable.update { it.copy(books = books, libraries = collections, collectionId = collectionId,
             collectionBooks = collectionBooks, bookLibraries = bookLibraries, readingHistory = readingHistory,
             rating = rating, night = night, loading = false, loadError = null,
-            profile = profile, requestContext = requestContext, libraryContext = libraryContext) }
+            profile = profile, requestContext = requestContext, libraryContext = libraryContext, documents = documents) }
+    }
+
+    fun refreshDocuments() {
+        viewModelScope.launch {
+            try { val documents = sessions.documents(); mutable.update { it.copy(documents = documents) } }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { mutable.update { it.copy(error = "Não foi possível consultar os arquivos. Abra o acervo novamente.") } }
+        }
+    }
+
+    fun importDocument(uri: Uri) {
+        val book = state.value.selected ?: return
+        if (state.value.busy) return
+        mutable.update { it.copy(busy = true, error = null) }
+        viewModelScope.launch {
+            val resolver = getApplication<Application>().contentResolver
+            val result = try {
+                val name = withContext(Dispatchers.IO) {
+                    resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                        if (it.moveToFirst()) it.getString(0) else null
+                    } ?: "Livro.epub"
+                }
+                sessions.import(book.id, name) { resolver.openInputStream(uri) ?: error("Arquivo indisponível") }
+            } catch (cancelled: CancellationException) { throw cancelled
+            } catch (_: Exception) { ImportResult.Failed }
+            if (result is ImportResult.Imported) {
+                refreshDocuments()
+                mutable.update { it.copy(busy = false) }
+            } else mutable.update { it.copy(busy = false, error = "Não foi possível importar o EPUB. Confira o espaço e escolha um EPUB válido, sem DRM ou conteúdo ativo/remoto. O arquivo e os dados anteriores foram preservados.") }
+        }
     }
 
     fun editProfile() {

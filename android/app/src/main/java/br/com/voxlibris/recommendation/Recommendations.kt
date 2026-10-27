@@ -19,7 +19,7 @@ enum class RecommendationFocus { BALANCED, CLOSER, MORE_VARIETY }
 /** Three suggestions stay close to the profile; two widen the repertoire. */
 enum class RecommendationCategory { CLOSE, EXPAND }
 
-/** Only pending suggestions block a repeat; dismissed ones stay recoverable for a later decision. */
+/** Pending suggestions block a repeat; dismissed ones stay recoverable; incorporated items are no longer actionable. */
 enum class RecommendationState { PENDING, DISMISSED, INCORPORATED }
 
 /** A hint authored by the model. It never proves the language of an available edition. */

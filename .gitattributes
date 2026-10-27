@@ -4,3 +4,7 @@
 gradlew text eol=lf
 *.sh text eol=lf
 *.bat text eol=crlf
+
+# PDF cross-reference offsets and verified vendor hashes require byte-preserving checkouts.
+android/app/src/androidTest/assets/pdf/*.pdf binary
+android/app/src/main/assets/pdfjs/** -text

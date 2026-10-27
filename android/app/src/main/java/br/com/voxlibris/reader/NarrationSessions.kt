@@ -31,6 +31,8 @@ data class PlayerPosition(val offsetMs: Long, val audible: Boolean = false, val 
 interface SentencePlayer {
     /** Returns when playback starts, ends, fails or is interrupted; buffering is not audible. */
     suspend fun play(file: File, offsetMs: Long, speed: Float)
+    suspend fun playPrepared(clip: AudioClip, offsetMs: Long, speed: Float) { error("Player sem suporte ao áudio preparado") }
+    fun adjustSpeed(speed: Float) { error("Player sem ajuste de velocidade") }
     fun position(): PlayerPosition
     fun pause()
     fun release()
@@ -38,11 +40,12 @@ interface SentencePlayer {
 data class NarrationState(val active: Boolean = false, val preparing: Boolean = false,
     val audible: ReadingPoint? = null, val point: ReadingPoint? = null,
     val speed: Float = 1.0f, val message: String? = null, val restartRequired: Boolean = false,
-    val stopping: Boolean = false)
+    val stopping: Boolean = false, val prepared: Boolean = false)
 
 /** Reading-session use cases with replaceable synthesis/media boundaries. All offsets are media time. */
 class NarrationSessions(private val reading: ReadingSessions, private val speech: SentenceSpeech,
     private val player: SentencePlayer, private val scope: CoroutineScope,
+    private val preparedAudio: PreparedAudioSessions? = null,
     private val present: suspend (ReadingPoint) -> Unit = {}) {
     private val mutable = MutableStateFlow(NarrationState())
     val state = mutable.asStateFlow()
@@ -51,10 +54,31 @@ class NarrationSessions(private val reading: ReadingSessions, private val speech
     private var session: SilentSession? = null
     private var playing: AudioSegment? = null
 
-    suspend fun play(session: SilentSession, voice: LocalVoice, speed: Float) = commands.withLock {
+    suspend fun play(session: SilentSession, voice: LocalVoice, speed: Float) = start(session, voice, speed, false)
+
+    suspend fun playPrepared(session: SilentSession, voice: LocalVoice, speed: Float? = null) =
+        start(session, voice, speed ?: preparedAudio?.preference() ?: 1.15f, true)
+
+    suspend fun changeSpeed(speed: Float) = commands.withLock {
+        require(speed in PreparedAudioSessions.supportedSpeeds)
+        check(mutable.value.prepared && mutable.value.active)
+        player.adjustSpeed(speed)
+        mutable.value = mutable.value.copy(speed = speed)
+        rememberSpeed(speed)
+    }
+
+    private suspend fun rememberSpeed(speed: Float) {
+        try { preparedAudio?.preference(speed) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) {
+            mutable.value = mutable.value.copy(message = "A velocidade foi ajustada, mas a preferência não pôde ser guardada. Libere espaço e escolha a velocidade novamente. O ponto anterior foi preservado.")
+        }
+    }
+
+    private suspend fun start(session: SilentSession, voice: LocalVoice, speed: Float, prepared: Boolean) = commands.withLock {
         stop()
-        if (speed != 0.9f && speed != 1.0f) {
-            mutable.value = mutable.value.copy(message = "${speed}× precisa de áudio preparado. Nesta etapa, escolha o modo imediato em 0,9× ou 1,0×; a preparação ainda não está disponível.")
+        if ((!prepared && speed != 0.9f && speed != 1.0f) || speed !in PreparedAudioSessions.supportedSpeeds) {
+            mutable.value = mutable.value.copy(message = "${speed}× precisa de áudio preparado. Prepare áudio ou escolha o modo imediato em 0,9× ou 1,0×.")
             return@withLock
         }
         if (session.document.format != "EPUB" || !session.canNarrate(session.point)) {
@@ -62,8 +86,8 @@ class NarrationSessions(private val reading: ReadingSessions, private val speech
             return@withLock
         }
         this.session = session
-        mutable.value = NarrationState(active = true, preparing = true, point = session.point, speed = speed)
-        worker = scope.launch { narrate(session, voice, speed) }
+        mutable.value = NarrationState(active = true, preparing = true, point = session.point, speed = speed, prepared = prepared)
+        worker = scope.launch { narrate(session, voice, prepared) }
     }
 
     suspend fun pause() = commands.withLock { stop() }
@@ -107,13 +131,17 @@ class NarrationSessions(private val reading: ReadingSessions, private val speech
         mutable.value = mutable.value.copy(point = point, audible = point.takeIf { position.audible })
     }
 
-    private suspend fun narrate(session: SilentSession, voice: LocalVoice, speed: Float) = supervisorScope {
+    private suspend fun narrate(session: SilentSession, voice: LocalVoice, prepared: Boolean) = supervisorScope {
         var next: Deferred<File>? = null
         try {
+            if (prepared) {
+                check(preparedAudio != null) { "Prepare áudio antes de ouvir nesta velocidade. Ou escolha o modo imediato em 0,9× ou 1,0×." }
+                speech.close()
+            }
             val index = session.content.sentences.indexOfFirst { it.point() == session.point.contentPoint() }
             check(index >= 0)
             val segments = session.content.sentences.drop(index).map {
-                AudioSegment(session.document.sha256, it, voice, speech.configuration)
+                AudioSegment(session.document.sha256, it, voice, if (prepared) preparedAudio!!.configuration else speech.configuration)
             }
             for ((ordinal, segment) in segments.withIndex()) {
                 val resume = if (ordinal == 0) session.point else segment.sentence.point()
@@ -123,7 +151,10 @@ class NarrationSessions(private val reading: ReadingSessions, private val speech
                 }
                 check(reading.checkpoint(session, resume)) { "O arquivo mudou ou a posição não pôde ser guardada. Reabra o livro para continuar." }
                 mutable.value = mutable.value.copy(preparing = true, point = resume, audible = null)
-                val file = next?.await() ?: speech.audio(segment)
+                val clip = if (prepared) preparedAudio!!.audio(session, segment.sentence, voice)
+                    ?: error("Falta áudio preparado neste ponto. Prepare mais minutos, capítulo ou livro, ou escolha o modo imediato em 0,9× ou 1,0×. A velocidade pedida não foi alterada.")
+                    else null
+                val file = if (prepared) null else next?.await() ?: speech.audio(segment)
                 next = null
                 currentCoroutineContext().ensureActive()
                 check(reading.checkpoint(session, resume)) { "O arquivo mudou ou a posição não pôde ser guardada. Reabra o livro para continuar." }
@@ -131,10 +162,11 @@ class NarrationSessions(private val reading: ReadingSessions, private val speech
                 currentCoroutineContext().ensureActive()
                 check(reading.checkpoint(session, resume)) { "O arquivo mudou ou a posição não pôde ser guardada. Reabra o livro para continuar." }
                 playing = segment
-                player.play(file, resume.mediaOffsetMs, speed)
+                if (clip != null) player.playPrepared(clip, resume.mediaOffsetMs, mutable.value.speed)
+                else player.play(file!!, resume.mediaOffsetMs, mutable.value.speed)
+                if (prepared && ordinal == 0) rememberSpeed(mutable.value.speed)
                 mutable.value = mutable.value.copy(preparing = false)
-                // Only one sentence ahead. A future preparation feature owns durable book-wide audio.
-                segments.getOrNull(ordinal + 1)?.let { following -> next = async { speech.audio(following) } }
+                if (!prepared) segments.getOrNull(ordinal + 1)?.let { following -> next = async { speech.audio(following) } }
                 while (currentCoroutineContext().isActive) {
                     val position = player.position()
                     savePosition(position)

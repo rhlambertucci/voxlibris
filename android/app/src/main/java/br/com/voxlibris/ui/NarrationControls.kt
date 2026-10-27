@@ -10,27 +10,32 @@ import br.com.voxlibris.voice.LocalVoice
 
 @Composable
 internal fun NarrationControls(state: NarrationState, voice: LocalVoice,
-    play: (Float) -> Unit, pause: () -> Unit, restart: () -> Unit) {
+    play: (Float) -> Unit, pause: () -> Unit, restart: () -> Unit, prepared: (Float?) -> Unit) {
     var speeds by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = { if (state.active) pause() else play(state.speed) }, enabled = !state.stopping) {
+            Button(onClick = { if (state.active) pause() else if (state.prepared) prepared(state.speed) else play(state.speed) }, enabled = !state.stopping) {
                 Text(if (state.stopping) "Parando…" else if (state.preparing) "Cancelar início" else if (state.active) "Pausar" else "Ouvir EPUB")
             }
             Box {
                 TextButton(onClick = { speeds = true }, enabled = !state.stopping) {
-                    Text("${voice.label} · ${if (state.speed == 0.9f) "0,9" else "1,0"}×")
+                    Text("${voice.label} · ${state.speed.toString().replace('.', ',')}×")
                 }
                 DropdownMenu(expanded = speeds, onDismissRequest = { speeds = false }) {
-                    listOf(0.9f to "0,9× · imediato", 1.0f to "1,0× · imediato",
-                        1.15f to "1,15× · requer preparo", 1.5f to "1,5× · requer preparo",
-                        2.0f to "2,0× · requer preparo").forEach { (speed, label) ->
-                        DropdownMenuItem(text = { Text(label) }, onClick = { speeds = false; play(speed) })
+                    val lowSpeedMode = if (state.prepared && state.active) "preparado" else "imediato"
+                    listOf(0.9f to "0,9× · $lowSpeedMode", 1.0f to "1,0× · $lowSpeedMode",
+                        1.15f to "1,15× · preparado", 1.5f to "1,5× · preparado",
+                        2.0f to "2,0× · preparado").forEach { (speed, label) ->
+                        DropdownMenuItem(text = { Text(label) }, onClick = {
+                            speeds = false
+                            if (state.prepared && state.active || speed > 1.0f) prepared(speed) else play(speed)
+                        })
                     }
                 }
             }
         }
-        if (state.preparing) Text("Gerando áudio neste aparelho…", style = MaterialTheme.typography.bodySmall)
+        if (state.preparing) Text(if (state.prepared) "Abrindo áudio preparado…" else "Gerando áudio neste aparelho…", style = MaterialTheme.typography.bodySmall)
+        if (state.prepared) Text("Áudio preparado · velocidade aplicada na reprodução", style = MaterialTheme.typography.bodySmall)
         if (!state.active && state.point != null) Text("Leitura visual · ponto de áudio preservado", style = MaterialTheme.typography.bodySmall)
         state.message?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 4.dp)) }
         if (state.restartRequired) TextButton(onClick = restart) { Text("Recomeçar esta sentença") }

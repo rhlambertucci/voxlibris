@@ -123,7 +123,7 @@ internal fun OwnCatalogChoices(catalog: CatalogState, state: RecommendationState
     }
     FilterChip(selected = state.includeRereads, onClick = { model.rereads(!state.includeRereads) }, enabled = !state.managing,
         label = { Text("Incluir releituras") })
-    Text("Leituras concluídas ou abandonadas ficam fora até você incluir releituras. Obras bloqueadas também ficam fora.",
+    Text("Leituras concluídas ou abandonadas ficam fora até você incluir releituras. Bloqueios valem só para novas descobertas e não removem livros já cadastrados.",
         style = MaterialTheme.typography.bodySmall)
     Button(onClick = model::chooseCatalog, enabled = !state.managing && !catalog.loading) { Text("Consultar meu acervo") }
     state.choices?.let { choices ->

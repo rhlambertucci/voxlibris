@@ -31,7 +31,7 @@ class Suggestions(private val store: SuggestionStore, private val catalog: Catal
     suspend fun registration(id: String): BookDraft? {
         val workspace = current()
         val item = workspace.lists.flatMap { it.items }.firstOrNull { it.id == id } ?: return null
-        if (item.state == RecommendationState.INCORPORATED || workspace.blocked.any { it.workKey == item.workKey }) return null
+        if (workspace.unavailable(item)) return null
         return BookDraft(title = item.title, author = item.author, synopsis = item.synopsis)
     }
 
@@ -43,8 +43,7 @@ class Suggestions(private val store: SuggestionStore, private val catalog: Catal
             val list = workspace.lists.firstOrNull { list -> list.items.any { it.id == id } }
                 ?: return@transaction SaveResult.Missing
             val item = list.items.first { it.id == id }
-            if (item.state == RecommendationState.INCORPORATED || workspace.blocked.any { it.workKey == item.workKey })
-                return@transaction SaveResult.Missing
+            if (workspace.unavailable(item)) return@transaction SaveResult.Missing
             if (!libraries.collections().map { it.id }.containsAll(libraryIds)) return@transaction SaveResult.Missing
             val origin = buildString {
                 append("Sugestão da lista ${list.id}, criada em ${list.createdAt}\n")
@@ -86,11 +85,11 @@ class Suggestions(private val store: SuggestionStore, private val catalog: Catal
     }
 
     private suspend fun changeState(id: String, state: RecommendationState): SuggestionResult = mutate {
-        val list = current().lists.firstOrNull { list -> list.items.any { it.id == id } }
+        val workspace = current()
+        val list = workspace.lists.firstOrNull { list -> list.items.any { it.id == id } }
             ?: return@mutate SuggestionResult.Missing
         val item = list.items.first { it.id == id }
-        if (item.state == RecommendationState.INCORPORATED || current().blocked.any { it.workKey == item.workKey })
-            return@mutate SuggestionResult.Unavailable
+        if (workspace.unavailable(item)) return@mutate SuggestionResult.Unavailable
         store.putList(list.copy(items = list.items.map { if (it.id == id) it.copy(state = state) else it }))
         SuggestionResult.Changed
     }
@@ -100,3 +99,7 @@ class Suggestions(private val store: SuggestionStore, private val catalog: Catal
     } catch (cancelled: CancellationException) { throw cancelled
     } catch (_: Exception) { SuggestionResult.Failed }
 }
+
+/** An incorporated suggestion is already in the catalog, and a blocked work accepts no new decision. */
+private fun RecommendationWorkspace.unavailable(item: ConfirmedRecommendation): Boolean =
+    item.state == RecommendationState.INCORPORATED || blocked.any { it.workKey == item.workKey }

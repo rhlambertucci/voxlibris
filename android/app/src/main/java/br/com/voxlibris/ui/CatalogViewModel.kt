@@ -56,6 +56,9 @@ data class CatalogState(
     val libraryContext: String = "",
     val restartProfile: Boolean = false,
     val documents: List<BookDocument> = emptyList(),
+    val storageInventory: StorageInventory? = null,
+    val storageMessage: String? = null,
+    val removal: Removal? = null,
 )
 
 data class ContextDraft(val scope: ContextScope, val text: String)
@@ -64,14 +67,16 @@ class CatalogViewModel @JvmOverloads constructor(
     application: Application,
     private val database: CatalogDatabase = CatalogDatabase.open(application),
     private val bibliographicProvider: BibliographicProvider = OpenLibraryProvider(),
+    private val storageRoot: File = application.filesDir,
 ) : AndroidViewModel(application) {
     private val catalog = Catalog(RoomBookStore(database))
     private val libraries = Libraries(RoomLibraryStore(database))
     private val readings = Readings(RoomReadingStore(database))
     private val ratings = Ratings(RoomRatingStore(database))
     private val profiles = Profiles(RoomProfileStore(database))
+    private val storage = StorageManagement(RoomStorageStore(database, storageRoot, application.cacheDir))
     private val sessions = ReadingSessions(RoomSessionStore(database),
-        PrivateDocuments(File(application.filesDir, "documents")),
+        PrivateDocuments(File(storageRoot, "documents")),
         BookFileReader(ReadiumPublications(application), PdfIndex(AndroidPdfExtractor(application))))
     internal fun profileConversations() = ProfileConversations(RoomConversationStore(database),
         SiwcProfileProvider(AndroidCredentialStore(getApplication())), onlineGenerations)
@@ -93,6 +98,66 @@ class CatalogViewModel @JvmOverloads constructor(
     companion object { private val onlineGenerations = GenerationPolicy() }
 
     init { reload() }
+
+    fun openStorage() {
+        navigate("Armazenamento")
+        refreshStorage()
+    }
+
+    fun refreshStorage() {
+        if (state.value.busy) return
+        viewModelScope.launch {
+            try { val inventory = storage.inventory(); mutable.update { it.copy(storageInventory = inventory) } }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { mutable.update { it.copy(error = "Não foi possível medir o armazenamento. Toque em Atualizar espaço para tentar novamente.") } }
+        }
+    }
+
+    fun confirmRemoval(removal: Removal?) {
+        if (!state.value.busy && state.value.selected != null)
+            mutable.update { it.copy(removal = removal, error = null, storageMessage = null) }
+    }
+
+    fun removeSelected() {
+        val current = state.value
+        val book = current.selected ?: return
+        val removal = current.removal ?: return
+        storageMutation(removal) { storage.remove(book.id, removal, confirmed = true) }
+    }
+
+    fun retryStorageCleanup() = storageMutation(null) { storage.retryCleanup() }
+
+    private fun storageMutation(removal: Removal?, action: suspend () -> RemovalResult) {
+        if (state.value.busy || state.value.loading) return
+        mutable.update { it.copy(busy = true, error = null, storageMessage = null) }
+        viewModelScope.launch {
+            when (val result = action()) {
+                is RemovalResult.Removed -> {
+                    mutable.update { it.copy(removal = null,
+                        selected = if (removal == Removal.BOOK) null else it.selected,
+                        storageMessage = if (result.cleanupPending)
+                            "Alteração salva. Alguns arquivos ainda ocupam espaço. Abra Armazenamento e toque em Tentar concluir limpeza."
+                        else when (removal) {
+                            Removal.AUDIO -> "Áudio preparado removido. Documento, cadastro, avaliação, histórico e ponto preservados. Você pode preparar o áudio novamente."
+                            Removal.DOCUMENT -> "Arquivo removido. Livro, avaliação, histórico, ponto e áudio preparado preservados. Adicione o arquivo novamente para ler."
+                            Removal.BOOK -> "Livro excluído deste aparelho. Perfil preservado. Backups e dados no provedor não foram apagados."
+                            null -> "Limpeza concluída."
+                        }) }
+                    try { refresh() }
+                    catch (cancelled: CancellationException) { throw cancelled }
+                    catch (_: Exception) { mutable.update { it.copy(loadError = "Alteração salva. Toque em Tentar abrir acervo novamente para atualizar a tela.") } }
+                }
+                RemovalResult.Busy -> mutable.update { it.copy(removal = null,
+                    error = "Há uma leitura, importação ou preparo em uso. Feche o leitor e aguarde a operação terminar antes de remover dados.") }
+                RemovalResult.MissingBook -> mutable.update { it.copy(removal = null, error = "Livro indisponível. Abra o acervo novamente.") }
+                RemovalResult.ConfirmationRequired -> mutable.update { it.copy(error = "Confirme as perdas para excluir o livro.") }
+                RemovalResult.Failed -> mutable.update { it.copy(removal = null,
+                    error = "Não foi possível remover os dados. Confira o espaço e tente novamente. Os registros e arquivos anteriores foram preservados.") }
+            }
+            mutable.update { it.copy(busy = false) }
+            refreshStorage()
+        }
+    }
 
     fun reload() {
         mutable.update { it.copy(loading = true, loadError = null, error = null) }
@@ -273,12 +338,12 @@ class CatalogViewModel @JvmOverloads constructor(
 
     fun navigate(page: String) {
         if (state.value.busy || state.value.loading || state.value.profileDraft != null || state.value.contextDraft != null) return
-        mutable.update { it.copy(page = page, selected = null, error = null, libraryDraft = null, membershipDraft = null, readingDraft = null, ratingDraft = null) }
+        mutable.update { it.copy(page = page, selected = null, error = null, removal = null, storageMessage = null, libraryDraft = null, membershipDraft = null, readingDraft = null, ratingDraft = null) }
     }
     fun open(book: Book) {
         if (state.value.busy || state.value.loading) return
         mutable.update { it.copy(selected = book, bookLibraries = emptyList(), readingHistory = ReadingHistory(), readingDraft = null,
-            rating = Rating(), ratingDraft = null, error = null, libraryDraft = null) }
+            rating = Rating(), ratingDraft = null, error = null, libraryDraft = null, storageMessage = null) }
         reload()
     }
     fun edit(book: Book? = null) {

@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.withTransaction
 import br.com.voxlibris.data.*
+import br.com.voxlibris.catalog.StorageAccess
 import br.com.voxlibris.reader.*
 import br.com.voxlibris.voice.LocalVoice
 import java.io.File
@@ -62,6 +63,7 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
         mutable.update { it.copy(loading = true, review = false, error = null) }
         viewModelScope.launch {
             try {
+                StorageAccess.gate.withLock { StorageAccess.readerOpened(this@ReaderViewModel) }
                 val book = database.catalogDao().book(bookId) ?: error("Missing book")
                 val night = database.catalogDao().settings()?.night ?: false
                 val font = database.sessionDao().appearance()?.fontScale ?: 1.0
@@ -190,9 +192,12 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
         // suspended leave() that must return to Main after native-engine cleanup.
         CoroutineScope(Dispatchers.Main.immediate).launch {
             writes.withLock {
-                preparation.cancel()
-                narration.leave()
-                publication?.close(); database.close()
+                try {
+                    preparation.cancel()
+                    narration.leave()
+                    publication?.close(); database.close()
+                }
+                finally { StorageAccess.readerClosed(this@ReaderViewModel) }
             }
         }
     }

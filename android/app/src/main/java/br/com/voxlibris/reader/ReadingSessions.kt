@@ -5,6 +5,8 @@ import java.io.InputStream
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.withLock
+import br.com.voxlibris.catalog.StorageAccess
 
 data class BookDocument(val bookId: String, val sha256: String, val name: String, val bytes: Long,
     val reviewRequired: Boolean = false, val openedAt: Long = 0, val format: String = "EPUB")
@@ -66,25 +68,27 @@ class ReadingSessions(private val store: SessionStore, private val files: Privat
     } == true
 
     suspend fun import(bookId: String, name: String, source: () -> InputStream): ImportResult = withContext(Dispatchers.IO) {
-        try {
-            if (!store.bookExists(bookId)) return@withContext ImportResult.MissingBook
-            val staged = files.stage(source)
+        StorageAccess.gate.withLock {
             try {
-                val content = reader.inspect(staged)
-                val format = if (content.pdf != null) "PDF" else "EPUB"
-                val hash = files.digest(staged)
-                files.publish(staged, hash, format)
-                val document = store.transaction {
-                    val previous = store.active(bookId)
-                    BookDocument(bookId, hash, name.take(240), files.file(hash, format).length(),
-                        reviewRequired = (previous?.reviewRequired == true && previous.sha256 == hash) ||
-                            (previous != null && previous.sha256 != hash && store.point(bookId, hash) == null),
-                        openedAt = previous?.openedAt ?: 0, format = format).also { store.attach(it) }
-                }
-                ImportResult.Imported(document)
-            } finally { staged.delete() }
-        } catch (cancelled: CancellationException) { throw cancelled
-        } catch (_: Exception) { ImportResult.Failed }
+                if (!store.bookExists(bookId)) return@withContext ImportResult.MissingBook
+                val staged = files.stage(source)
+                try {
+                    val content = reader.inspect(staged)
+                    val format = if (content.pdf != null) "PDF" else "EPUB"
+                    val hash = files.digest(staged)
+                    files.publish(staged, hash, format)
+                    val document = store.transaction {
+                        val previous = store.active(bookId)
+                        BookDocument(bookId, hash, name.take(240), files.file(hash, format).length(),
+                            reviewRequired = (previous?.reviewRequired == true && previous.sha256 == hash) ||
+                                (previous != null && previous.sha256 != hash && store.point(bookId, hash) == null),
+                            openedAt = previous?.openedAt ?: 0, format = format).also { store.attach(it) }
+                    }
+                    ImportResult.Imported(document)
+                } finally { staged.delete() }
+            } catch (cancelled: CancellationException) { throw cancelled
+            } catch (_: Exception) { ImportResult.Failed }
+        }
     }
 
     suspend fun open(bookId: String, confirmEdition: Boolean = false): OpenResult = withContext(Dispatchers.IO) {

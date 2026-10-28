@@ -46,6 +46,7 @@ fun ProfileScreen(state: CatalogState, model: CatalogViewModel, onConversations:
         HorizontalDivider()
         access()
         HorizontalDivider()
+        OutlinedButton(onClick = model::openStorage, enabled = !state.busy) { Text("Armazenamento") }
         Text("Aparência", style = MaterialTheme.typography.titleLarge)
         Column(Modifier.selectableGroup()) {
             listOf("Papel" to false, "Noturno" to true).forEach { (label, night) ->

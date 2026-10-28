@@ -124,8 +124,8 @@ internal fun PdfFlowReader(state: ReaderState, model: ReaderViewModel) {
         if (pdf.notes[page.number].orEmpty().isNotEmpty()) TextButton(onClick = { model.note(pdf.notes[page.number]!!.joinToString("\n\n")) },
             Modifier.padding(horizontal = 12.dp)) { Text("Notas desta página") }
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = { go(page.number - 1) }, enabled = page.number > 1) { Text("Página anterior") }
-            TextButton(onClick = { go(page.number + 1) }, enabled = page.number < pdf.pages.size) { Text("Próxima página") }
+            TextButton(onClick = { model.pauseNarration(); go(page.number - 1) }, enabled = page.number > 1) { Text("Página anterior") }
+            TextButton(onClick = { model.pauseNarration(); go(page.number + 1) }, enabled = page.number < pdf.pages.size) { Text("Próxima página") }
         }
     }
     if (navigation) AlertDialog(onDismissRequest = { navigation = false }, title = { Text("Páginas e capítulos") },

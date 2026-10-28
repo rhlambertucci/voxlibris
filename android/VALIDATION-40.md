@@ -31,3 +31,9 @@ Após as correções da revisão, a suíte JVM completa e o lint passaram novame
 O S24 FE não estava conectado. **Não foram validados Kokoro/áudio real no S24 FE, fidelidade audível, latência física ou leitura prolongada.** A fixture sintética não autoriza concluir esses aceites. A reabertura de banco/Activity não é teste de encerramento abrupto de processo; esse percurso também integra o roteiro físico em [NARRATION-PDF.md](NARRATION-PDF.md).
 
 As heurísticas de extração conservam falsos positivos/negativos; resultados do corpus não garantem suporte universal, ordem correta para todo PDF, OCR, destaque na página original ou sincronização por palavra. A #40 permanece com o requisito físico pendente.
+
+## Correção do review — pausa antes da navegação
+
+Os botões **Página anterior** e **Próxima página** passaram a chamar `model.pauseNarration()` antes de navegar, evitando conflito da troca manual de página com a apresentação da sentença ativa. O teste de interface foi ampliado para acionar ambos durante áudio ativo e verificar pausa, página de destino, remoção do destaque e ausência de mensagem de erro.
+
+Após a correção: suíte JVM completa com **115 testes, zero falhas/erros/ignorados**; lint com **zero erros e 21 avisos**; compilação dos APKs aprovada. As mesmas três classes instrumentadas passaram novamente no emulador Android 16: **7 testes, zero falhas**, em 83,155 s, incluindo o percurso de navegação durante narração.

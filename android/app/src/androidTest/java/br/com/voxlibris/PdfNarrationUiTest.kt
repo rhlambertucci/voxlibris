@@ -127,8 +127,16 @@ class PdfNarrationUiTest {
             play()
             compose.waitUntil(20000) { model!!.narrationState.value.audible?.source == "pdf:3" }
             compose.onNode(isSelected()).assertTextEquals("Fim do corpus.")
-            compose.onNodeWithText("Pausar").performClick()
-            compose.waitUntil(10000) { paused() }
+            // Both page buttons must pause active audio before changing the displayed page.
+            compose.onNodeWithText("Página anterior").performClick()
+            compose.waitUntil(10000) { paused() && model!!.state.value.session!!.point.source == "pdf:2" }
+            compose.onAllNodes(isSelected()).assertCountEquals(0)
+            assertNull(model!!.narrationState.value.message)
+            play()
+            compose.onNodeWithText("Próxima página").performClick()
+            compose.waitUntil(10000) { paused() && model!!.state.value.session!!.point.source == "pdf:3" }
+            compose.onAllNodes(isSelected()).assertCountEquals(0)
+            assertNull(model!!.narrationState.value.message)
             // Notes on page 1 remain on demand and do not replace the narrative point.
             compose.onNodeWithText("Página anterior").performClick()
             compose.waitUntil(10000) { model!!.state.value.session!!.point.source == "pdf:2" }

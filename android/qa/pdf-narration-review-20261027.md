@@ -16,3 +16,7 @@ Nenhum defeito substancial de implementação ou expansão indevida confirmado. 
 **Um requisito de evidência permanece parcial:** “Verificar áudio e destaque reais no S24 FE, com pausa/retomada e mudanças de velocidade”. O aparelho não estava conectado; PCM sintético e emulador não comprovam Kokoro nem aceite auditivo. Essa limitação e o roteiro estão em [NARRATION-PDF.md](../NARRATION-PDF.md).
 
 Total por eixo: Standards 2 corrigidos / 0 abertos; Spec 0 defeitos de código / 1 requisito físico pendente.
+
+## Achado posterior — navegação de página durante narração
+
+O leitor solicitou a correção do achado bloqueante em `PdfFlowReader.kt`: os botões **Página anterior** e **Próxima página** chamavam a navegação sem solicitar antes a pausa, permitindo conflito com a apresentação da sentença ativa. Ambos agora chamam `model.pauseNarration()` antes de `go(...)`, conforme solicitado. O teste instrumentado existente passou a acionar os dois botões durante reprodução e verificar pausa, página de destino, ausência de destaque ativo e de mensagem de erro.

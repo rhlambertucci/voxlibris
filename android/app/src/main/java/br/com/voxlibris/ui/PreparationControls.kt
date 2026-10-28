@@ -26,7 +26,9 @@ internal fun PreparationControls(state: PreparationState, session: SilentSession
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             FlowRow {
                 listOf(5, 15, 30).forEach { minutes -> TextButton(onClick = { prepare(PreparationSelection.Minutes(minutes)) }) { Text("$minutes minutos") } }
-                TextButton(onClick = { prepare(PreparationSelection.Chapter(session.point.source)) }) { Text("Capítulo atual") }
+                TextButton(onClick = { prepare(PreparationSelection.Chapter(session.point.source)) }) {
+                    Text(if (session.content.pdf != null) "Página atual" else "Capítulo atual")
+                }
                 TextButton(onClick = { prepare(PreparationSelection.Book) }) { Text("Livro inteiro") }
             }
             if (state.running) TextButton(onClick = cancel) { Text("Cancelar preparo e guardar progresso") }

@@ -161,13 +161,13 @@ class PreparedAudioPersistenceTest {
 
 }
 
-internal class WaveFixtureSpeech(private val file: File) : SentenceSpeech {
+internal class WaveFixtureSpeech(private val file: File, private val seconds: Int = 4) : SentenceSpeech {
     override val configuration = "synthetic-pcm24k-base1.0"
     var available = true
     override suspend fun audio(segment: AudioSegment): File {
         check(available) { "O motor de teste está descarregado; reprodução não pode chamar síntese." }
         if (!file.isFile) DataOutputStream(file.outputStream()).use { out ->
-            val count = 24000 * 4
+            val count = 24000 * seconds
             fun int(value: Int) = out.writeInt(Integer.reverseBytes(value))
             fun short(value: Int) = out.writeShort(java.lang.Short.reverseBytes(value.toShort()).toInt())
             out.writeBytes("RIFF"); int(36 + count * 2); out.writeBytes("WAVEfmt "); int(16)

@@ -81,8 +81,8 @@ class NarrationSessions(private val reading: ReadingSessions, private val speech
             mutable.value = mutable.value.copy(message = "${speed}× precisa de áudio preparado. Prepare áudio ou escolha o modo imediato em 0,9× ou 1,0×.")
             return@withLock
         }
-        if (session.document.format != "EPUB" || !session.canNarrate(session.point)) {
-            mutable.value = mutable.value.copy(message = "A narração desta tela está disponível para EPUB. Continue pela leitura visual.")
+        if (session.document.format !in setOf("EPUB", "PDF") || !session.canNarrate(session.point)) {
+            mutable.value = mutable.value.copy(message = narrationLimit(session))
             return@withLock
         }
         this.session = session
@@ -91,6 +91,10 @@ class NarrationSessions(private val reading: ReadingSessions, private val speech
     }
 
     suspend fun pause() = commands.withLock { stop() }
+
+    private fun narrationLimit(session: SilentSession): String = session.content.pdf?.narrationStopPage?.let {
+        "Áudio limitado antes da página $it por um problema de extração identificado. Confira a extração e o original ou volte ao livro e substitua o arquivo; cadastro e dados serão preservados. A leitura visual continua disponível."
+    } ?: "Este ponto não permite narração. Continue pela leitura visual e reabra o livro para conferir o arquivo."
 
     suspend fun navigate(session: SilentSession, point: ReadingPoint): Boolean = commands.withLock {
         stop()
@@ -144,6 +148,7 @@ class NarrationSessions(private val reading: ReadingSessions, private val speech
                 AudioSegment(session.document.sha256, it, voice, if (prepared) preparedAudio!!.configuration else speech.configuration)
             }
             for ((ordinal, segment) in segments.withIndex()) {
+                check(session.canNarrate(segment.sentence.point())) { narrationLimit(session) }
                 val resume = if (ordinal == 0) session.point else segment.sentence.point()
                 if (resume.mediaId.isNotEmpty() && resume.mediaId != segment.id) {
                     mutable.value = mutable.value.copy(restartRequired = true)
@@ -166,7 +171,8 @@ class NarrationSessions(private val reading: ReadingSessions, private val speech
                 else player.play(file!!, resume.mediaOffsetMs, mutable.value.speed)
                 if (prepared && ordinal == 0) rememberSpeed(mutable.value.speed)
                 mutable.value = mutable.value.copy(preparing = false)
-                if (!prepared) segments.getOrNull(ordinal + 1)?.let { following -> next = async { speech.audio(following) } }
+                if (!prepared) segments.getOrNull(ordinal + 1)?.takeIf { session.canNarrate(it.sentence.point()) }
+                    ?.let { following -> next = async { speech.audio(following) } }
                 while (currentCoroutineContext().isActive) {
                     val position = player.position()
                     savePosition(position)

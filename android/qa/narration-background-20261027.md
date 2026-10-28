@@ -6,9 +6,15 @@ Registro iniciado pelo handoff de 27/10 e continuado em **28/10/2026**, em outro
 
 - Branch: `feat/41-segundo-plano-bluetooth`; WIP publicado: `a967c3b098ef5039fd8beeff0f92f3f96c85fdac`.
 - Base do WIP: `1771dab0b29a1a2848bdca59a074d32a9e4910ff`.
-- Master consultada na continuação: `32df02a` (integração da #42). `git merge-tree --write-tree HEAD origin/master` concluiu sem conflito textual antes das alterações. Isso não equivale a executar merge nem comprova comportamento combinado em runtime.
+- Master consultada na continuação: `32df02a355c4c05437c7fdf8f91e3a42ad05ddaf` (integração da #42). `git merge-tree --write-tree HEAD origin/master` concluiu sem conflito textual antes e depois das correções. A árvore combinada também passou pela validação descrita abaixo, sem integrar branches.
 - Pasta de coordenação sem Git preservada em `C:\Vibe_Coding\VoxLibris`. Repositório em `C:\Vibe_Coding\VoxLibris-repo`; execução no worktree isolado `C:\Vibe_Coding\VoxLibris-issue-41`, inicialmente limpo no WIP solicitado.
 - Continuação em commit adicional descendente do WIP, sem amend/rebase, descarte de histórico, PR ou merge. O diff para revisão deve incluir o WIP e a continuação, não apenas o último commit.
+
+### Compatibilidade efetivamente validada com a master
+
+Código da continuação: `91a5cc8`. A simulação contra `32df02a` produziu a árvore `def4814d6611afa06a4bf6a2964a2beca835905d`, exportada por `git archive` para `C:\Android\issue41-compat`, fora dos worktrees. Não se executou `git merge`, não se criou commit de integração e a branch master permaneceu limpa.
+
+Na cópia combinada foi executado `gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest --console=plain`: **123 testes aprovados, zero falhas/ignorados; lint com zero erros e 23 avisos; ambos os APKs compilados**. O build levou 52 s. Isso cobre compilação, unitários e análise estática da combinação com a #42, não instrumentação nem aceite físico. Relatório local: `C:\Android\issue41-compat.log`.
 
 ## Evidências herdadas — não confundir com reexecução
 

@@ -16,8 +16,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- Exported so the system media session, Bluetooth/AVRCP and car controls can bind. -->
-        <service android:name=".playback.PlaybackService" android:exported="true"
+        <service android:name=".playback.PlaybackService" android:exported="false"
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaSessionService" />

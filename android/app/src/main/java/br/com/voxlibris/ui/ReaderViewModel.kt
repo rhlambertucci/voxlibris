@@ -170,7 +170,11 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             try {
                 writes.withLock {
-                    val current = state.value.session ?: return@withLock
+                    val current = state.value.session
+                    if (current == null) {
+                        player.pause()
+                        return@withLock
+                    }
                     val audio = narration.state.value
                     if (audio.active) return@withLock
                     val point = audio.point?.takeIf { it.contentPoint() == current.point.contentPoint() } ?: current.point

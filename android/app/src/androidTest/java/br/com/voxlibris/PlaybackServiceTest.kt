@@ -69,6 +69,8 @@ class PlaybackServiceTest {
     @Before fun allowNotifications() {
         assumeFalse("Use an idle test install without an existing playback session", serviceRunning())
         ownsSession = true
+        assertFalse("PlaybackService must not accept direct connections from other apps",
+            context.packageManager.getServiceInfo(ComponentName(context, PlaybackService::class.java), 0).exported)
         if (Build.VERSION.SDK_INT >= 33) try {
             instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.POST_NOTIFICATIONS)
         } catch (_: Exception) {
@@ -175,6 +177,23 @@ class PlaybackServiceTest {
             assertEquals(paused, withContext(Dispatchers.Main) { audio.currentPosition })
             withContext(Dispatchers.Main) { audio.play() }
             await("explicit controller play resumes") { withContext(Dispatchers.Main) { audio.isPlaying } }
+            lateinit var stopped: com.google.common.util.concurrent.ListenableFuture<androidx.media3.session.SessionResult>
+            withContext(Dispatchers.Main) {
+                stopped = audio.sendCustomCommand(
+                    androidx.media3.session.SessionCommand(PlaybackService.ACTION_STOP, android.os.Bundle.EMPTY),
+                    android.os.Bundle.EMPTY)
+            }
+            assertEquals(androidx.media3.session.SessionResult.RESULT_SUCCESS, stopped.get(15, TimeUnit.SECONDS).resultCode)
+            withContext(Dispatchers.Main) {
+                audio.setMediaItem(androidx.media3.common.MediaItem.fromUri(android.net.Uri.fromFile(wav)))
+                audio.prepare()
+                audio.play()
+            }
+            await("new playback starts after stop acknowledgement") { withContext(Dispatchers.Main) { audio.isPlaying } }
+            await("new playback owns a started service") { serviceInfo()?.started == true }
+            delay(1500)
+            assertTrue("an old stop request must not pause new playback", withContext(Dispatchers.Main) { audio.isPlaying })
+            assertTrue("an old stop request must not stop the newly started service", serviceInfo()?.started == true)
         } finally {
             controller?.let { audio -> withContext(Dispatchers.Main) { audio.pause(); audio.release() } }
         }
@@ -260,8 +279,10 @@ class PlaybackServiceTest {
         return future.get(15, TimeUnit.SECONDS)
     }
 
-    private fun serviceRunning() = context.getSystemService(ActivityManager::class.java)
-        .getRunningServices(Int.MAX_VALUE).any { it.service.className == PlaybackService::class.java.name }
+    private fun serviceInfo() = context.getSystemService(ActivityManager::class.java)
+        .getRunningServices(Int.MAX_VALUE).firstOrNull { it.service.className == PlaybackService::class.java.name }
+
+    private fun serviceRunning() = serviceInfo() != null
 
     private suspend fun await(message: String, condition: suspend () -> Boolean) {
         try {

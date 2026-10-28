@@ -65,3 +65,15 @@ As correções foram conferidas pelo implementador, sem nova rodada delegada. Es
 ## Aceite físico que permanece aberto
 
 Executar no Galaxy S24 FE Android 16 o [roteiro de segundo plano](../NARRATION-BACKGROUND.md): tela bloqueada, controles/notificação/abertura do livro, Bluetooth e comandos do carro sem Android Auto, desconexão/reconexão, chamada e foco, fim de segmento/preparo, saída durante síntese, remoção da tarefa e morte real do processo. Registrar ao menos 30 minutos do conjunto final, pausas esperadas e falhas, incluindo destaque/ponto ao retornar ao leitor. Sem essa execução não há aprovação física, latência, memória/bateria ou qualidade auditiva presumidas.
+
+## Correções dos bloqueantes do Code Review — 28/10/2026
+
+- Manifesto corrigido para `android:exported="false"` no serviço, em acordo com a documentação. Foi escolhida a alternativa de serviço privado: não se ampliou o escopo para aceitar controllers arbitrários nem se alterou o formato/fonte de áudio empacotado. O manifesto empacotado também foi conferido após o build.
+- `resumeFromMediaControls` agora pausa o player quando não existe `state.session`, antes de retornar sem autorizar narração.
+- `onTaskRemoved` sinaliza `EXTRA_INTERRUPTED` após pausar. A desconexão do controller atual limpa `activityBookId`, permitindo reenviar a atividade do mesmo livro após reconexão.
+- Removido o `stopSelf()` temporizado de 1 s. `ACTION_STOP` para o player e limpa os itens de mídia; starts tardios de notificação sem reprodução são encerrados por `onStartCommand` com `stopSelfResult(startId)`. Um novo play limpa o pedido de parada, sem um callback antigo capaz de abortá-lo.
+- O teste instrumentado existente de controller agora também verifica stop seguido de novo play, continuidade e serviço iniciado após 1,5 s. A fixture verifica pelo `PackageManager` que o serviço não é exportado. São asserções adicionais nos quatro casos existentes, não novos testes unitários.
+
+Validação desta correção: `gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest --console=plain` aprovado em 1 min 2 s. **117 unitários, zero falhas/ignorados; lint com zero erros e 21 avisos; APK do aplicativo e APK de testes compilados.** Antes disso, os 20 unitários focados de narração/preparo e a compilação Kotlin instrumentada também passaram. Log local: `C:\Android\issue41-review-fixes-full.log`.
+
+Os instrumentados modificados foram **compilados, não executados** nesta rodada. Permanecem as limitações do emulador e do aceite físico acima, incluindo a verificação de controles de sistema/Bluetooth com o serviço privado. Sem novo PR, merge ou reescrita do WIP.

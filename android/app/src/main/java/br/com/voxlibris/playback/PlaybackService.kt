@@ -37,6 +37,7 @@ import com.google.common.util.concurrent.ListenableFuture
 @OptIn(UnstableApi::class)
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
+    private var stopRequested = false
 
     override fun onCreate() {
         super.onCreate()
@@ -53,6 +54,7 @@ class PlaybackService : MediaSessionService() {
         player.setWakeMode(C.WAKE_MODE_LOCAL)
         player.addListener(object : Player.Listener {
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                if (playWhenReady) stopRequested = false
                 if (!playWhenReady && (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS ||
                         reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY)) {
                     // ExoPlayer already paused for focus loss or a disconnected output. The explicit
@@ -94,11 +96,10 @@ class PlaybackService : MediaSessionService() {
                     customCommand: SessionCommand, args: Bundle): ListenableFuture<SessionResult> =
                     when (customCommand.customAction) {
                         ACTION_STOP -> {
-                            session.player.pause()
-                            // The notification update triggered by the pause may start the service
-                            // again; stop after that update has settled.
+                            stopRequested = true
+                            session.player.stop()
+                            session.player.clearMediaItems()
                             stopSelf()
-                            android.os.Handler(mainLooper).postDelayed({ stopSelf() }, 1000)
                             Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
                         }
                         ACTION_ACTIVITY -> {
@@ -118,9 +119,20 @@ class PlaybackService : MediaSessionService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val result = super.onStartCommand(intent, flags, startId)
+        val player = session?.player
+        if (player != null && !player.playWhenReady && (stopRequested || player.mediaItemCount == 0)) {
+            stopSelfResult(startId)
+        }
+        return result
+    }
+
     /** Removing the task must not leave audio playing without a visible reading session. */
     override fun onTaskRemoved(rootIntent: Intent?) {
+        stopRequested = true
         session?.player?.pause()
+        markInterrupted()
         stopSelf()
     }
 

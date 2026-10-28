@@ -13,13 +13,15 @@ Continuação da narração de EPUB/PDF e do áudio preparado, subordinada à sp
 
 ## Responsabilidades e limites Android
 
-`PlaybackService` é um `MediaSessionService` não exportado, com tipo `mediaPlayback`, dono único do `ExoPlayer`, sessão, notificação e foco. `Media3SentencePlayer` usa um `MediaController` na main thread; a tela conserva o cursor de sentenças e a síntese. O serviço mantém a reprodução, não uma fila autônoma de síntese/preparo.
+`PlaybackService` é um `MediaSessionService` com `android:exported="false"`, tipo `mediaPlayback` e dono único do `ExoPlayer`, sessão, notificação e foco. Aplicativos de terceiros não podem vincular-se diretamente ao serviço nem enviar comandos de mídia/URIs por essa entrada. `Media3SentencePlayer` usa um `MediaController` na main thread; a tela conserva o cursor de sentenças e a síntese. O serviço mantém a reprodução, não uma fila autônoma de síntese/preparo. O funcionamento dos controles de sistema/Bluetooth com essa configuração permanece sujeito ao aceite físico descrito abaixo.
 
 Media3 usa atributos de fala (`USAGE_MEDIA`/`AUDIO_CONTENT_TYPE_SPEECH`), tratamento de saída ruidosa e `WAKE_MODE_LOCAL`: bloqueio parcial somente enquanto a reprodução o requer, sem manter a tela acesa. O manifesto declara `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` e `POST_NOTIFICATIONS`. O canal de mídia é `voxlibris_playback`; a declaração de permissão não comprova exibição em todos os aparelhos/configurações.
 
 Os clipes preparados usam `PackedAudioDataSource`: cada URI identifica caminho, offset e comprimento de um stream Ogg/Opus no pack original. Não há extração nem cópia por frase; o player recebe mídia buscável e reporta deslocamento de mídia independentemente da velocidade.
 
 Interrupções são comunicadas por `EXTRA_INTERRUPTED`, além dos eventos do player. O cliente aguarda o reconhecimento de `ACTION_STOP` antes de liberar o controller, com fallback limitado de 3 s. O serviço libera player/sessão e remove a notificação ao ser destruído. Não há reivindicação de execução ilimitada nem recriação automática após morte do processo.
+
+`ACTION_STOP` para o player e remove os itens de mídia antes de solicitar a parada do serviço. Se uma atualização pendente da notificação gerar outro start sem reprodução, `onStartCommand` encerra somente o `startId` correspondente por `stopSelfResult`. Não há `stopSelf()` agendado: um novo play limpa o pedido de parada e não é atingido por temporizador antigo. A remoção da tarefa sinaliza interrupção explicitamente; desconectar limpa o livro associado ao controller, permitindo reenviar a ação de abertura ao reconectar. Um play remoto sem sessão de leitura válida é pausado, sem autorizar áudio órfão.
 
 ## Verificações reproduzíveis
 

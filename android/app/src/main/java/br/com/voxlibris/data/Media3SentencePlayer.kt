@@ -105,6 +105,7 @@ class Media3SentencePlayer(private val context: Context) : SentencePlayer {
                     if (this@Media3SentencePlayer.controller === controller) {
                         connected = false
                         this@Media3SentencePlayer.controller = null
+                        activityBookId = null
                     }
                     interrupted = true
                     ready?.complete(Unit)

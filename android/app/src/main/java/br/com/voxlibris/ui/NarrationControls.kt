@@ -10,12 +10,13 @@ import br.com.voxlibris.voice.LocalVoice
 
 @Composable
 internal fun NarrationControls(state: NarrationState, voice: LocalVoice,
-    play: (Float) -> Unit, pause: () -> Unit, restart: () -> Unit, prepared: (Float?) -> Unit) {
+    play: (Float) -> Unit, pause: () -> Unit, restart: () -> Unit, prepared: (Float?) -> Unit,
+    format: String = "EPUB") {
     var speeds by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(onClick = { if (state.active) pause() else if (state.prepared) prepared(state.speed) else play(state.speed) }, enabled = !state.stopping) {
-                Text(if (state.stopping) "Parando…" else if (state.preparing) "Cancelar início" else if (state.active) "Pausar" else "Ouvir EPUB")
+                Text(if (state.stopping) "Parando…" else if (state.preparing) "Cancelar início" else if (state.active) "Pausar" else "Ouvir $format")
             }
             Box {
                 TextButton(onClick = { speeds = true }, enabled = !state.stopping) {

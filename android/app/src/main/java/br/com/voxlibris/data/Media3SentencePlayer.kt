@@ -1,119 +1,243 @@
 package br.com.voxlibris.data
 
+import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
-import androidx.media3.common.*
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.ProgressiveMediaSource
-import androidx.media3.datasource.BaseDataSource
-import androidx.media3.datasource.DataSource
-import androidx.media3.datasource.DataSpec
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import androidx.annotation.OptIn
+import androidx.core.content.ContextCompat
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.PlaybackParameters
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionToken
+import br.com.voxlibris.playback.PlaybackService
 import br.com.voxlibris.reader.AudioClip
+import br.com.voxlibris.reader.PlaybackDescription
 import br.com.voxlibris.reader.PlayerPosition
 import br.com.voxlibris.reader.SentencePlayer
 import java.io.File
-import java.io.RandomAccessFile
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** Main-thread Media3 adapter. currentPosition is already media time at every playback speed. */
-@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+/**
+ * Main-thread Media3 client for [PlaybackService].
+ *
+ * Playback lives in a media service so screen-off and Bluetooth playback do not depend on the
+ * activity. This adapter keeps the narration contract unchanged: [play] returns when audio starts,
+ * ends, fails or is interrupted, and [position] is already media time at every speed.
+ */
+@OptIn(UnstableApi::class)
 class Media3SentencePlayer(private val context: Context) : SentencePlayer {
-    private var player: ExoPlayer? = null
+    private var controller: MediaController? = null
+    private var connected = false
+    private var appPlayCommands = 0
     private var interrupted = false
     private var failure: PlaybackException? = null
     private var ready: CompletableDeferred<Unit>? = null
+    private var lastPosition = 0L
+    private var description = PlaybackDescription()
+    private var activityBookId: String? = null
 
-    override suspend fun play(file: File, offsetMs: Long, speed: Float) = start(file, null, offsetMs, speed)
-    override suspend fun playPrepared(clip: AudioClip, offsetMs: Long, speed: Float) = start(clip.file, clip, offsetMs, speed)
-    override fun adjustSpeed(speed: Float) { player?.setPlaybackParameters(PlaybackParameters(speed, 1.0f)) }
+    /** Invoked when play was requested by a media controller (notification, headset or car). */
+    var externalPlay: (() -> Unit)? = null
 
-    private suspend fun start(file: File, clip: AudioClip?, offsetMs: Long, speed: Float) {
-        val audio = player ?: ExoPlayer.Builder(context).build().also { created ->
-            player = created
-            created.setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
-                .setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(), true)
-            created.setHandleAudioBecomingNoisy(true)
-            created.addListener(object : Player.Listener {
-                override fun onPlayerError(error: PlaybackException) { failure = error; ready?.complete(Unit) }
-                override fun onIsPlayingChanged(isPlaying: Boolean) { if (isPlaying) ready?.complete(Unit) }
-                override fun onPlaybackStateChanged(playbackState: Int) {
-                    if (playbackState == Player.STATE_ENDED) ready?.complete(Unit)
-                }
-                override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-                    if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS ||
-                        reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY) {
-                        interrupted = true
-                        ready?.complete(Unit)
-                        created.pause()
-                    }
-                }
-                override fun onPlaybackSuppressionReasonChanged(playbackSuppressionReason: Int) {
-                    if (playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE) {
-                        interrupted = true
-                        ready?.complete(Unit)
-                        created.pause()
-                    }
-                }
-            })
-        }
-        interrupted = false; failure = null
+    override fun describe(description: PlaybackDescription) {
+        this.description = description
+        val audio = controller?.takeIf { connected && it.isConnected } ?: return
+        sendActivity(audio, description.bookId)
+    }
+
+    override suspend fun play(file: File, offsetMs: Long, speed: Float) =
+        start(item(Uri.fromFile(file)), offsetMs, speed)
+
+    override suspend fun playPrepared(clip: AudioClip, offsetMs: Long, speed: Float) =
+        start(item(PackedAudioDataSource.clipUri(clip)), offsetMs, speed)
+
+    override fun adjustSpeed(speed: Float) {
+        controller?.takeIf { connected && it.isConnected }
+            ?.setPlaybackParameters(PlaybackParameters(speed, 1.0f))
+    }
+
+    private fun item(uri: Uri): MediaItem = MediaItem.Builder()
+        .setUri(uri)
+        .setMediaMetadata(MediaMetadata.Builder()
+            .setTitle(description.title.ifBlank { "VoxLibris" })
+            .setArtist(description.subtitle.ifBlank { "Narração local" })
+            .setIsBrowsable(false)
+            .setIsPlayable(true)
+            .build())
+        .build()
+
+    private suspend fun start(item: MediaItem, offsetMs: Long, speed: Float) {
+        val audio = connect()
+        interrupted = false
+        failure = null
+        lastPosition = offsetMs.coerceAtLeast(0)
         val started = CompletableDeferred<Unit>()
         ready = started
-        if (clip == null) audio.setMediaItem(MediaItem.fromUri(Uri.fromFile(file)), offsetMs)
-        else {
-            val source = ProgressiveMediaSource.Factory(DataSource.Factory { PackedOpusSource(clip) })
-                .createMediaSource(MediaItem.fromUri(Uri.fromFile(file)))
-            audio.setMediaSource(source, offsetMs)
-        }
+        audio.setMediaItem(item, lastPosition)
         audio.setPlaybackParameters(PlaybackParameters(speed, 1.0f))
         audio.prepare()
+        appPlayCommands = 1
         audio.play()
         check(withTimeoutOrNull(10000) { started.await(); true } == true) {
             "A reprodução demorou demais para iniciar. Confira a saída de áudio e toque Ouvir para tentar novamente. O ponto foi preservado."
         }
     }
+
+    private suspend fun connect(): MediaController {
+        controller?.takeIf { connected && it.isConnected }?.let { return it }
+        val future = MediaController.Builder(context,
+            SessionToken(context, ComponentName(context, PlaybackService::class.java)))
+            .setListener(object : MediaController.Listener {
+                override fun onDisconnected(controller: MediaController) {
+                    if (this@Media3SentencePlayer.controller === controller) {
+                        connected = false
+                        this@Media3SentencePlayer.controller = null
+                    }
+                    interrupted = true
+                    ready?.complete(Unit)
+                }
+
+                override fun onExtrasChanged(controller: MediaController, extras: Bundle) {
+                    // The service marks focus loss, noisy output and task removal explicitly.
+                    // Relying only on the playWhenReady reason can lose the cause when the service
+                    // pauses again.
+                    if (extras.getBoolean(PlaybackService.EXTRA_INTERRUPTED, false)) {
+                        interrupted = true
+                        ready?.complete(Unit)
+                        controller.pause()
+                    }
+                }
+            })
+            .buildAsync()
+        val audio = withTimeoutOrNull(TimeUnit.SECONDS.toMillis(10)) {
+            suspendCancellableCoroutine<MediaController> { continuation ->
+                future.addListener({
+                    try {
+                        continuation.resume(future.get())
+                    } catch (error: Exception) {
+                        continuation.resumeWithException(error)
+                    }
+                }, ContextCompat.getMainExecutor(context))
+                continuation.invokeOnCancellation { MediaController.releaseFuture(future) }
+            }
+        } ?: run {
+            MediaController.releaseFuture(future)
+            error("O serviço de reprodução não abriu. Toque Ouvir para tentar novamente; o ponto foi preservado.")
+        }
+        audio.addListener(listener)
+        controller = audio
+        connected = true
+        sendActivity(audio, description.bookId)
+        return audio
+    }
+
+    private fun sendActivity(audio: MediaController, bookId: String?) {
+        if (bookId.isNullOrBlank() || bookId == activityBookId) return
+        activityBookId = bookId
+        audio.sendCustomCommand(SessionCommand(PlaybackService.ACTION_ACTIVITY, Bundle.EMPTY),
+            Bundle().apply { putString(PlaybackService.ARG_BOOK_ID, bookId) })
+    }
+
+    private val listener = object : Player.Listener {
+        override fun onPlayerError(error: PlaybackException) {
+            failure = error
+            ready?.complete(Unit)
+        }
+
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            if (isPlaying) {
+                appPlayCommands = 0
+                ready?.complete(Unit)
+            }
+        }
+
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            if (playbackState == Player.STATE_ENDED) ready?.complete(Unit)
+        }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            when {
+                !playWhenReady && (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS ||
+                    reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY ||
+                    reason == Player.PLAY_WHEN_READY_CHANGE_REASON_REMOTE) -> {
+                    interrupted = true
+                    ready?.complete(Unit)
+                    controller?.pause()
+                }
+                playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_REMOTE -> {
+                    if (appPlayCommands > 0) appPlayCommands-- else externalPlay?.invoke()
+                }
+            }
+        }
+
+        override fun onPlaybackSuppressionReasonChanged(playbackSuppressionReason: Int) {
+            if (playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE) {
+                interrupted = true
+                ready?.complete(Unit)
+                controller?.pause()
+            }
+        }
+    }
+
     override fun position(): PlayerPosition {
         failure?.let { throw IllegalStateException("Não foi possível reproduzir. Confira a saída de áudio e tente Ouvir novamente.", it) }
-        val audio = player ?: return PlayerPosition(0)
-        return PlayerPosition(audio.currentPosition.coerceAtLeast(0), audio.isPlaying,
-            audio.playbackState == Player.STATE_ENDED, interrupted)
+        val audio = controller?.takeIf { connected && it.isConnected }
+            ?: return PlayerPosition(lastPosition, interrupted = interrupted)
+        val current = audio.currentPosition.coerceAtLeast(0)
+        lastPosition = current
+        return PlayerPosition(current, audio.isPlaying, audio.playbackState == Player.STATE_ENDED, interrupted)
     }
-    override fun pause() { player?.pause() }
-    override fun release() { player?.release(); player = null }
-}
 
-/** Exposes one indexed Ogg stream as its own seekable media, without unpacking/copying it. */
-@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-private class PackedOpusSource(private val clip: AudioClip) : BaseDataSource(false) {
-    private var input: RandomAccessFile? = null
-    private var remaining = 0L
-    override fun open(dataSpec: DataSpec): Long {
-        transferInitializing(dataSpec)
-        require(dataSpec.position <= clip.byteLength)
-        val available = clip.byteLength - dataSpec.position
-        remaining = if (dataSpec.length == C.LENGTH_UNSET.toLong()) available else minOf(available, dataSpec.length)
-        val opened = RandomAccessFile(clip.file, "r")
-        try {
-            check(clip.byteOffset <= opened.length() - clip.byteLength)
-            opened.seek(clip.byteOffset + dataSpec.position)
-            input = opened
-            transferStarted(dataSpec)
-            return remaining
-        } catch (error: Exception) { opened.close(); throw error }
+    override fun pause() {
+        controller?.takeIf { connected && it.isConnected }?.pause()
     }
-    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
-        if (length == 0) return 0
-        if (remaining == 0L) return C.RESULT_END_OF_INPUT
-        val count = input!!.read(buffer, offset, minOf(length.toLong(), remaining).toInt())
-        check(count >= 0) { "Áudio preparado incompleto. Prepare novamente este trecho." }
-        remaining -= count; bytesTransferred(count)
-        return count
-    }
-    override fun getUri(): Uri = Uri.fromFile(clip.file)
-    override fun close() {
-        val opened = input ?: return
-        input = null
-        try { opened.close() } finally { transferEnded() }
+
+    override fun release() {
+        val audio = controller
+        controller = null
+        connected = false
+        activityBookId = null
+        ready = null
+        if (audio == null) return
+        audio.removeListener(listener)
+        val stopping = if (audio.isConnected) try {
+            audio.pause()
+            audio.sendCustomCommand(SessionCommand(PlaybackService.ACTION_STOP, Bundle.EMPTY), Bundle.EMPTY)
+        } catch (_: Exception) {
+            // The service may already be gone; the persisted point is what matters.
+            null
+        } else null
+        if (stopping == null) {
+            audio.release()
+            return
+        }
+        // Releasing the controller cancels pending commands, so wait for the service to acknowledge
+        // the stop before disconnecting. The fallback keeps a dead service from leaking a controller.
+        val main = Handler(Looper.getMainLooper())
+        var released = false
+        val finish = Runnable {
+            if (!released) {
+                released = true
+                audio.release()
+            }
+        }
+        stopping.addListener({
+            main.removeCallbacks(finish)
+            finish.run()
+        }, ContextCompat.getMainExecutor(context))
+        main.postDelayed(finish, 3000)
     }
 }

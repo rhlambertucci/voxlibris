@@ -81,6 +81,32 @@ class PreparedAudioSessionsTest {
         narration.pause()
     }
 
+    @Test fun `prepared playback keeps running when the reader screen is stopped`() = runTest {
+        val reading = ReadingSessions(MemorySessionStore(), PrivateDocuments(temporary.newFolder()), TestEpubReader())
+        reading.import("book", "book.epub") { ByteArrayInputStream("book".toByteArray()) }
+        val session = (reading.open("book") as OpenResult.Opened).session
+        val speech = ControlledSpeech(temporary.newFile())
+        val preparation = PreparedAudioSessions(reading, speech,
+            FixtureEncoder(temporary.newFile().apply { writeText("opus fixture") }), MemoryPreparedAudioStore(),
+            PackedAudioFiles(temporary.newFolder()), backgroundScope)
+        preparation.prepare(session, LocalVoice.ALEX, PreparationSelection.Book)
+        awaitCondition { preparation.state.value.jobs.single().status == PreparationStatus.COMPLETE }
+        speech.available = false
+        val player = ControlledSentencePlayer()
+        val narration = NarrationSessions(reading, speech, player, backgroundScope, preparation)
+        narration.playPrepared(session, LocalVoice.ALEX)
+        awaitCondition { player.startedAt == 0L }
+        player.pauses = 0
+        player.current = PlayerPosition(2300, audible = true)
+        advanceTimeBy(250); runCurrent()
+        narration.background()
+        assertTrue(narration.state.value.active)
+        assertTrue(narration.state.value.prepared)
+        assertEquals(0, player.pauses)
+        assertEquals(2300L, player.position().offsetMs)
+        narration.pause()
+    }
+
     @Test fun `queue preserves its order and minutes stop at the first whole sentence beyond the target`() = runTest {
         val reading = ReadingSessions(MemorySessionStore(), PrivateDocuments(temporary.newFolder()), TestEpubReader())
         reading.import("book", "book.epub") { ByteArrayInputStream("book".toByteArray()) }

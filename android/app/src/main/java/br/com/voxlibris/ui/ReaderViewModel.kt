@@ -38,8 +38,8 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     val preparationState = preparation.state
     var presentSentence: (suspend (ReadingPoint) -> Unit)? = null
     private val narration = NarrationSessions(sessions, speech, player, viewModelScope, preparation) { point ->
-        val present = presentSentence ?: error("O texto ainda está abrindo. Aguarde o conteúdo e toque Ouvir novamente.")
-        present(point)
+        // Prepared playback may continue while the screen is off and the Compose tree is detached.
+        presentSentence?.invoke(point)
     }
     val narrationState = narration.state
     var publication: Publication? = null
@@ -54,6 +54,7 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
                 audio.point?.let { point -> mutable.update { it.copy(session = it.session?.copy(point = point)) } }
             }
         }
+        player.externalPlay = { resumeFromMediaControls() }
     }
 
     fun load(bookId: String, confirmEdition: Boolean = false) {
@@ -135,6 +136,8 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
                         return@withLock
                     }
                     val point = narration.state.value.point?.takeIf { it.contentPoint() == current.point.contentPoint() } ?: current.point
+                    player.describe(PlaybackDescription(state.value.title,
+                        "${state.value.voice.label} · VoxLibris", current.document.bookId))
                     navigationEnabled = false
                     if (prepared) narration.playPrepared(current.copy(point = point), state.value.voice, speed)
                     else narration.play(current.copy(point = point), state.value.voice, speed ?: 1.0f)
@@ -146,6 +149,35 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
     fun pauseNarration() { viewModelScope.launch { narration.pause() } }
+    /**
+     * The reader screen stopped: prepared playback continues under the media service, immediate
+     * narration pauses safely and preparation stops because it still needs the active screen.
+     */
+    fun background() {
+        viewModelScope.launch {
+            writes.withLock { preparation.cancel() }
+            narration.background()
+        }
+    }
+
+    /** A notification, headset or car play command is an explicit resume, never automatic audio. */
+    private fun resumeFromMediaControls() {
+        viewModelScope.launch {
+            try {
+                writes.withLock {
+                    val current = state.value.session ?: return@withLock
+                    val audio = narration.state.value
+                    if (audio.active) return@withLock
+                    val point = audio.point?.takeIf { it.contentPoint() == current.point.contentPoint() } ?: current.point
+                    if (audio.prepared) narration.playPrepared(current.copy(point = point), state.value.voice, audio.speed)
+                    else narration.play(current.copy(point = point), state.value.voice, audio.speed)
+                }
+            } catch (cancelled: CancellationException) { throw cancelled
+            } catch (_: Exception) {
+                mutable.update { it.copy(error = "Não foi possível retomar pelos controles de mídia. Confira espaço e saída de áudio e toque Ouvir; o ponto confirmado foi preservado.") }
+            }
+        }
+    }
     fun restartSentence() {
         if (!narration.state.value.restartRequired) return
         viewModelScope.launch {

@@ -139,6 +139,27 @@ class NarrationSessionsTest {
         narration.leave()
     }
 
+    @Test fun `leaving the reader pauses immediate narration at the media offset and asks for prepared audio`() = runTest {
+        val sessions = ReadingSessions(MemorySessionStore(), PrivateDocuments(temporary.newFolder()), TestEpubReader())
+        sessions.import("book", "book.epub") { ByteArrayInputStream("book".toByteArray()) }
+        val session = (sessions.open("book") as OpenResult.Opened).session
+        val player = ControlledSentencePlayer()
+        val narration = NarrationSessions(sessions, ControlledSpeech(temporary.newFile()), player, backgroundScope)
+        narration.play(session, LocalVoice.ALEX, 0.9f); runCurrent()
+        player.current = PlayerPosition(1450, audible = true)
+        advanceTimeBy(250); runCurrent()
+        narration.background()
+        assertFalse(narration.state.value.active)
+        assertTrue(player.pauses > 0)
+        assertTrue(narration.state.value.message!!.contains("Prepare áudio"))
+        val saved = (sessions.open("book") as OpenResult.Opened).session.point
+        assertEquals(session.point.contentPoint(), saved.contentPoint())
+        assertEquals(1450L, saved.mediaOffsetMs)
+        advanceTimeBy(2000); runCurrent()
+        assertEquals(1450L, (sessions.open("book") as OpenResult.Opened).session.point.mediaOffsetMs)
+        narration.leave()
+    }
+
     @Test fun `replacing a document while synthesis runs must not start its obsolete audio`() = runTest {
         val sessions = ReadingSessions(MemorySessionStore(), PrivateDocuments(temporary.newFolder()), TestEpubReader())
         sessions.import("book", "one.epub") { ByteArrayInputStream("one".toByteArray()) }
@@ -188,12 +209,13 @@ internal class ControlledSentencePlayer : SentencePlayer {
     var current = PlayerPosition(0)
     var startedAt = -1L
     var speed = 0f
+    var pauses = 0
     override suspend fun play(file: File, offsetMs: Long, speed: Float) {
         startedAt = offsetMs; this.speed = speed; current = PlayerPosition(offsetMs)
     }
     override fun position() = current
     override suspend fun playPrepared(clip: AudioClip, offsetMs: Long, speed: Float) = play(clip.file, offsetMs, speed)
     override fun adjustSpeed(speed: Float) { this.speed = speed }
-    override fun pause() { current = current.copy(audible = false) }
+    override fun pause() { pauses++; current = current.copy(audible = false) }
     override fun release() {}
 }

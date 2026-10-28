@@ -28,11 +28,15 @@ interface SentenceSpeech {
 }
 data class PlayerPosition(val offsetMs: Long, val audible: Boolean = false, val ended: Boolean = false,
     val interrupted: Boolean = false)
+/** What the media notification and the system show about the active reading session. */
+data class PlaybackDescription(val title: String = "VoxLibris", val subtitle: String = "",
+    val bookId: String? = null)
 interface SentencePlayer {
     /** Returns when playback starts, ends, fails or is interrupted; buffering is not audible. */
     suspend fun play(file: File, offsetMs: Long, speed: Float)
     suspend fun playPrepared(clip: AudioClip, offsetMs: Long, speed: Float) { error("Player sem suporte ao áudio preparado") }
     fun adjustSpeed(speed: Float) { error("Player sem ajuste de velocidade") }
+    fun describe(description: PlaybackDescription) {}
     fun position(): PlayerPosition
     fun pause()
     fun release()
@@ -91,6 +95,17 @@ class NarrationSessions(private val reading: ReadingSessions, private val speech
     }
 
     suspend fun pause() = commands.withLock { stop() }
+
+    /**
+     * The reader screen stopped (screen off, another app or the car). Prepared playback may keep
+     * running under the media service; immediate narration would need background synthesis, so it
+     * pauses at the confirmed media offset and asks for an explicit resume.
+     */
+    suspend fun background() = commands.withLock {
+        if (!mutable.value.active || mutable.value.prepared) return@withLock
+        stop()
+        mutable.value = mutable.value.copy(message = "A narração imediata pausou ao sair da tela. Prepare áudio para continuar com a tela apagada ou pelo Bluetooth. O ponto foi preservado.")
+    }
 
     private fun narrationLimit(session: SilentSession): String = session.content.pdf?.narrationStopPage?.let {
         "Áudio limitado antes da página $it por um problema de extração identificado. Confira a extração e o original ou volte ao livro e substitua o arquivo; cadastro e dados serão preservados. A leitura visual continua disponível."

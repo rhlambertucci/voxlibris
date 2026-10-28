@@ -70,6 +70,10 @@ class CatalogViewModel @JvmOverloads constructor(
     private val storageRoot: File = application.filesDir,
 ) : AndroidViewModel(application) {
     private val catalog = Catalog(RoomBookStore(database))
+    internal fun backups() = br.com.voxlibris.backup.Backups(RoomBackupSource(database, storageRoot),
+        AndroidBackupReceipt(File(getApplication<Application>().noBackupFilesDir, "last-backup-revision")),
+        File(getApplication<Application>().cacheDir, "backup-export"))
+    internal fun backupChanges(): Flow<Unit> = RoomBackupSource(database, storageRoot).changes()
     private val libraries = Libraries(RoomLibraryStore(database))
     private val readings = Readings(RoomReadingStore(database))
     private val ratings = Ratings(RoomRatingStore(database))

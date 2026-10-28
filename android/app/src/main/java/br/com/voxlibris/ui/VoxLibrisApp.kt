@@ -194,6 +194,8 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
                                     model.editContext(ContextScope.Request)
                                 }
                                 "Perfil" -> ProfileScreen(state, model, conversationModel::open) {
+                                    BackupControls(viewModel(factory = BackupViewModel.factory(model)))
+                                    HorizontalDivider()
                                     VoiceControls()
                                     HorizontalDivider()
                                     AccessControls(accessModel, openAccessUrl)

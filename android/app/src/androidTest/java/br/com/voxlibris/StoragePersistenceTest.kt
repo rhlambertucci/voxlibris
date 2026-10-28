@@ -100,6 +100,20 @@ class StoragePersistenceTest {
         assertTrue(File(f.root, "documents/unknown.epub").exists())
     }
 
+    @Test fun removingAudioFromIdenticalCopyAlsoInvalidatesItsSharedPack() = fixture { f ->
+        val other = (Catalog(RoomBookStore(f.db)).save(BookDraft(title = "Cópia idêntica")) as SaveResult.Saved).book
+        f.reading().import(other.id, "same.epub", f::epub)
+        val store = RoomPreparedAudioStore(f.db)
+        store.save(store.jobs().single().copy(id = "shared", bookId = other.id))
+        assertEquals(RemovalResult.Removed(false), f.storage().remove(other.id, Removal.AUDIO))
+        assertFalse(f.pack.exists())
+        assertTrue(store.jobs().isEmpty())
+        assertNull(store.segment("segment"))
+        assertTrue(f.reading().open(f.book.id) is OpenResult.Opened)
+        assertTrue(f.reading().open(other.id) is OpenResult.Opened)
+        assertEquals(2, Catalog(RoomBookStore(f.db)).books().size)
+    }
+
     @Test fun removedAudioCanBePreparedAgainWithoutChangingDocumentOrPoint() = fixture { f ->
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val prepared = PreparedAudioSessions(f.reading(), WaveFixtureSpeech(File(f.root, "source.wav"), 1),

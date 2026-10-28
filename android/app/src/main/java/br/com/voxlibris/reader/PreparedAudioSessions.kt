@@ -175,13 +175,12 @@ class PreparedAudioSessions(private val reading: ReadingSessions, private val sp
 
     private suspend fun run(original: PreparationJob) {
         val lease = Any()
-        val exists = StorageAccess.gate.withLock {
-            // Removal can win the race before the worker starts.
-            if (store.jobs().none { it.id == original.id }) false
-            else { StorageAccess.readerOpened(lease); true }
-        }
-        if (!exists) return
-        var job = original.copy(status = PreparationStatus.RUNNING, message = null)
+        val queued = StorageAccess.gate.withLock {
+            // Removal may delete this job or rewind a shared preparation before it starts.
+            store.jobs().firstOrNull { it.id == original.id && it.status == PreparationStatus.QUEUED }
+                ?.also { StorageAccess.readerOpened(lease) }
+        } ?: return
+        var job = queued.copy(status = PreparationStatus.RUNNING, message = null)
         try {
             store.save(job); refresh()
             check(job.configuration == configuration) { "A configuração mudou. Crie um novo preparo." }

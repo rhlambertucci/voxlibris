@@ -195,6 +195,7 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
                                 }
                                 "Perfil" -> ProfileScreen(state, model, conversationModel::open) {
                                     BackupControls(viewModel(factory = BackupViewModel.factory(model)))
+                                    RestoreControls(viewModel(factory = RestoreViewModel.factory(model)))
                                     HorizontalDivider()
                                     VoiceControls()
                                     HorizontalDivider()

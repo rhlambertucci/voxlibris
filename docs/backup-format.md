@@ -110,17 +110,99 @@ diretório de configurações atualizam o lembrete; durante verificação falha,
 não se afirma que os dados estão exportados. Progresso exclusivamente de áudio
 regenerável não representa mudança nos registros mínimos do backup.
 
-## Contrato para a restauração seguinte
+## Restauração protegida (#44)
 
-Esta entrega **não implementa restauração**. O leitor do próximo ticket deve
-limitar tamanho/iterações antes de derivar, rejeitar versão incompatível,
-autenticar o envelope inteiro **antes de confiar no ZIP/JSON**, validar nomes,
-unicidade, limites de expansão, inventário, SHA-256, schema, relações e tipos.
-Senha errada, adulteração ou truncamento não podem modificar o acervo atual.
-Após resumo e confirmação, restaurar sem fusão, preservando cópia atual e dados
-locais excluídos (credenciais, vozes e arquivos), reaproveitando documentos apenas
-com identidade segura. `included=false` nunca significa arquivo disponível;
-nenhuma referência de áudio desta cópia autoriza reprodução de mídia ausente.
+Em **Perfil → Restaurar backup**, escolha uma cópia para leitura, informe a senha
+e use **Inspecionar backup sem substituir**. O aplicativo apresenta quantidade de
+livros, documentos disponíveis e documentos ausentes. **Manter dados atuais**
+descarta a inspeção; somente **Substituir todos os registros** autoriza a troca.
+O seletor abre o backup apenas para leitura. Não há fusão nem escrita em backups
+anteriores. Os avisos indicam reimportação pelo Acervo, autenticação em Perfil e
+obtenção de vozes offline em aparelho novo; áudio preparado precisa ser regenerado.
+
+`Restores.inspect`, `confirm` e `discard` são os casos de uso públicos. Uma
+confirmação pertence à instância que produziu a inspeção, não pode ser repetida e
+é invalidada se a revisão atual tiver mudado. A senha é limpa também nos caminhos
+de falha e cancelamento. A interface não salva senha nem URI em estado persistente.
+
+### Autenticação e limites
+
+A entrada é copiada para staging privado com limite de **128 MiB antes da
+derivação**. Cabeçalho e parâmetros devem corresponder ao formato 1 e a
+600.000–3.000.000 iterações. O GCM precisa autenticar todo o conteúdo antes de
+abrir o ZIP ou interpretar JSON. O tamanho é limitado porque providers JCA podem
+reter o conteúdo até verificar a tag; a exportação continua sem esse teto, portanto
+cópias maiores devem ser exportadas sem documentos e os arquivos reimportados.
+O limite é explícito na interface, não uma promessa de desempenho ou de tamanho
+por livro. `records.json` tem teto de 64 MiB; manifesto, 4 MiB; expansão total,
+256 MiB; inventário, 20.000 documentos; registros, 200.000 linhas.
+
+São rejeitados caminhos não permitidos, entradas e chaves duplicadas, inventário
+divergente, arquivos ausentes/extras, hashes ou tamanhos diferentes e schema Room
+diferente do atual (13). Um banco Room temporário recebe exatamente os 23 conjuntos
+exportados, com tipos e colunas completos, chaves primárias e estrangeiras,
+invariantes de domínio e decodificação dos campos compostos. Não se migram cópias
+incompatíveis por tentativa. EPUB incluído passa pelo leitor Readium/índice do
+produto; PDF passa pelo parser PDF do Android. Falha impede a confirmação.
+
+### Publicação e recuperação
+
+Antes de apagar registros, uma transação Room confere novamente a revisão e
+preserva snapshot lógico e documentos atuais em
+`noBackupFilesDir/restore-recovery/before-restore-*`. Arquivos e diretórios são
+sincronizados; `READY` distingue uma cópia preparada de uma tentativa incompleta.
+Essas cópias são privadas e não cifradas, não substituem a exportação com senha e
+não protegem contra a perda do aparelho. Não há exclusão automática de cópias
+anteriores. Falha ao prepará-las impede a substituição.
+
+Em Perfil, **Inspecionar cópia anterior deste aparelho** permite recuperar a mais
+recente cópia `READY`, sem senha e sem abrir arquivos externos não cifrados.
+`recovery.properties` mantém schema, hash do JSON e inventário dos documentos.
+A inspeção copia esses dados privados para staging e executa as mesmas validações
+de registros/documentos, resumo e confirmação explícita. Cancelar não altera o
+acervo nem a cópia original. Confirmar protege novamente o estado atual antes da
+substituição; cópias incompletas não são oferecidas.
+
+Documentos incluídos são copiados, novamente verificados e publicados com nomes
+imutáveis por SHA-256 antes do commit. Arquivos existentes só são reaproveitados
+se hash e tamanho corresponderem; um arquivo divergente no caminho de publicação
+impede a troca, em vez de ser sobrescrito. Outros arquivos nunca são removidos.
+Uma falha pode deixar uma nova cópia imutável sem referência, mas não uma referência
+confirmada a uma cópia parcial. Os bytes de credenciais, modelos/vozes e áudio
+local ficam fora da substituição. `included=false` só é disponível se houver
+documento local com identidade verificada. A ausência é informada no resumo.
+
+A troca dos registros acontece numa única transação, sem fusão, incluindo limpeza
+das referências de áudio e da fila antiga de remoções. Nenhum segmento de áudio do
+backup é aceito. Pontos textuais e identidades são preservados; seleções de preparo
+seguem a normalização exportada, pausadas no início do intervalo para regeneração.
+Arquivos antigos de áudio ficam no disco, mas não recebem referências restauradas.
+
+A preferência `_settings.localVoice` também é restaurada, sem alterar recursos
+binários. `settings/restore-publication`, escrito por `AtomicFile` antes de mudar a
+preferência, guarda identificador da tentativa, banco e valores anterior/novo.
+A tabela transitória `restore_publication`, fora dos conjuntos exportados e sem
+mudança do schema Room, grava a mesma tentativa **na transação de substituição**.
+Na reabertura por `CatalogDatabase.open`, um callback recupera a preferência nova
+se o marcador foi confirmado, ou a anterior se o SQLite reverteu a transação.
+A recuperação adquire a transação de escrita antes de decidir, inclusive entre
+instâncias Room, e termina antes de expor o banco aos casos de uso. Antes de
+remover o diário, um checkpoint WAL completo confirma a sincronização do commit;
+se houver impedimento, o diário e o marcador continuam disponíveis para retomar.
+O token lido antes do checkpoint é conferido sob a transação de escrita; se mudou,
+a recuperação reinicia, sem apagar um diário novo com checkpoint de outra tentativa.
+Publicação, recuperação e gravações comuns da seleção compartilham uma trava por
+arquivo. Enquanto houver diário pendente, uma nova seleção é recusada com pedido
+de reabertura; não se aceita uma escolha que a recuperação posterior descartaria.
+Não se sobrescreve um diário ainda pendente com outra restauração. Se faltar
+espaço para recuperar uma configuração, o diário é preservado para nova tentativa
+após liberar espaço. A limpeza posterior ao commit é retomável e não transforma
+uma restauração confirmada em falha parcial. A interface bloqueia outras ações
+durante a publicação; não oferece cancelamento depois da confirmação.
+
+As garantias de recuperação dependem de transação SQLite, rename atômico e sync
+no armazenamento privado Android. Testes com exceções não simulam todas as falhas
+possíveis de hardware ou corrupção do sistema de arquivos.
 
 ## Verificação
 
@@ -136,5 +218,17 @@ nenhuma referência de áudio desta cópia autoriza reprodução de mídia ausen
   confirmação de senha antes do seletor. Não substitui aceite humano do seletor,
   acessibilidade ou volumes grandes. Falta de espaço é injetada como erro de I/O;
   não se lota fisicamente o telefone do usuário.
+
+- JVM: `RestoresTest` usa `Restores` com fronteira de persistência substituída e
+  contêineres autenticados independentes para confirmação, descarte, senha errada,
+  adulteração, truncamento, parâmetros incompatíveis, inventário, hashes, caminhos
+  inseguros, cancelamento e revisão divergente. Não comprova atomicidade Room.
+- Android: `RestorePersistenceTest` cobre banco e arquivos reais, reabertura,
+  falha de troca, diário da voz antes/depois do commit, documentos com/sem inclusão,
+  aparelho novo, reutilização local, conjuntos de domínio e conteúdo inválido.
+- Android UI: `RestoreUiTest` cobre resumo, cancelamento e confirmação explícita
+  usando o caso de uso real sobre banco e diretórios isolados.
+
+Estado de execução e roteiro físico da restauração: `docs/qa/issue-44-restore.md`.
 
 Condições e parâmetros medidos estão em `docs/qa/issue-43-backup.md`.

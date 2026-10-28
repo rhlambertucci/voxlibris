@@ -61,8 +61,9 @@ abstract class CatalogDatabase : RoomDatabase() {
     abstract fun preparedAudioDao(): PreparedAudioDao
     abstract fun storageDao(): StorageDao
     companion object {
-        fun open(context: Context, name: String = "voxlibris.db"): CatalogDatabase =
-            Room.databaseBuilder(context.applicationContext, CatalogDatabase::class.java, name).build()
+        fun open(context: Context, name: String = "voxlibris.db", storageRoot: java.io.File = context.filesDir): CatalogDatabase =
+            Room.databaseBuilder(context.applicationContext, CatalogDatabase::class.java, name)
+                .addCallback(RestorePublication.callback(storageRoot)).build()
     }
 }
 

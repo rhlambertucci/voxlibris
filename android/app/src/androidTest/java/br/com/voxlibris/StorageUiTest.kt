@@ -41,7 +41,12 @@ class StorageUiTest {
             compose.waitUntil(15_000) { !model.state.value.loading && !model.state.value.busy }
             compose.waitForIdle()
         }
-        fun click(text: String) { compose.onNodeWithText(text).performScrollTo().performClick(); settle() }
+        fun click(text: String) {
+            val node = compose.onNodeWithText(text)
+            if (!node.isDisplayed()) node.performScrollTo()
+            node.performClick()
+            settle()
+        }
         fun capture(name: String) {
             val file = File(context.getExternalFilesDir(null), "qa/storage/$name.png").apply { parentFile!!.mkdirs() }
             val node = if (name.endsWith("confirmacao")) compose.onNode(isDialog()) else compose.onRoot()

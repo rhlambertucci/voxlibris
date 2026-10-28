@@ -175,7 +175,8 @@ class StoragePersistenceTest {
         val pack get() = File(root, "audio/prepared/preparation.pack")
         fun reading() = ReadingSessions(RoomSessionStore(db), PrivateDocuments(File(root, "documents")), EpubIndex())
         fun storage() = StorageManagement(RoomStorageStore(db, root, cache))
-        fun epub() = compactPreparationEpub(instrumentation.context.assets).inputStream()
+        private val epubBytes by lazy { compactPreparationEpub(instrumentation.context.assets) }
+        fun epub() = epubBytes.inputStream()
         fun reopen() { db.close(); db = CatalogDatabase.open(context, name) }
         suspend fun seed() {
             book = (Catalog(RoomBookStore(db)).save(BookDraft(title = "Livro com registros")) as SaveResult.Saved).book

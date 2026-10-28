@@ -22,6 +22,8 @@ Uma interrupção após o commit pode deixar bytes pendentes, sem registros apon
 
 `StorageUiTest` percorre inventário, cancelamento, alternativa de remover só arquivo e confirmação de exclusão em Compose + Room, Papel/Noturno e fonte 130%, com capturas em `files/qa/storage`. O teste usa EPUB controlado; PCM sintético não comprova qualidade de voz.
 
+Validação em 27/10/2026: 121 testes unitários aprovados; lint sem erros (22 avisos); sete testes de persistência e um percurso de interface aprovados no emulador Android 16/API 36. As quatro capturas em Papel/Noturno com fonte 130% foram inspecionadas. A instrumentação usou o mesmo código com identificadores temporários `br.com.voxlibris.storageqa` e `.storageqa.test`, configurados por init script externo ao repositório para evitar colisão com outra instrumentação no emulador compartilhado. Isso não altera o identificador de produção nem comprova aceite físico ou anúncio por leitor de tela real.
+
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest :app:lintDebug --console=plain
 .\gradlew.bat :app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=br.com.voxlibris.StoragePersistenceTest,br.com.voxlibris.StorageUiTest' --console=plain

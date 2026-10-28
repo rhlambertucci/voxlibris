@@ -17,7 +17,7 @@ import org.readium.r2.shared.publication.Publication
 data class ReaderState(val loading: Boolean = true, val title: String = "Leitura silenciosa",
     val session: SilentSession? = null, val night: Boolean = false, val font: Double = 1.0,
     val review: Boolean = false, val error: String? = null, val note: String? = null,
-    val voice: LocalVoice = LocalVoice.ALEX)
+    val voice: LocalVoice = LocalVoice.ALEX, val readerVisible: Boolean = false)
 
 class ReaderViewModel(application: Application) : AndroidViewModel(application) {
     private val database = CatalogDatabase.open(application)
@@ -39,7 +39,7 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     var presentSentence: (suspend (ReadingPoint) -> Unit)? = null
     private val narration = NarrationSessions(sessions, speech, player, viewModelScope, preparation) { point ->
         // Prepared playback may continue while the screen is off and the Compose tree is detached.
-        presentSentence?.invoke(point)
+        if (state.value.readerVisible) presentSentence?.invoke(point)
     }
     val narrationState = narration.state
     var publication: Publication? = null
@@ -149,14 +149,19 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
     fun pauseNarration() { viewModelScope.launch { narration.pause() } }
+    fun foreground() {
+        narration.foreground()
+        mutable.update { it.copy(readerVisible = true) }
+    }
     /**
      * The reader screen stopped: prepared playback continues under the media service, immediate
      * narration pauses safely and preparation stops because it still needs the active screen.
      */
     fun background() {
+        mutable.update { it.copy(readerVisible = false) }
         viewModelScope.launch {
-            writes.withLock { preparation.cancel() }
             narration.background()
+            writes.withLock { preparation.cancel() }
         }
     }
 

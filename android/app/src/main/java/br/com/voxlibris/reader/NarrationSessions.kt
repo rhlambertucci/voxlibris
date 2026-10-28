@@ -57,6 +57,9 @@ class NarrationSessions(private val reading: ReadingSessions, private val speech
     private var worker: Job? = null
     private var session: SilentSession? = null
     private var playing: AudioSegment? = null
+    private var foreground = true
+
+    fun foreground() { foreground = true }
 
     suspend fun play(session: SilentSession, voice: LocalVoice, speed: Float) = start(session, voice, speed, false)
 
@@ -81,6 +84,10 @@ class NarrationSessions(private val reading: ReadingSessions, private val speech
 
     private suspend fun start(session: SilentSession, voice: LocalVoice, speed: Float, prepared: Boolean) = commands.withLock {
         stop()
+        if (!foreground && !prepared) {
+            mutable.value = mutable.value.copy(message = "A narração imediata pausou ao sair da tela. Prepare áudio para continuar com a tela apagada ou pelo Bluetooth. O ponto foi preservado.")
+            return@withLock
+        }
         if ((!prepared && speed != 0.9f && speed != 1.0f) || speed !in PreparedAudioSessions.supportedSpeeds) {
             mutable.value = mutable.value.copy(message = "${speed}× precisa de áudio preparado. Prepare áudio ou escolha o modo imediato em 0,9× ou 1,0×.")
             return@withLock
@@ -102,6 +109,7 @@ class NarrationSessions(private val reading: ReadingSessions, private val speech
      * pauses at the confirmed media offset and asks for an explicit resume.
      */
     suspend fun background() = commands.withLock {
+        foreground = false
         if (!mutable.value.active || mutable.value.prepared) return@withLock
         stop()
         mutable.value = mutable.value.copy(message = "A narração imediata pausou ao sair da tela. Prepare áudio para continuar com a tela apagada ou pelo Bluetooth. O ponto foi preservado.")
@@ -178,7 +186,7 @@ class NarrationSessions(private val reading: ReadingSessions, private val speech
                 next = null
                 currentCoroutineContext().ensureActive()
                 check(reading.checkpoint(session, resume)) { "O arquivo mudou ou a posição não pôde ser guardada. Reabra o livro para continuar." }
-                present(resume)
+                if (foreground) present(resume)
                 currentCoroutineContext().ensureActive()
                 check(reading.checkpoint(session, resume)) { "O arquivo mudou ou a posição não pôde ser guardada. Reabra o livro para continuar." }
                 playing = segment

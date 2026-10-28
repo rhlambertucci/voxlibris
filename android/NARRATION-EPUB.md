@@ -1,6 +1,6 @@
 # Narração local de EPUB — #38
 
-O documento registra a fatia imediata da #38 e suas evidências. A #39 acrescenta preparo durável Opus e reprodução acelerada: [contratos e estado atual](PREPARED-AUDIO.md). As referências abaixo a preparo futuro descrevem o estado histórico da #38.
+O documento registra a fatia imediata da #38 e suas evidências. A #39 acrescenta preparo durável Opus e reprodução acelerada: [contratos e estado atual](PREPARED-AUDIO.md). A #41 acrescenta [reprodução preparada em segundo plano e controles de mídia](NARRATION-BACKGROUND.md): o imediato continua pausando ao sair da tela; ganho de foco/reconexão não retomam áudio sozinhos. As referências abaixo a preparo e segundo plano futuros descrevem o estado histórico da #38.
 
 Fatia da [Issue #38](https://github.com/rhlambertucci/voxlibris/issues/38), subordinada à [spec #24](https://github.com/rhlambertucci/voxlibris/issues/24). No leitor EPUB, **Ouvir EPUB** inicia síntese Sherpa/Kokoro e reprodução Media3 locais com a voz escolhida em Perfil (Alex por padrão). Pausar devolve a leitura visual no mesmo ponto. Abrir notas pausa; fechar a nota não autoriza retomada automática. Fonte e Papel/Noturno podem mudar durante o áudio. Capítulos, navegação manual e saída da tela pausam com segurança.
 

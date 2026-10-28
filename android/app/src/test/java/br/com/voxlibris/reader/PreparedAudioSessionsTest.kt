@@ -93,7 +93,8 @@ class PreparedAudioSessionsTest {
         awaitCondition { preparation.state.value.jobs.single().status == PreparationStatus.COMPLETE }
         speech.available = false
         val player = ControlledSentencePlayer()
-        val narration = NarrationSessions(reading, speech, player, backgroundScope, preparation)
+        var presentations = 0
+        val narration = NarrationSessions(reading, speech, player, backgroundScope, preparation) { presentations++ }
         narration.playPrepared(session, LocalVoice.ALEX)
         awaitCondition { player.startedAt == 0L }
         player.pauses = 0
@@ -104,6 +105,13 @@ class PreparedAudioSessionsTest {
         assertTrue(narration.state.value.prepared)
         assertEquals(0, player.pauses)
         assertEquals(2300L, player.position().offsetMs)
+        player.startedAt = -1
+        player.current = PlayerPosition(2400, ended = true)
+        advanceTimeBy(250); runCurrent()
+        awaitCondition { player.startedAt == 0L }
+        assertTrue(narration.state.value.active)
+        assertEquals(session.content.sentences[1].point(), narration.state.value.point?.contentPoint())
+        assertEquals(1, presentations)
         narration.pause()
     }
 

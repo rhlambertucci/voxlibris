@@ -144,7 +144,8 @@ class NarrationSessionsTest {
         sessions.import("book", "book.epub") { ByteArrayInputStream("book".toByteArray()) }
         val session = (sessions.open("book") as OpenResult.Opened).session
         val player = ControlledSentencePlayer()
-        val narration = NarrationSessions(sessions, ControlledSpeech(temporary.newFile()), player, backgroundScope)
+        val speech = ControlledSpeech(temporary.newFile())
+        val narration = NarrationSessions(sessions, speech, player, backgroundScope)
         narration.play(session, LocalVoice.ALEX, 0.9f); runCurrent()
         player.current = PlayerPosition(1450, audible = true)
         advanceTimeBy(250); runCurrent()
@@ -155,8 +156,18 @@ class NarrationSessionsTest {
         val saved = (sessions.open("book") as OpenResult.Opened).session.point
         assertEquals(session.point.contentPoint(), saved.contentPoint())
         assertEquals(1450L, saved.mediaOffsetMs)
+        val requests = speech.requests.size
+        narration.play((sessions.open("book") as OpenResult.Opened).session, LocalVoice.ALEX, 0.9f)
+        runCurrent()
+        assertFalse(narration.state.value.active)
+        assertEquals(requests, speech.requests.size)
         advanceTimeBy(2000); runCurrent()
         assertEquals(1450L, (sessions.open("book") as OpenResult.Opened).session.point.mediaOffsetMs)
+        narration.foreground()
+        narration.play((sessions.open("book") as OpenResult.Opened).session, LocalVoice.ALEX, 0.9f)
+        runCurrent()
+        assertTrue(narration.state.value.active)
+        assertEquals(1450L, player.startedAt)
         narration.leave()
     }
 

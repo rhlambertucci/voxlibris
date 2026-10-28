@@ -16,6 +16,7 @@ import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
 import br.com.voxlibris.R
 import br.com.voxlibris.ReaderActivity
@@ -39,7 +40,6 @@ class PlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
-        android.util.Log.d("PlaybackService", "onCreate")
         val player = ExoPlayer.Builder(this)
             .setMediaSourceFactory(DefaultMediaSourceFactory(
                 DefaultDataSource.Factory(this, PackedAudioDataSource.Factory())))
@@ -94,7 +94,6 @@ class PlaybackService : MediaSessionService() {
                     customCommand: SessionCommand, args: Bundle): ListenableFuture<SessionResult> =
                     when (customCommand.customAction) {
                         ACTION_STOP -> {
-                            android.util.Log.d("PlaybackService", "ACTION_STOP")
                             session.player.pause()
                             // The notification update triggered by the pause may start the service
                             // again; stop after that update has settled.
@@ -105,13 +104,13 @@ class PlaybackService : MediaSessionService() {
                         ACTION_ACTIVITY -> {
                             val bookId = args.getString(ARG_BOOK_ID)
                             if (bookId.isNullOrBlank()) Futures.immediateFuture(
-                                SessionResult(SessionResult.RESULT_ERROR_BAD_VALUE))
+                                SessionResult(SessionError.ERROR_BAD_VALUE))
                             else {
                                 session.setSessionActivity(readerIntent(bookId))
                                 Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
                             }
                         }
-                        else -> Futures.immediateFuture(SessionResult(SessionResult.RESULT_ERROR_NOT_SUPPORTED))
+                        else -> Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
                     }
             })
             .build()
@@ -126,7 +125,6 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
-        android.util.Log.d("PlaybackService", "onDestroy")
         session?.run {
             player.release()
             release()

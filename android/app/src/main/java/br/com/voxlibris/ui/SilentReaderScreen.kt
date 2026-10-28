@@ -150,13 +150,13 @@ internal fun SilentReaderScreen(activity: ReaderActivity, model: ReaderViewModel
                                     navigator.go(point.readiumLocator(), animated = false)
                                 var ready = false
                                 repeat(40) {
-                                    if (!ready) {
+                                    if (!ready && model.state.value.readerVisible) {
                                         EpubViewport.prepare(navigator)
                                         ready = EpubViewport.showSentence(navigator, point)
                                         if (!ready) kotlinx.coroutines.delay(25)
                                     }
                                 }
-                                check(ready) { "Não foi possível mostrar a sentença. Reabra o leitor para continuar; o ponto foi preservado." }
+                                check(ready || !model.state.value.readerVisible) { "Não foi possível mostrar a sentença. Reabra o leitor para continuar; o ponto foi preservado." }
                             }
                             onDispose { model.presentSentence = null }
                         }
@@ -177,8 +177,8 @@ internal fun SilentReaderScreen(activity: ReaderActivity, model: ReaderViewModel
                                 }
                             }
                         }
-                        LaunchedEffect(navigator, attached, narration.audible?.contentPoint(), state.night, state.font) {
-                            if (!attached) return@LaunchedEffect
+                        LaunchedEffect(navigator, attached, narration.audible?.contentPoint(), state.night, state.font, state.readerVisible) {
+                            if (!attached || !state.readerVisible) return@LaunchedEffect
                             val point = narration.audible
                             if (point != null) {
                                 model.navigationEnabled = false

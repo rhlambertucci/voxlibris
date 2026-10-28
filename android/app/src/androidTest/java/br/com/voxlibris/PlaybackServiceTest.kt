@@ -2,7 +2,9 @@ package br.com.voxlibris
 
 import android.Manifest
 import android.app.NotificationManager
+import android.app.ActivityManager
 import android.content.ComponentName
+import android.content.Intent
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Build
@@ -15,6 +17,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import br.com.voxlibris.data.AndroidOpusEncoder
 import br.com.voxlibris.data.Media3SentencePlayer
+import br.com.voxlibris.data.CatalogDatabase
+import br.com.voxlibris.data.RoomBookStore
+import br.com.voxlibris.data.RoomSessionStore
+import br.com.voxlibris.data.RoomPreparedAudioStore
+import br.com.voxlibris.catalog.Catalog
+import br.com.voxlibris.catalog.BookDraft
+import br.com.voxlibris.catalog.SaveResult
+import br.com.voxlibris.reader.*
 import br.com.voxlibris.playback.PlaybackService
 import br.com.voxlibris.reader.AudioSegment
 import br.com.voxlibris.reader.PackedAudioFiles
@@ -25,6 +35,10 @@ import java.io.File
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -32,6 +46,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
+import org.junit.Assume.assumeFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,8 +64,11 @@ class PlaybackServiceTest {
     private val audioManager get() = context.getSystemService(AudioManager::class.java)
     private val notifications get() = context.getSystemService(NotificationManager::class.java)
     private val root = File(context.filesDir, "playback-test-${UUID.randomUUID()}").apply { mkdirs() }
+    private var ownsSession = false
 
     @Before fun allowNotifications() {
+        assumeFalse("Use an idle test install without an existing playback session", serviceRunning())
+        ownsSession = true
         if (Build.VERSION.SDK_INT >= 33) try {
             instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.POST_NOTIFICATIONS)
         } catch (_: Exception) {
@@ -58,8 +76,15 @@ class PlaybackServiceTest {
         }
     }
 
-    @After fun cleanup() {
+    @After fun cleanup() = runBlocking {
+        if (ownsSession) {
+            context.stopService(Intent(context, PlaybackService::class.java))
+            await("service and media notification disappear before the next case") {
+                !serviceRunning() && notifications.activeNotifications.none { it.id == 1001 }
+            }
+        }
         root.deleteRecursively()
+        Unit
     }
 
     @Test fun preparedAudioKeepsPlayingWhenTheActivityStopsAndShowsMediaControls() = runBlocking {
@@ -151,7 +176,70 @@ class PlaybackServiceTest {
             withContext(Dispatchers.Main) { audio.play() }
             await("explicit controller play resumes") { withContext(Dispatchers.Main) { audio.isPlaying } }
         } finally {
-            controller?.let { audio -> withContext(Dispatchers.Main) { audio.release() } }
+            controller?.let { audio -> withContext(Dispatchers.Main) { audio.pause(); audio.release() } }
+        }
+    }
+
+    @Test fun preparedSentencesPersistAcrossBackgroundPauseAndExplicitRemoteResume() = runBlocking {
+        val name = "playback-${UUID.randomUUID()}.db"
+        val database = CatalogDatabase.open(context, name)
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val reading = ReadingSessions(RoomSessionStore(database), PrivateDocuments(File(root, "documents")), EpubIndex())
+        val speech = WaveFixtureSpeech(File(root, "narration.wav"), seconds = 2)
+        val preparation = PreparedAudioSessions(reading, speech, AndroidOpusEncoder(File(root, "encoder")),
+            RoomPreparedAudioStore(database), PackedAudioFiles(File(root, "packs")), scope)
+        val player = Media3SentencePlayer(context)
+        var presentations = 0
+        val narration = NarrationSessions(reading, speech, player, scope, preparation) { presentations++ }
+        var remote: MediaController? = null
+        try {
+            val book = (Catalog(RoomBookStore(database)).save(BookDraft(title = "Background integration")) as SaveResult.Saved).book
+            reading.import(book.id, "corpus.epub") { instrumentation.context.assets.open("epub/corpus-1.epub") }
+            val session = (reading.open(book.id) as OpenResult.Opened).session
+            withContext(Dispatchers.Main) { preparation.prepare(session, LocalVoice.ALEX, PreparationSelection.Book) }
+            await("all fixture sentences are prepared") {
+                preparation.state.value.jobs.singleOrNull()?.status == PreparationStatus.COMPLETE
+            }
+            player.externalPlay = {
+                scope.launch {
+                    if (!narration.state.value.active)
+                        narration.playPrepared((reading.open(book.id) as OpenResult.Opened).session, LocalVoice.ALEX)
+                }
+            }
+            withContext(Dispatchers.Main) { narration.playPrepared(session, LocalVoice.ALEX) }
+            await("first sentence is audible") { narration.state.value.audible != null }
+            val first = narration.state.value.point!!.contentPoint()
+            withContext(Dispatchers.Main) { narration.background() }
+            compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+            await("next prepared sentence plays without presenting the stopped screen") {
+                narration.state.value.audible?.contentPoint()?.let { it != first } == true
+            }
+            assertEquals(1, presentations)
+            remote = connect()
+            val controller = remote
+            withContext(Dispatchers.Main) { controller.pause() }
+            await("remote pause checkpoints the cursor") { !narration.state.value.active }
+            val saved = (reading.open(book.id) as OpenResult.Opened).session.point
+            assertTrue(saved.mediaId.isNotBlank())
+            delay(400)
+            assertEquals(saved, (reading.open(book.id) as OpenResult.Opened).session.point)
+            withContext(Dispatchers.Main) { controller.play() }
+            await("explicit remote play resumes the public narration session") {
+                narration.state.value.active && narration.state.value.audible != null
+            }
+            assertEquals(saved.contentPoint(), narration.state.value.point!!.contentPoint())
+            assertTrue(narration.state.value.point!!.mediaOffsetMs >= saved.mediaOffsetMs)
+            withContext(Dispatchers.Main) { narration.pause() }
+            val reopened = CatalogDatabase.open(context, name)
+            try {
+                val sessions = ReadingSessions(RoomSessionStore(reopened), PrivateDocuments(File(root, "documents")), EpubIndex())
+                assertEquals(narration.state.value.point, (sessions.open(book.id) as OpenResult.Opened).session.point)
+            } finally { reopened.close() }
+        } finally {
+            withContext(Dispatchers.Main) { remote?.release(); narration.leave(); preparation.cancel() }
+            scope.cancel()
+            database.close()
+            context.deleteDatabase(name)
         }
     }
 
@@ -171,6 +259,9 @@ class PlaybackServiceTest {
         }
         return future.get(15, TimeUnit.SECONDS)
     }
+
+    private fun serviceRunning() = context.getSystemService(ActivityManager::class.java)
+        .getRunningServices(Int.MAX_VALUE).any { it.service.className == PlaybackService::class.java.name }
 
     private suspend fun await(message: String, condition: suspend () -> Boolean) {
         try {

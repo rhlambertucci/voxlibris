@@ -30,6 +30,7 @@ dependencies {
     implementation("com.k2fsa.sherpa:sherpa-onnx:1.12.32@aar")
     implementation("org.apache.commons:commons-compress:1.28.0")
     implementation("androidx.media3:media3-exoplayer:1.8.0")
+    implementation("androidx.media3:media3-session:1.8.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     // Readium 3.1.2 uses Kotlin 2.1.21, compatible with this project's Kotlin 2.2.10.
     implementation("org.readium.kotlin-toolkit:readium-shared:3.1.2")

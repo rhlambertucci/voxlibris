@@ -18,6 +18,10 @@ A [#39](https://github.com/rhlambertucci/voxlibris/issues/39) acrescenta fila re
 
 A [#40](https://github.com/rhlambertucci/voxlibris/issues/40) reutiliza a sessão de áudio para PDF textual em fluxo, com destaque por sentença, ponto parcial compartilhado e velocidades imediatas/preparadas. O áudio e sua antecipação param antes da primeira página com problema detectado, com saídas de conferência/substituição. Não exige migração nova. Contratos, distinção entre testes com dublês/armazenamento real e aceite pendente no S24 FE estão em [NARRATION-PDF.md](NARRATION-PDF.md).
 
+## Segundo plano e Bluetooth — #41
+
+A #41 move o player para um serviço Media3: áudio preparado pode continuar com a tela apagada e ser controlado pela notificação/controles de mídia, sem Android Auto. Narração imediata pausa e preparo é cancelado ao sair da tela; foco e desconexão exigem retomada explícita. Contratos, testes, roteiro e aceite pendente no S24 FE estão em [NARRATION-BACKGROUND.md](NARRATION-BACKGROUND.md).
+
 ## Leitura silenciosa — #35
 
 A [#35](https://github.com/rhlambertucci/voxlibris/issues/35) acrescenta importação privada de EPUB, Readium sem TTS, capítulos, notas, fonte/temas e retomada persistente no Início. Contratos, dependências, limites, testes e roteiro de aceite físico estão em [READING-EPUB.md](READING-EPUB.md). A migração v8→v9 apenas acrescenta documentos, pontos e aparência do leitor; os cadastros existentes não recebem arquivo ou sessão presumidos.

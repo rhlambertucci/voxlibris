@@ -20,8 +20,14 @@ class ReaderActivity : FragmentActivity() {
         model.load(bookId)
         setContent { SilentReaderScreen(this, model, bookId) }
     }
+    override fun onStart() {
+        super.onStart()
+        model.foreground()
+    }
     override fun onStop() {
-        model.leave()
+        // Rotation keeps the ViewModel and the media service; leaving the screen (screen off,
+        // another app or the car) keeps prepared playback and pauses immediate narration safely.
+        if (!isChangingConfigurations) model.background()
         super.onStop()
     }
 }

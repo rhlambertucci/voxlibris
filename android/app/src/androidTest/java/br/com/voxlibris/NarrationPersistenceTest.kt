@@ -4,9 +4,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import br.com.voxlibris.catalog.*
 import br.com.voxlibris.data.*
 import br.com.voxlibris.reader.*
+import br.com.voxlibris.voice.LocalVoice
 import java.io.File
 import java.util.UUID
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.*
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
@@ -40,6 +41,40 @@ class NarrationPersistenceTest {
         } finally { database.close(); context.deleteDatabase(name); directory.deleteRecursively() }
     }
 
+    @Test fun interruptionPersistsTheMediaOffsetAndReopeningNeverStartsAudio() = runBlocking {
+        val name = "interruption-${UUID.randomUUID()}.db"
+        val directory = File(context.filesDir, "$name-documents")
+        var database = CatalogDatabase.open(context, name)
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        fun sessions() = ReadingSessions(RoomSessionStore(database), PrivateDocuments(directory), ReadiumPublications(context))
+        try {
+            val book = (Catalog(RoomBookStore(database)).save(BookDraft(title = "Interrupção de áudio")) as SaveResult.Saved).book
+            sessions().import(book.id, "corpus.epub") { instrumentation.context.assets.open("epub/corpus-1.epub") }
+            val session = (sessions().open(book.id) as OpenResult.Opened).session
+            val player = InterruptingPlayer()
+            val narration = NarrationSessions(sessions(), WaveFixtureSpeech(File(directory, "fixture.wav")), player, scope)
+            narration.play(session, LocalVoice.ALEX, 1.0f)
+            withTimeout(15000) { while (player.plays == 0) delay(20) }
+            player.current = PlayerPosition(1700, audible = true)
+            delay(250)
+            player.current = PlayerPosition(1700, interrupted = true)
+            withTimeout(15000) { while (narration.state.value.active) delay(20) }
+            narration.leave()
+
+            val saved = (sessions().open(book.id) as OpenResult.Opened).session.point
+            assertEquals(session.point.contentPoint(), saved.contentPoint())
+            assertEquals(1700L, saved.mediaOffsetMs)
+            assertTrue(saved.mediaId.isNotBlank())
+
+            database.close(); database = CatalogDatabase.open(context, name)
+            val reopened = (sessions().open(book.id) as OpenResult.Opened).session
+            assertEquals(saved, reopened.point)
+            assertEquals(1, player.plays)
+        } finally {
+            scope.cancel(); database.close(); context.deleteDatabase(name); directory.deleteRecursively()
+        }
+    }
+
     @Test fun versionTenMigrationPreservesVisualPointAndAddsEmptyMediaFields() = runBlocking {
         val name = "narration-migration-${UUID.randomUUID()}.db"
         val schema = instrumentation.context.assets.open("br.com.voxlibris.data.CatalogDatabase/10.json")
@@ -67,4 +102,17 @@ class NarrationPersistenceTest {
             assertEquals("EPUB", RoomSessionStore(database).active("old")!!.format)
         } finally { database.close(); context.deleteDatabase(name) }
     }
+}
+
+/** Stands in for the media output only; Room, private files and the use cases are real. */
+private class InterruptingPlayer : SentencePlayer {
+    @Volatile var current = PlayerPosition(0)
+    @Volatile var plays = 0
+    override suspend fun play(file: File, offsetMs: Long, speed: Float) {
+        plays++
+        while (!current.interrupted && !current.ended) delay(20)
+    }
+    override fun position() = current
+    override fun pause() {}
+    override fun release() {}
 }

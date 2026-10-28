@@ -170,6 +170,9 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
                     Column(Modifier.fillMaxSize().padding(insets).imePadding()) {
                         if (state.loadError != null) ErrorMessage(state.loadError!!)
                         if (state.error != null) ErrorMessage(state.error!!)
+                        state.storageMessage?.let { message ->
+                            Text(message, Modifier.fillMaxWidth().padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite })
+                        }
                         if (state.busy && state.draft == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                         when {
                             conversationState.open -> ConversationScreen(conversationState, conversationModel)
@@ -185,6 +188,7 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
                             else -> when (state.page) {
                                 "Início" -> Home(state, onCatalog = { model.navigate("Acervo") }, onAdd = { model.edit() })
                                 "Acervo" -> CatalogList(state, model)
+                                "Armazenamento" -> StorageScreen(state, model)
                                 "Descobrir" -> RecommendationScreen(state, recommendationState, recommendationModel,
                                     onWantToRead = model::wantToRead, onOpenBook = model::open) {
                                     model.editContext(ContextScope.Request)
@@ -200,6 +204,7 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
                 }
             }
         }
+        StorageRemovalDialog(state, model)
         if (state.restartProfile) AlertDialog(
             onDismissRequest = { model.confirmRestartProfile(false) },
             title = { Text("Recomeçar seu perfil?") },
@@ -353,6 +358,8 @@ private fun BookDetails(state: CatalogState, model: CatalogViewModel) {
         BookLibraries(state, model)
         HorizontalDivider()
         BookDocumentControls(state, model)
+        HorizontalDivider()
+        BookStorageControls(state, model)
         Text("Edições e traduções pertencem à mesma obra. Você pode corrigir os dados neste cadastro.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         val draft = book.metadata
         listOf("Sinopse" to draft.synopsis, "Gênero" to draft.genre, "Idioma" to draft.language,

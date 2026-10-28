@@ -1,6 +1,7 @@
 package br.com.voxlibris.reader
 
 import br.com.voxlibris.voice.LocalVoice
+import br.com.voxlibris.catalog.StorageAccess
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.*
@@ -50,58 +51,64 @@ class PreparedAudioSessions(private val reading: ReadingSessions, private val sp
     private var worker: Job? = null
 
     suspend fun restore() = commands.withLock {
-        check(worker?.isActive != true)
-        for (job in store.jobs()) {
-            files.recover(job.id, store.segments(job.id))
-            if (job.status == PreparationStatus.RUNNING || job.status == PreparationStatus.QUEUED)
-                store.save(job.copy(status = PreparationStatus.PAUSED,
-                    message = "Preparo interrompido. Retome para continuar dos segmentos confirmados."))
+        StorageAccess.gate.withLock {
+            check(worker?.isActive != true)
+            for (job in store.jobs()) {
+                files.recover(job.id, store.segments(job.id))
+                if (job.status == PreparationStatus.RUNNING || job.status == PreparationStatus.QUEUED)
+                    store.save(job.copy(status = PreparationStatus.PAUSED,
+                        message = "Preparo interrompido. Retome para continuar dos segmentos confirmados."))
+            }
+            refresh()
         }
-        refresh()
     }
 
     suspend fun prepare(session: SilentSession, voice: LocalVoice, selection: PreparationSelection): String = commands.withLock {
-        check(reading.isCurrent(session)) { "O arquivo mudou. Reabra o livro antes de preparar." }
-        val sentences = session.content.sentences
-        val currentIndex = sentences.indexOfFirst { it.point() == session.point.contentPoint() }
-        val chapter = if (selection is PreparationSelection.Chapter) {
-            val selectedIndex = currentIndex.takeIf { session.point.source == selection.source }
-                ?: sentences.indexOfFirst { it.source == selection.source }
-            session.content.chapters.firstOrNull { selectedIndex in it.startIndex until it.endIndex }
-        } else null
-        val start = when (selection) {
-            PreparationSelection.Book -> 0
-            is PreparationSelection.Chapter -> chapter?.startIndex ?: sentences.indexOfFirst { it.source == selection.source }
-            is PreparationSelection.Minutes -> currentIndex
+        StorageAccess.gate.withLock {
+            check(reading.isCurrent(session)) { "O arquivo mudou. Reabra o livro antes de preparar." }
+            val sentences = session.content.sentences
+            val currentIndex = sentences.indexOfFirst { it.point() == session.point.contentPoint() }
+            val chapter = if (selection is PreparationSelection.Chapter) {
+                val selectedIndex = currentIndex.takeIf { session.point.source == selection.source }
+                    ?: sentences.indexOfFirst { it.source == selection.source }
+                session.content.chapters.firstOrNull { selectedIndex in it.startIndex until it.endIndex }
+            } else null
+            val start = when (selection) {
+                PreparationSelection.Book -> 0
+                is PreparationSelection.Chapter -> chapter?.startIndex ?: sentences.indexOfFirst { it.source == selection.source }
+                is PreparationSelection.Minutes -> currentIndex
+            }
+            require(start >= 0)
+            val end = if (selection is PreparationSelection.Chapter)
+                chapter?.endIndex ?: (start until sentences.size).firstOrNull { sentences[it].source != selection.source } ?: sentences.size
+                else sentences.size
+            check((start until end).all { session.canNarrate(sentences[it].point()) }) {
+                "A seleção contém extração problemática. Confira o PDF ou prepare apenas uma parte anterior ao aviso."
+            }
+            if (selection is PreparationSelection.Minutes) require(selection.count in 1..120)
+            val limit = if (selection is PreparationSelection.Minutes) selection.count * 60000L else 0L
+            val label = when (selection) {
+                PreparationSelection.Book -> "Livro inteiro"
+                is PreparationSelection.Chapter -> chapter?.title?.takeIf { it.isNotBlank() } ?: "Parte atual"
+                is PreparationSelection.Minutes -> "${selection.count} minutos a partir do ponto"
+            }
+            val job = PreparationJob(UUID.randomUUID().toString(), session.document.bookId, session.document.sha256,
+                voice, configuration, label, start, end, start, limit)
+            store.save(job)
+            refresh()
+            startQueue()
+            job.id
         }
-        require(start >= 0)
-        val end = if (selection is PreparationSelection.Chapter)
-            chapter?.endIndex ?: (start until sentences.size).firstOrNull { sentences[it].source != selection.source } ?: sentences.size
-            else sentences.size
-        check((start until end).all { session.canNarrate(sentences[it].point()) }) {
-            "A seleção contém extração problemática. Confira o PDF ou prepare apenas uma parte anterior ao aviso."
-        }
-        if (selection is PreparationSelection.Minutes) require(selection.count in 1..120)
-        val limit = if (selection is PreparationSelection.Minutes) selection.count * 60000L else 0L
-        val label = when (selection) {
-            PreparationSelection.Book -> "Livro inteiro"
-            is PreparationSelection.Chapter -> chapter?.title?.takeIf { it.isNotBlank() } ?: "Parte atual"
-            is PreparationSelection.Minutes -> "${selection.count} minutos a partir do ponto"
-        }
-        val job = PreparationJob(UUID.randomUUID().toString(), session.document.bookId, session.document.sha256,
-            voice, configuration, label, start, end, start, limit)
-        store.save(job)
-        refresh()
-        startQueue()
-        job.id
     }
 
     suspend fun resume(id: String) = commands.withLock {
-        val job = store.jobs().first { it.id == id }
-        check(job.configuration == configuration) { "As vozes ou configurações mudaram. Crie um novo preparo; o áudio anterior foi preservado." }
-        if (job.status != PreparationStatus.COMPLETE && job.status != PreparationStatus.RUNNING) {
-            store.save(job.copy(status = PreparationStatus.QUEUED, message = null))
-            refresh(); startQueue()
+        StorageAccess.gate.withLock {
+            val job = store.jobs().first { it.id == id }
+            check(job.configuration == configuration) { "As vozes ou configurações mudaram. Crie um novo preparo; o áudio anterior foi preservado." }
+            if (job.status != PreparationStatus.COMPLETE && job.status != PreparationStatus.RUNNING) {
+                store.save(job.copy(status = PreparationStatus.QUEUED, message = null))
+                refresh(); startQueue()
+            }
         }
     }
 
@@ -167,7 +174,13 @@ class PreparedAudioSessions(private val reading: ReadingSessions, private val sp
     }
 
     private suspend fun run(original: PreparationJob) {
-        var job = original.copy(status = PreparationStatus.RUNNING, message = null)
+        val lease = Any()
+        val queued = StorageAccess.gate.withLock {
+            // Removal may delete this job or rewind a shared preparation before it starts.
+            store.jobs().firstOrNull { it.id == original.id && it.status == PreparationStatus.QUEUED }
+                ?.also { StorageAccess.readerOpened(lease) }
+        } ?: return
+        var job = queued.copy(status = PreparationStatus.RUNNING, message = null)
         try {
             store.save(job); refresh()
             check(job.configuration == configuration) { "A configuração mudou. Crie um novo preparo." }
@@ -208,10 +221,12 @@ class PreparedAudioSessions(private val reading: ReadingSessions, private val sp
             recordFailure(job, PreparationStatus.FAILED,
                 error.message ?: "Falha no preparo. Confira as vozes e o espaço livre e retome.")
         } finally {
-            withContext(NonCancellable) {
-                speech.close()
-                try { refresh() } catch (_: Exception) { reportStorageFailure() }
-            }
+            try {
+                withContext(NonCancellable) {
+                    speech.close()
+                    try { refresh() } catch (_: Exception) { reportStorageFailure() }
+                }
+            } finally { StorageAccess.readerClosed(lease) }
         }
     }
 

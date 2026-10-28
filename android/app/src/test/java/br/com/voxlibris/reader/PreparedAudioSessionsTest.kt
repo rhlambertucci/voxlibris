@@ -52,6 +52,34 @@ class PreparedAudioSessionsTest {
         }
     }
 
+    @Test fun `queued preparation invalidated by storage waits for explicit resume`() = runTest {
+        val reading = ReadingSessions(MemorySessionStore(), PrivateDocuments(temporary.newFolder()), TestEpubReader())
+        reading.import("book", "book.epub") { ByteArrayInputStream("book".toByteArray()) }
+        val session = (reading.open("book") as OpenResult.Opened).session
+        val delegate = MemoryPreparedAudioStore()
+        var invalidateNextRead = false
+        val store = object : PreparedAudioStore by delegate {
+            override suspend fun jobs(): List<PreparationJob> {
+                val snapshot = delegate.jobs()
+                if (invalidateNextRead && snapshot.any { it.status == PreparationStatus.QUEUED }) {
+                    invalidateNextRead = false
+                    delegate.save(snapshot.single().copy(status = PreparationStatus.PAUSED, nextIndex = 0))
+                }
+                return snapshot
+            }
+        }
+        val preparation = PreparedAudioSessions(reading, ControlledSpeech(temporary.newFile()),
+            FixtureEncoder(temporary.newFile().apply { writeText("opus") }), store,
+            PackedAudioFiles(temporary.newFolder()), backgroundScope)
+        val id = preparation.prepare(session, LocalVoice.ALEX, PreparationSelection.Book)
+        invalidateNextRead = true
+        awaitCondition { preparation.state.value.jobs.single().status == PreparationStatus.PAUSED }
+        assertNull(preparation.audio(session, session.content.sentences.first(), LocalVoice.ALEX))
+        preparation.resume(id)
+        awaitCondition { preparation.state.value.jobs.single().status == PreparationStatus.COMPLETE }
+        assertNotNull(preparation.audio(session, session.content.sentences.first(), LocalVoice.ALEX))
+    }
+
     @Test fun `prepared playback works without voices and changes speed without resetting media position`() = runTest {
         val reading = ReadingSessions(MemorySessionStore(), PrivateDocuments(temporary.newFolder()), TestEpubReader())
         reading.import("book", "book.epub") { ByteArrayInputStream("book".toByteArray()) }

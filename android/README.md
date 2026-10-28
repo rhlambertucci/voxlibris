@@ -99,6 +99,8 @@ As convenções de shell do projeto (PowerShell no Windows) estão em [`docs/age
 
 ## Verificações
 
+Administração de espaço e exclusões conscientes: [STORAGE.md](STORAGE.md) descreve inventário, ações independentes, integridade diante de falhas e o roteiro de aceite físico da #42.
+
 ```powershell
 # Compilação Kotlin e testes unitários em um único caso de uso público
 .\gradlew.bat :app:compileDebugKotlin :app:testDebugUnitTest --tests br.com.voxlibris.catalog.CatalogTest

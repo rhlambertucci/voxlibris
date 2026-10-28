@@ -60,6 +60,13 @@ Este APK usa a chave de desenvolvimento local do Android. Atualizações de test
 
 ## Comportamento e persistência
 
+- Backup manual em **Perfil → Backup com senha**, com EPUB/PDF por padrão ou opção
+  menor sem documentos, seletor de destino Android e lembrete de registros ainda
+  não exportados. Credenciais, vozes/modelos e áudio preparado ficam de fora.
+  Não há recuperação de senha esquecida; uma única cópia no mesmo aparelho não
+  protege contra sua perda. Formato autenticado, inventário, parâmetros medidos,
+  exclusões e contrato para a restauração seguinte: [`../docs/backup-format.md`](../docs/backup-format.md).
+
 - Início, Acervo, Descobrir e Perfil disponíveis sem conta. Interesses declarados e contextos pontuais funcionam offline; conversa, análise por IA e recomendações são opcionais e autorizadas por pedido; arquivos e narração mostram limites explícitos desta fatia.
 - Cadastro/edição de título e autoria (vazia significa desconhecida), capa, sinopse, gênero, idioma, editora, ano e ISBN. Livro é obra, independente de arquivo; outras edições/traduções podem corrigir o mesmo ID, sem criar outra avaliação.
 - Duplicata possível: título normalizado (acentos, caixa, pontuação e espaços) com autoria coincidente/desconhecida, ou ISBN coincidente ignorando separadores. O aviso é heurístico: não identifica toda tradução/título alternativo. O leitor revisa ou salva separado, sem fusão automática.

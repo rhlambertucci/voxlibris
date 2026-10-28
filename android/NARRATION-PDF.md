@@ -22,13 +22,15 @@ As anotações identificadas continuam sob demanda; texto de notas não identifi
 
 - `PdfNarrationSessionsTest`: casos de uso públicos com extração, armazenamento, síntese e player controlados; ponto visual/áudio, frases repetidas, deslocamento parcial, velocidade, preparo, notas/hifens e bloqueio também da antecipação.
 - `PdfNarrationPersistenceTest`: PDF.js Android, corpus PDF real, arquivos privados e Room em disco; limites de uma coluna, colunas, ordem invertida, lacuna e arquivo vazio; notas/hifens, preservação do cadastro/avaliação, reabertura do ponto parcial e falha SQLite real. Síntese e player são dublês neste teste.
-- `PdfNarrationUiTest`: PDF.js, Compose, Room, Opus e Media3 reais, com PCM sintético de teste e documento de identidade única. Verifica ocorrência única destacada, temas/fonte ampliada, pausa, reabertura e notas. **Não usa Kokoro e não comprova fidelidade audível ou suporte ao S24 FE.** Capturas em `files/qa/pdf-narration/` no armazenamento externo do app. O PCM usa a configuração do adaptador na fixture desse documento exclusivo; os arquivos/linhas de preparo de teste são removidos ao concluir.
+- `PdfNarrationUiTest`: PDF.js, Compose, Room, Opus e Media3 reais, com PCM sintético de teste e documento de identidade única. Verifica ocorrência única destacada, temas/fonte ampliada, pausa, reabertura, velocidades 1,5×/2×, transição automática de página e notas. **Não usa Kokoro e não comprova fidelidade audível ou suporte ao S24 FE.** Capturas em `files/qa/pdf-narration/` no armazenamento externo do app. Exige instalação de teste sem pedidos de preparo existentes; caso contrário é ignorado antes de alterar dados. O PCM usa a configuração do adaptador na fixture desse documento exclusivo; os arquivos/linhas de preparo de teste são removidos ao concluir, e a espera de conclusão considera somente o pedido criado.
 
 ```powershell
 .\gradlew.bat :app:compileDebugKotlin :app:testDebugUnitTest --tests 'br.com.voxlibris.reader.*' --console=plain
 .\gradlew.bat :app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=br.com.voxlibris.PdfNarrationPersistenceTest,br.com.voxlibris.PdfNarrationUiTest,br.com.voxlibris.PdfPersistenceTest' --console=plain
 .\gradlew.bat :app:testDebugUnitTest :app:lintDebug --console=plain
 ```
+
+Resultados e condições da execução estão em [VALIDATION-40.md](VALIDATION-40.md); a revisão por eixo está em [qa/pdf-narration-review-20261027.md](qa/pdf-narration-review-20261027.md).
 
 ## Aceite físico pendente
 

@@ -17,6 +17,7 @@ import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.*
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -28,6 +29,11 @@ class PdfNarrationUiTest {
 
     @Test fun preparedPdfHighlightsOneOccurrenceAndKeepsMediaPointAcrossAppearanceNotesAndReopen() {
         val database = CatalogDatabase.open(context)
+        // Preparation/reader restore own the app-wide queue. Never let this synthetic
+        // integration fixture process or recover another book's preparation.
+        val emptyQueue = runBlocking { database.preparedAudioDao().jobs().isEmpty() }
+        if (!emptyQueue) database.close()
+        assumeTrue("Run the synthetic UI test on an emulator/test install with no existing preparation jobs", emptyQueue)
         val documents = PrivateDocuments(File(context.filesDir, "documents"))
         val reading = ReadingSessions(RoomSessionStore(database), documents, PdfIndex(AndroidPdfExtractor(context)))
         val selection = FileVoiceSelection(File(context.filesDir, "settings/local-voice"))
@@ -83,8 +89,8 @@ class PdfNarrationUiTest {
             val session = runBlocking { (reading.open(book.id) as OpenResult.Opened).session }
             val selected = session.content.sentences.filter { it.text == "A mesma frase." }[1].point()
             runBlocking {
-                preparation.prepare(session, LocalVoice.ALEX, PreparationSelection.Book)
-                withTimeout(60000) { preparation.state.first { it.jobs.any { job -> job.status == PreparationStatus.COMPLETE } } }
+                val id = preparation.prepare(session, LocalVoice.ALEX, PreparationSelection.Book)
+                withTimeout(60000) { preparation.state.first { it.jobs.any { job -> job.id == id && job.status == PreparationStatus.COMPLETE } } }
                 preparation.cancel()
             }
             assertTrue(runBlocking { reading.checkpoint(session, selected) })
@@ -110,10 +116,22 @@ class PdfNarrationUiTest {
             assertEquals(partial, point())
             assertFalse(model!!.narrationState.value.active)
             play()
+            for (speed in listOf(1.5f, 2.0f)) {
+                scenario!!.onActivity { model!!.narratePrepared(speed) }
+                compose.waitUntil(10000) { model!!.narrationState.value.speed == speed }
+                assertEquals(selected, model!!.narrationState.value.audible!!.contentPoint())
+            }
             compose.onNodeWithText("Pausar").performClick()
             compose.waitUntil(10000) { paused() }
             assertTrue(point().mediaOffsetMs >= partial.mediaOffsetMs)
+            play()
+            compose.waitUntil(20000) { model!!.narrationState.value.audible?.source == "pdf:3" }
+            compose.onNode(isSelected()).assertTextEquals("Fim do corpus.")
+            compose.onNodeWithText("Pausar").performClick()
+            compose.waitUntil(10000) { paused() }
             // Notes on page 1 remain on demand and do not replace the narrative point.
+            compose.onNodeWithText("Página anterior").performClick()
+            compose.waitUntil(10000) { model!!.state.value.session!!.point.source == "pdf:2" }
             compose.onNodeWithText("Página anterior").performClick()
             compose.waitUntil(10000) { model!!.state.value.session!!.point.source == "pdf:1" }
             val beforeNote = point()

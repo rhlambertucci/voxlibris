@@ -204,20 +204,51 @@ limpeza, na correção do Code Review. Não foi necessário acessar dados do apa
   divergências. A suíte Kotlin/lint descrita anteriormente não foi repetida nesta
   correção restrita a PowerShell/documentação; o teste completo de assinatura foi.
 
-## Pendências explícitas no S24 FE Android 16
+## Pendências remanescentes no S24 FE Android 16
 
-**Todos os itens seguintes estão NÃO EXECUTADOS nesta sessão**:
+O ensaio físico reduzido registrado abaixo não cobre os itens seguintes:
 
-- Registrar build Android, identidade/certificado/versionCode já instalados e espaço.
-- Estabelecer/proteger a chave definitiva e validar sua cópia de recuperação.
-- Criar dados sintéticos e exportar/inspecionar backup protegido antes de atualizar.
-- Instalar inicial e atualizar sem desinstalar, mesma assinatura e versão crescente.
-- Conferir acervo, relações, avaliações, histórico, perfil/recusas/conversas/listas,
+- Estabelecer/proteger a chave definitiva de distribuição e validar sua recuperação.
+- Preparar dados sintéticos e inspecionar o backup protegido; a realização do
+  backup preventivo foi confirmada pelo usuário, mas seu conteúdo não foi auditado.
+- Comparar todas as relações, avaliações, histórico, perfil/recusas/conversas/listas,
   configurações, documentos/pontos e recursos locais após atualização e reinício.
-- Ensaiar restauração com/sem documentos, falha/interrupção e reabertura coerente;
-  executar testes Room/arquivos reais em bancada isolada sem afetar o acervo pessoal.
-- Registrar hashes/versões dos APKs definitivos, evidências sanitizadas e aceite humano.
+- Ensaiar restauração, falha/interrupção e reabertura coerente em bancada isolada.
+- Registrar os artefatos definitivos, concluir a auditoria do acervo e obter aceite humano.
 
 Procedimento seguro e limites de recuperação: [../RELEASE.md](../RELEASE.md).
 Não usar downgrade, desinstalação ou limpeza como correção automática. Esta evidência
 não conclui os critérios físicos da #45 nem autoriza fechar a spec #24.
+
+## Ensaio físico de atualização — 29/10/2026
+
+- **Build:** `master` no commit `6b9df8a482e1da5ac1a296a03eaf555792b4cb75`;
+  `:app:assembleRelease` com `versionCode=2` e `versionName=0.1.1` concluiu com
+  sucesso usando JDK 17 e SDK 36.0.0. O APK é candidato de QA, assinado com a
+  `debug.keystore` local emparelhada com a instalação existente; não é uma chave
+  definitiva de distribuição.
+- **APK:** `br.com.voxlibris`, `versionCode=2`, `versionName=0.1.1`, assinatura
+  v2 válida, SHA-256 `C461E3F89F224A8601B28F3FFB5A0FFD577AAF4087CAE2DBC0324636E51CD0A8`.
+  SHA-256 do certificado: `3922768d7a2173e9b92cfe20392fab9ef94e2c8dfe39661414a5b16c29a28518`.
+- **Instalação anterior:** Galaxy S24 FE (`SM-S721B`), Android 16 / SDK 36,
+  build `BP4A.251205.006.S721BXXSEDZI1`; pacote `br.com.voxlibris` versão
+  `0.1.0`/`versionCode=1`, depurável. O APK instalado foi extraído para verificação;
+  seu certificado tinha o mesmo SHA-256 do candidato.
+- **Atualização:** `adb install -r` retornou `Success`. PackageManager reportou
+  `versionCode=2`, `versionName=0.1.1`, sem flag `DEBUGGABLE` e com a assinatura
+  esperada. `firstInstallTime` permaneceu `2026-10-28 18:49:52`; `lastUpdateTime`
+  passou a `2026-10-29 10:48:52`. Não foi usada desinstalação ou limpeza de dados.
+- **Abertura e logs:** `monkey -p br.com.voxlibris 1` abriu
+  `br.com.voxlibris/.MainActivity`, confirmada como atividade em primeiro plano,
+  com processo ativo. O recorte de logcat desse processo não mostrou `FATAL EXCEPTION`,
+  `AndroidRuntime`, `SQLiteException` ou `ANR`.
+- **Integridade dos dados:** antes da atualização, uma cópia do banco Room principal
+  foi lida sem expor conteúdo: tabelas `books=0` e `readings=0` (também sem linhas
+  em bibliotecas e avaliações). O PackageManager preservou a instalação durante o
+  update. Como a release resultante não é depurável, `run-as` recusou acesso ao banco
+  pós-atualização; portanto não há comparação direta pós-update de todas as tabelas.
+  Este ensaio não demonstra preservação de registros de leitura que não existiam na
+  linha de base nem substitui a checagem funcional completa após reinício.
+- **Resultado:** atualização assinada aprovada pelo Android com certificado igual,
+  aumento de versão e abertura normal. A chave definitiva e as validações pendentes
+  acima continuam necessárias antes do aceite final da #45.

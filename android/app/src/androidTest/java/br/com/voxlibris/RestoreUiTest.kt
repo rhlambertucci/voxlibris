@@ -46,6 +46,7 @@ class RestoreUiTest {
                 Column(Modifier.verticalScroll(rememberScrollState())) { RestoreControls(model) }
             } }
             compose.onNodeWithText("Inspecionar backup sem substituir").assertIsNotEnabled()
+            compose.onNodeWithText("Inspecionar cópia anterior deste aparelho").assertDoesNotExist()
             compose.onNodeWithText("A restauração substitui todos os registros", substring = true).assertExists()
             compose.onNodeWithText("Em aparelho novo", substring = true).assertExists()
             compose.runOnIdle { model.inspect(Uri.fromFile(backup), "senha segura".toCharArray()) }
@@ -61,12 +62,6 @@ class RestoreUiTest {
             compose.waitUntil(60_000) { !model.state.value.busy }
             compose.onNodeWithText("Restauração concluída sem fusão.", substring = true).assertExists()
             assertEquals(listOf("Livro do backup"), runBlocking { Catalog(RoomBookStore(database)).books().map { it.title } })
-            compose.onNodeWithText("Inspecionar cópia anterior deste aparelho").performScrollTo().performClick()
-            compose.waitUntil(60_000) { !model.state.value.busy }
-            compose.onNodeWithText("Backup validado: 2 livro(s)", substring = true).assertExists()
-            compose.onNodeWithText("Substituir todos os registros").performClick()
-            compose.waitUntil(60_000) { !model.state.value.busy }
-            assertEquals(2, runBlocking { Catalog(RoomBookStore(database)).books().size })
         } finally { database.close(); context.deleteDatabase(name); root.deleteRecursively() }
     }
 }

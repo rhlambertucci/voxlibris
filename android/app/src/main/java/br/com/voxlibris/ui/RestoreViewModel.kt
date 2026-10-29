@@ -19,24 +19,6 @@ class RestoreViewModel(private val restores: Restores, private val resolver: Con
     val state = mutable.asStateFlow()
     private var job: Job? = null
 
-    fun inspectPrevious() {
-        if (state.value.busy) return
-        mutable.value = RestoreState(busy = true, message = "Validando a cópia anterior deste aparelho…")
-        job = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            try {
-                val preview = withContext(Dispatchers.IO) { restores.inspectPrevious() }
-                mutable.value = RestoreState(inspection = preview)
-            } catch (cancelled: CancellationException) {
-                mutable.value = RestoreState(message = "Inspeção cancelada. Os dados atuais foram mantidos.")
-                throw cancelled
-            } catch (_: Exception) {
-                mutable.value = RestoreState(message = "Não há cópia anterior válida disponível ou falta espaço para inspecioná-la. Os dados atuais foram mantidos.")
-            } finally {
-                if (!isActive) withContext(NonCancellable + Dispatchers.IO) { restores.discard() }
-            }
-        }
-    }
-
     fun inspect(uri: Uri?, password: CharArray) {
         if (uri == null || state.value.busy) { password.fill('\u0000'); return }
         mutable.value = RestoreState(busy = true, message = "Autenticando e validando o backup…")

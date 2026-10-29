@@ -70,7 +70,7 @@ internal object BackupContainer {
             ZipOutputStream(CipherOutputStream(target, cipher)).use { zip ->
                 snapshot.entries.forEachIndexed { index, entry ->
                     checkActive()
-                    require(entry.path == "records.json" || entry.path.matches(Regex("documents/[a-f0-9]{64}\\.(epub|pdf)")))
+                    require(entry.path == "records.json" || BackupPaths.DOCUMENT.matches(entry.path))
                     zip.putNextEntry(ZipEntry(entry.path))
                     val digest = MessageDigest.getInstance("SHA-256")
                     var bytes = 0L

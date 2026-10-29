@@ -26,8 +26,6 @@ class RoomRestoreStore(private val context: Context, private val database: Catal
     private val root: File, private val recovery: File,
     private val duringSwap: suspend (RestoreSwapPhase) -> Unit = {}) : RestoreStore {
     private val source = RoomBackupSource(database, root)
-    override suspend fun previous(destination: File): RestoreArchive? = PreviousRestore.copyLatest(recovery, destination)
-
     override suspend fun revision(): String {
         RestorePublication(root).recover(database.openHelper.writableDatabase)
         return source.revision()
@@ -38,7 +36,7 @@ class RoomRestoreStore(private val context: Context, private val database: Catal
         val privateDocuments = PrivateDocuments(File(root, "documents"))
         val inventory = documents.map { row ->
             val path = "documents/${row.sha256}.${row.format.lowercase(java.util.Locale.ROOT)}"
-            require(row.sha256.matches(Regex("[a-f0-9]{64}")) && row.format in listOf("EPUB", "PDF") && row.bytes >= 0)
+            require(BackupPaths.DOCUMENT.matches(path) && row.format in listOf("EPUB", "PDF") && row.bytes >= 0)
             val declared = requireNotNull(archive.documents.singleOrNull { it.bookId == row.bookId })
             require(declared.path == path)
             val file = File(archive.directory, path)

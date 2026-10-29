@@ -22,14 +22,10 @@ import org.junit.rules.TemporaryFolder
 class RestoresTest {
     @get:Rule val temporary = TemporaryFolder()
     private class State : RestoreStore {
-        var hasPrevious = false
-        override suspend fun previous(destination: File): RestoreArchive? = if (hasPrevious) {
-            File(destination, "records.json").writeText("{}")
-            RestoreArchive(destination, 13, emptyList(), "validated by persistence adapter")
-        } else null
         var current = "current"
         override suspend fun revision() = current
-        override suspend fun validate(archive: RestoreArchive) = RestoreSummary(1, 0, 0)
+        override suspend fun validate(archive: RestoreArchive) = RestoreSummary(1,
+            archive.documents.count { it.included }, archive.documents.count { !it.included })
         override suspend fun replace(archive: RestoreArchive, expectedRevision: String): File {
             check(current == expectedRevision)
             current = "restored"
@@ -37,29 +33,25 @@ class RestoresTest {
         }
     }
 
-    @Test fun unavailablePreviousCopyLeavesStateUntouchedAndCleansStaging() = runBlocking {
+    @Test fun inputAboveFormerSizeCeilingStillRequiresValidFormatAndLeavesNoStaging() = runBlocking {
         val state = State()
         val workspace = temporary.newFolder()
-        try { Restores(state, workspace).inspectPrevious(); fail("No previous copy") }
-        catch (_: IllegalArgumentException) {}
+        var remaining = 129L * 1024 * 1024
+        val input = object : java.io.InputStream() {
+            override fun read(): Int = if (remaining-- > 0) 0 else -1
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+                if (remaining <= 0) return -1
+                val count = minOf(remaining, length.toLong()).toInt()
+                buffer.fill(0, offset, offset + count)
+                remaining -= count
+                return count
+            }
+        }
+        try { Restores(state, workspace).inspect({ input }, "senha segura".toCharArray()); fail("Invalid format") }
+        catch (failure: IllegalArgumentException) { assertEquals("Formato de backup desconhecido.", failure.message) }
+        assertEquals(0L, remaining)
         assertEquals("current", state.current)
         assertTrue(workspace.listFiles()!!.isEmpty())
-    }
-
-    @Test fun previousCopyRequiresFreshExplicitConfirmationAndCanBeDiscarded() = runBlocking {
-        val state = State().apply { hasPrevious = true }
-        val restores = Restores(state, temporary.newFolder())
-        val preview = restores.inspectPrevious()
-        assertEquals(RestoreSummary(1, 0, 0), preview.summary)
-        assertEquals("current", state.current)
-        restores.discard()
-        try { restores.confirm(preview); fail("Discarded preview") } catch (_: IllegalStateException) {}
-        val stale = restores.inspectPrevious()
-        state.current = "changed"
-        try { restores.confirm(stale); fail("Stale preview") } catch (_: IllegalStateException) {}
-        assertEquals("changed", state.current)
-        restores.confirm(restores.inspectPrevious())
-        assertEquals("restored", state.current)
     }
 
     @Test fun productionExportCanBeInspectedAndRestoredWithoutChangingBackupBytes() = runBlocking {
@@ -95,6 +87,46 @@ class RestoresTest {
         try { Restores(state, temporary.newFolder()).inspect({ backup.inputStream() }, "senha segura".toCharArray()); fail("Duplicate manifest key") }
         catch (_: IllegalArgumentException) {}
         assertEquals("current", state.current)
+    }
+
+    @Test fun productionExportWithMultipleLargeDocumentsCanBeInspectedAndConfirmed() = runBlocking {
+        val source = object : BackupSource {
+            override suspend fun revision() = "large-library"
+            override suspend fun capture(directory: File, includeDocuments: Boolean): BackupSnapshot {
+                val records = File(directory, "records.json").apply { writeText("{}") }
+                val entries = mutableListOf(BackupEntry("records.json", records))
+                val documents = (0 until 2).map { index ->
+                    val file = File(directory, "book-$index")
+                    val digest = MessageDigest.getInstance("SHA-256")
+                    file.outputStream().use { output ->
+                        val buffer = ByteArray(1024 * 1024)
+                        buffer[0] = index.toByte()
+                        repeat(129) { output.write(buffer); digest.update(buffer) }
+                    }
+                    val hash = digest.digest().joinToString("") { "%02x".format(it) }
+                    val path = "documents/$hash.pdf"
+                    entries += BackupEntry(path, file)
+                    BackupDocument("book-$index", path, true)
+                }
+                return BackupSnapshot("large-library", 13, entries, documents)
+            }
+        }
+        val backup = temporary.newFile()
+        Backups(source, object : BackupReceipt {
+            override suspend fun lastRevision(): String? = null
+            override suspend fun exported(revision: String) {}
+        }, temporary.newFolder()).export("senha segura".toCharArray(), true, object : BackupDestination {
+            override suspend fun write(file: File) { file.copyTo(backup, overwrite = true) }
+            override suspend fun abort() {}
+        })
+        val state = State()
+        val restores = Restores(state, temporary.newFolder())
+        val preview = restores.inspect({ backup.inputStream() }, "senha segura".toCharArray())
+        assertEquals(RestoreSummary(1, 2, 0), preview.summary)
+        assertEquals("current", state.current)
+        restores.confirm(preview)
+        assertEquals("restored", state.current)
+        assertTrue(backup.isFile)
     }
 
     @Test fun authenticatedInspectionDoesNotReplaceUntilConfirmedAndConfirmationCannotBeReplayed() = runBlocking {
@@ -203,7 +235,6 @@ class RestoresTest {
     }
     @Test fun requiresInspectionBeforeConfirmation() = runBlocking {
         val store = object : RestoreStore {
-            override suspend fun previous(destination: File): RestoreArchive? = null
             override suspend fun revision() = "current"
             override suspend fun validate(archive: RestoreArchive) = RestoreSummary(1, 0, 0)
             override suspend fun replace(archive: RestoreArchive, expectedRevision: String): File = error("must not replace")

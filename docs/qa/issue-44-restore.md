@@ -30,6 +30,16 @@ dos APKs de aplicativo/testes bem-sucedidos. Os dez testes de `RestoresTest`
 também passaram isoladamente. Compilação Kotlin dos testes Android passou;
 isso não equivale à execução instrumentada descrita adiante.
 
+Correções do review: um teste pelo caso de uso público reproduziu a rejeição de
+uma exportação de produção com dois documentos sintéticos de 129 MiB (258 MiB
+extraídos). Passou após trocar os tetos do contêiner/documentos/expansão por
+verificações de espaço em disco. Outro teste lê uma entrada inválida acima de
+128 MiB e confirma rejeição por formato, limpeza e manutenção do estado atual.
+São testes de contêiner com persistência substituída, não de parsing EPUB/PDF.
+A regex de documentos agora é compartilhada por exportação, inspeção e validação
+Room. Foram removidos a API e o controle de recuperação manual da cópia preventiva;
+continuam os testes de rollback automático e de recuperação da voz na reabertura.
+
 ## Execução Android ainda pendente
 
 O Galaxy S24 FE (`SM-S721B`) estava conectado na descoberta inicial de 28/10/2026,
@@ -80,8 +90,8 @@ Não restaurar sobre o acervo pessoal sem confirmação do leitor.
    interrupção antes/depois do commit da preferência; reabrir o banco e conferir
    estado inteiro anterior ou restaurado, nunca mistura. Verificar cópia `READY`
    anterior e permanência dos backups de origem.
-   Em Perfil, usar **Inspecionar cópia anterior deste aparelho**, cancelar e depois
-   confirmar: verificar retorno ao acervo anterior sem fusão e preservação da cópia.
+   Em Perfil, verificar que não há controle de histórico/rollback manual; a
+   recuperação de falhas ocorre automaticamente pela transação e pelo diário.
    Enquanto o diário estiver pendente, seleção de outra voz deve ser recusada;
    após recuperação, selecionar Santa e reabrir sem perder a nova escolha.
 8. Confirmar que áudio não é retomado usando referências antigas e que as saídas

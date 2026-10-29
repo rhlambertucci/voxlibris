@@ -14,21 +14,17 @@ import javax.crypto.spec.SecretKeySpec
 
 internal object RestoreContainer {
     private data class EntryIntegrity(val bytes: Long, val sha256: String)
-    private const val MAX_BYTES = 128L * 1024 * 1024
-    private val documentPath = Regex("documents/[a-f0-9]{64}\\.(epub|pdf)")
 
     fun read(source: () -> InputStream, password: CharArray, directory: File, checkActive: () -> Unit): RestoreArchive {
         val payload = File(directory, "payload.zip")
         val encrypted = File(directory, "input.vxlbackup")
         source().use { input -> encrypted.outputStream().buffered().use { output ->
             val buffer = ByteArray(64 * 1024)
-            var total = 0L
             while (true) {
                 checkActive()
                 val count = input.read(buffer)
                 if (count < 0) break
-                total += count
-                require(total <= MAX_BYTES) { "Backup excede o limite de 128 MiB." }
+                requireSpace(directory, count)
                 output.write(buffer, 0, count)
             }
         } }
@@ -51,19 +47,21 @@ internal object RestoreContainer {
             try { cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(128, nonce)) }
             finally { key.fill(0) }
             cipher.updateAAD(header)
-            var total = 0L
             payload.outputStream().buffered().use { output ->
                 val buffer = ByteArray(64 * 1024)
                 while (true) {
                     checkActive()
                     val count = input.read(buffer)
                     if (count < 0) break
-                    total += count
-                    require(total <= MAX_BYTES)
-                    cipher.update(buffer, 0, count)?.let(output::write)
+                    cipher.update(buffer, 0, count)?.let { bytes ->
+                        requireSpace(directory, bytes.size)
+                        output.write(bytes)
+                    }
                 }
                 checkActive()
-                output.write(cipher.doFinal())
+                val finalBytes = cipher.doFinal()
+                requireSpace(directory, finalBytes.size)
+                output.write(finalBytes)
             }
             iterations
         }
@@ -72,7 +70,6 @@ internal object RestoreContainer {
 
     private fun unpack(payload: File, directory: File, iterations: Int, checkActive: () -> Unit): RestoreArchive {
         val hashes = linkedMapOf<String, EntryIntegrity>()
-        var expanded = 0L
         ZipFile(payload).use { zip ->
             val entries = zip.entries()
             while (entries.hasMoreElements()) {
@@ -80,11 +77,11 @@ internal object RestoreContainer {
                 val entry = entries.nextElement()
                 val path = entry.name
                 require(hashes.size < 20_002 && !entry.isDirectory && path !in hashes)
-                require(path in setOf("records.json", "manifest.properties") || documentPath.matches(path)) { "Caminho inválido no backup." }
+                require(path in setOf("records.json", "manifest.properties") || BackupPaths.DOCUMENT.matches(path)) { "Caminho inválido no backup." }
                 val limit = when (path) {
                     "records.json" -> 64L * 1024 * 1024
                     "manifest.properties" -> 4L * 1024 * 1024
-                    else -> MAX_BYTES
+                    else -> Long.MAX_VALUE
                 }
                 val file = File(directory, path)
                 check(file.parentFile!!.isDirectory || file.parentFile!!.mkdirs())
@@ -97,8 +94,8 @@ internal object RestoreContainer {
                         val count = input.read(buffer)
                         if (count < 0) break
                         bytes += count
-                        expanded += count
-                        require(bytes <= limit && expanded <= MAX_BYTES * 2) { "Conteúdo expandido excede os limites." }
+                        require(bytes <= limit) { "Conteúdo de registros ou manifesto excede os limites." }
+                        requireSpace(directory, count)
                         digest.update(buffer, 0, count)
                         output.write(buffer, 0, count)
                     }
@@ -126,7 +123,7 @@ internal object RestoreContainer {
             val actual = requireNotNull(hashes[path])
             require(actual.bytes == manifest.getProperty("entry.$index.bytes").toLong())
             require(actual.sha256 == manifest.getProperty("entry.$index.sha256")) { "Integridade divergente." }
-            if (documentPath.matches(path)) require(actual.sha256 == path.substringAfter('/').substringBefore('.'))
+            if (BackupPaths.DOCUMENT.matches(path)) require(actual.sha256 == path.substringAfter('/').substringBefore('.'))
         }
         require("records.json" in declared)
         val documentCount = manifest.getProperty("document.count").toInt()
@@ -135,17 +132,21 @@ internal object RestoreContainer {
         val documents = List(documentCount) { index ->
             val book = manifest.getProperty("document.$index.bookId")
             val path = manifest.getProperty("document.$index.path")
-            require(!book.isNullOrBlank() && books.add(book) && documentPath.matches(path))
+            require(!book.isNullOrBlank() && books.add(book) && BackupPaths.DOCUMENT.matches(path))
             val included = manifest.getProperty("document.$index.included").toBooleanStrict()
             require(included == (path in declared)) { "Inventário de documentos divergente." }
             BackupDocument(book, path, included)
         }
-        require(declared.filter { documentPath.matches(it) }.toSet() == documents.filter { it.included }.map { it.path }.toSet())
+        require(declared.filter { BackupPaths.DOCUMENT.matches(it) }.toSet() == documents.filter { it.included }.map { it.path }.toSet())
         require(manifest.getProperty("documentsRequested") in listOf("true", "false"))
         if (manifest.getProperty("documentsRequested") == "false") require(documents.none { it.included })
         check(payload.delete())
         check(File(directory, "input.vxlbackup").delete())
         return RestoreArchive(directory, manifest.getProperty("schema").toInt(), documents,
             requireNotNull(hashes["records.json"]).sha256)
+    }
+
+    private fun requireSpace(directory: File, bytes: Int) {
+        check(directory.usableSpace >= bytes.toLong()) { "Espaço insuficiente para inspecionar o backup." }
     }
 }

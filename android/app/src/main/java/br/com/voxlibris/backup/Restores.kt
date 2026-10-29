@@ -14,7 +14,6 @@ class RestoreInspection internal constructor(val summary: RestoreSummary,
     internal val archive: RestoreArchive, internal val revision: String)
 
 interface RestoreStore {
-    suspend fun previous(destination: File): RestoreArchive?
     suspend fun revision(): String
     suspend fun validate(archive: RestoreArchive): RestoreSummary
     suspend fun replace(archive: RestoreArchive, expectedRevision: String): File
@@ -23,17 +22,6 @@ interface RestoreStore {
 class Restores(private val store: RestoreStore, private val workspace: File) {
     private val mutex = Mutex()
     private var inspection: RestoreInspection? = null
-
-    suspend fun inspectPrevious(): RestoreInspection = mutex.withLock {
-        discardCurrent()
-        check(workspace.isDirectory || workspace.mkdirs())
-        val directory = Files.createTempDirectory(workspace.toPath(), "inspect-").toFile()
-        try {
-            val archive = requireNotNull(store.previous(directory)) { "Não há cópia anterior concluída neste aparelho." }
-            val revision = store.revision()
-            RestoreInspection(store.validate(archive), archive, revision).also { inspection = it }
-        } catch (failure: Throwable) { directory.deleteRecursively(); throw failure }
-    }
 
     suspend fun inspect(input: () -> InputStream, password: CharArray): RestoreInspection {
         try {

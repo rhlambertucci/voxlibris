@@ -127,15 +127,18 @@ de falha e cancelamento. A interface não salva senha nem URI em estado persiste
 
 ### Autenticação e limites
 
-A entrada é copiada para staging privado com limite de **128 MiB antes da
-derivação**. Cabeçalho e parâmetros devem corresponder ao formato 1 e a
-600.000–3.000.000 iterações. O GCM precisa autenticar todo o conteúdo antes de
-abrir o ZIP ou interpretar JSON. O tamanho é limitado porque providers JCA podem
-reter o conteúdo até verificar a tag; a exportação continua sem esse teto, portanto
-cópias maiores devem ser exportadas sem documentos e os arquivos reimportados.
-O limite é explícito na interface, não uma promessa de desempenho ou de tamanho
-por livro. `records.json` tem teto de 64 MiB; manifesto, 4 MiB; expansão total,
-256 MiB; inventário, 20.000 documentos; registros, 200.000 linhas.
+A entrada é copiada para staging privado antes da derivação, sem teto fixo de
+tamanho para o contêiner, documentos individuais ou total extraído. A cópia,
+a escrita do ZIP autenticado e a extração verificam `usableSpace` antes de gravar;
+falta de espaço ou erro de I/O interrompe a inspeção sem substituir dados.
+É necessário espaço também para o banco temporário, a publicação e a cópia
+preventiva; falha nessas etapas impede ou reverte a transação. Providers JCA podem
+reter conteúdo até verificar a tag, portanto memória e espaço disponíveis ainda
+condicionam a operação; não há promessa de capacidade ilimitada.
+Cabeçalho e parâmetros devem corresponder ao formato 1 e a 600.000–3.000.000
+iterações. O GCM precisa autenticar todo o conteúdo antes de abrir o ZIP ou
+interpretar JSON. Permanecem os limites estruturais: `records.json`, 64 MiB;
+manifesto, 4 MiB; inventário, 20.000 documentos; registros, 200.000 linhas.
 
 São rejeitados caminhos não permitidos, entradas e chaves duplicadas, inventário
 divergente, arquivos ausentes/extras, hashes ou tamanhos diferentes e schema Room
@@ -155,13 +158,15 @@ Essas cópias são privadas e não cifradas, não substituem a exportação com 
 não protegem contra a perda do aparelho. Não há exclusão automática de cópias
 anteriores. Falha ao prepará-las impede a substituição.
 
-Em Perfil, **Inspecionar cópia anterior deste aparelho** permite recuperar a mais
-recente cópia `READY`, sem senha e sem abrir arquivos externos não cifrados.
-`recovery.properties` mantém schema, hash do JSON e inventário dos documentos.
-A inspeção copia esses dados privados para staging e executa as mesmas validações
-de registros/documentos, resumo e confirmação explícita. Cancelar não altera o
-acervo nem a cópia original. Confirmar protege novamente o estado atual antes da
-substituição; cópias incompletas não são oferecidas.
+A proteção é interna à tentativa de substituição, não um histórico de versões
+ou recurso de rollback manual. `recovery.properties` conserva schema, hash do JSON
+e inventário da cópia preventiva. Se a troca falhar antes do commit, o SQLite
+recupera automaticamente os registros anteriores por rollback; documentos antigos
+permanecem intactos e a preferência de voz é reconciliada pelo diário descrito
+adiante, inclusive na reabertura. Não se reaplica um snapshot antigo sobre uma
+transação confirmada. A UI oferece apenas inspeção do backup escolhido, resumo,
+cancelamento e confirmação; não há controles de histórico ou restauração manual
+das cópias preventivas.
 
 Documentos incluídos são copiados, novamente verificados e publicados com nomes
 imutáveis por SHA-256 antes do commit. Arquivos existentes só são reaproveitados
@@ -222,7 +227,11 @@ possíveis de hardware ou corrupção do sistema de arquivos.
 - JVM: `RestoresTest` usa `Restores` com fronteira de persistência substituída e
   contêineres autenticados independentes para confirmação, descarte, senha errada,
   adulteração, truncamento, parâmetros incompatíveis, inventário, hashes, caminhos
-  inseguros, cancelamento e revisão divergente. Não comprova atomicidade Room.
+  inseguros, cancelamento e revisão divergente. Uma exportação de produção com dois
+  documentos sintéticos de 129 MiB testa a extração acima dos antigos tetos por
+  documento e agregado. Uma entrada inválida acima de 128 MiB ainda é
+  recusada por formato, não pelo tamanho. Não comprova parsing EPUB/PDF nem
+  atomicidade Room.
 - Android: `RestorePersistenceTest` cobre banco e arquivos reais, reabertura,
   falha de troca, diário da voz antes/depois do commit, documentos com/sem inclusão,
   aparelho novo, reutilização local, conjuntos de domínio e conteúdo inválido.

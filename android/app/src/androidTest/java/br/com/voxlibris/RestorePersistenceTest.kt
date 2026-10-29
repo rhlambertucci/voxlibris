@@ -50,6 +50,9 @@ class RestorePersistenceTest {
             database.close()
             database = CatalogDatabase.open(context, name, root)
             assertEquals(before, RoomBackupSource(database, root).revision())
+            val preserved = File(root, "safety").listFiles()!!.single { File(it, "READY").isFile }
+            assertTrue(File(preserved, "records.json").isFile)
+            assertTrue(File(preserved, "recovery.properties").isFile)
             val restores = Restores(RoomRestoreStore(context, database, root, File(root, "safety")), File(root, "inspection"))
             val confirmed = restores.inspect({ backup.inputStream() }, "senha segura".toCharArray())
             val safety = restores.confirm(confirmed)
@@ -57,13 +60,6 @@ class RestorePersistenceTest {
             database.close()
             database = CatalogDatabase.open(context, name, root)
             assertEquals(listOf("Livro do backup"), Catalog(RoomBookStore(database)).books().map { it.title })
-            val recovery = Restores(RoomRestoreStore(context, database, root, File(root, "safety")), File(root, "inspection"))
-            val previous = recovery.inspectPrevious()
-            assertEquals(2, previous.summary.books)
-            recovery.discard()
-            assertEquals(1, Catalog(RoomBookStore(database)).books().size)
-            recovery.confirm(recovery.inspectPrevious())
-            assertEquals(setOf("Livro do backup", "Livro posterior"), Catalog(RoomBookStore(database)).books().map { it.title }.toSet())
             assertTrue(backup.isFile)
         } finally { database.close(); context.deleteDatabase(name); root.deleteRecursively() }
     }

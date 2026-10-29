@@ -21,10 +21,9 @@ fun RestoreControls(model: RestoreViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Restaurar backup", style = MaterialTheme.typography.titleLarge)
         Text("A restauração substitui todos os registros, sem fusão. Primeiro validaremos o conteúdo; nada será substituído sem sua confirmação.")
-        Text("Formato 1, dados compatíveis com esta versão e arquivo de até 128 MiB. Para cópias maiores, exporte sem documentos e reimporte os arquivos depois.")
+        Text("Formato 1 e dados compatíveis com esta versão. É necessário espaço livre para validar o backup, extrair documentos e preservar a cópia de segurança atual.")
         Text("No mesmo aparelho, credenciais, vozes e arquivos locais são preservados. Em aparelho novo, será necessário autenticar e instalar vozes novamente. Áudio preparado não é restaurado.")
         Button(enabled = !state.busy, onClick = { launcher.launch(arrayOf("*/*")) }) { Text("Escolher backup para inspecionar") }
-        TextButton(enabled = !state.busy, onClick = model::inspectPrevious) { Text("Inspecionar cópia anterior deste aparelho") }
         if (selected != null) Text("Backup selecionado para leitura; o arquivo original não será alterado.")
         OutlinedTextField(value = password, onValueChange = { password = it },
             label = { Text("Senha para restaurar") }, visualTransformation = PasswordVisualTransformation(),

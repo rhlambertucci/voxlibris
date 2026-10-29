@@ -7,6 +7,7 @@ foreach ($name in $variables) {
     [Environment]::SetEnvironmentVariable($name, $null, 'Process')
 }
 $temporaryRoot = Join-Path ([IO.Path]::GetTempPath()) ('voxlibris-signing-' + [Guid]::NewGuid().ToString('N'))
+$releaseBuildStarted = $false
 New-Item -ItemType Directory -Path $temporaryRoot | Out-Null
 function Invoke-ReleaseGradle([string[]]$GradleArguments, [string]$ExpectedError) {
     Write-Output ('Checking Gradle task: ' + $GradleArguments[0])
@@ -72,6 +73,7 @@ try {
     Invoke-ReleaseGradle (@(':app:validateReleaseIdentity', '--no-configuration-cache') + $validVersion)
     Write-Output 'PASS: the protected key and trusted fingerprint are accepted.'
     if ($BuildApks) {
+        $releaseBuildStarted = $true
         Invoke-ReleaseGradle (@(':app:assembleRelease', '--no-configuration-cache') + $validVersion)
         $first = Join-Path $temporaryRoot 'initial.apk'
         Copy-Item -LiteralPath 'app/build/outputs/apk/release/app-release.apk' -Destination $first
@@ -89,14 +91,35 @@ try {
         catch { if ($_.Exception.Message -notmatch 'trusted signing certificate') { throw }; $rejected = $true }
         if (-not $rejected) { throw 'FAIL: untrusted APK was accepted.' }
         Write-Output 'PASS: two non-debuggable APKs share the trusted signer; update versions and negative checks pass.'
-        Write-Output 'TEST ONLY: build outputs use a disposable key. Do not distribute or install over user data.'
+        Write-Output 'TEST ONLY: disposable APKs and signing material are removed on exit.'
     }
 } finally {
-    Pop-Location
-    foreach ($name in $variables) { [Environment]::SetEnvironmentVariable($name, $previous[$name], 'Process') }
-    $resolved = [IO.Path]::GetFullPath($temporaryRoot)
-    $temporaryParent = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\') + '\'
-    if (-not $resolved.StartsWith($temporaryParent, [StringComparison]::OrdinalIgnoreCase) -or
-        (Split-Path $resolved -Leaf) -notmatch '^voxlibris-signing-[0-9a-f]{32}$') { throw 'Unsafe temporary cleanup path.' }
-    Remove-Item -LiteralPath $resolved -Recurse -Force
+    try {
+        if ($releaseBuildStarted) {
+            $workspace = [IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\')
+            $releaseOutput = [IO.Path]::GetFullPath((Join-Path $workspace 'app/build/outputs/apk/release'))
+            if (-not $releaseOutput.StartsWith($workspace + '\', [StringComparison]::OrdinalIgnoreCase)) {
+                throw 'Unsafe release output cleanup path.'
+            }
+            if (Test-Path -LiteralPath $releaseOutput) {
+                $directory = Get-Item -LiteralPath $releaseOutput -Force
+                while ($directory -and $directory.FullName -ne $workspace) {
+                    if ($directory.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Release cleanup cannot follow links.' }
+                    $directory = $directory.Parent
+                }
+                $links = @(Get-ChildItem -LiteralPath $releaseOutput -Recurse -Force |
+                    Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint })
+                if ($links.Count -ne 0) { throw 'Release cleanup cannot follow links.' }
+                Remove-Item -LiteralPath $releaseOutput -Recurse -Force
+            }
+        }
+    } finally {
+        Pop-Location
+        foreach ($name in $variables) { [Environment]::SetEnvironmentVariable($name, $previous[$name], 'Process') }
+        $resolved = [IO.Path]::GetFullPath($temporaryRoot)
+        $temporaryParent = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\') + '\'
+        if (-not $resolved.StartsWith($temporaryParent, [StringComparison]::OrdinalIgnoreCase) -or
+            (Split-Path $resolved -Leaf) -notmatch '^voxlibris-signing-[0-9a-f]{32}$') { throw 'Unsafe temporary cleanup path.' }
+        Remove-Item -LiteralPath $resolved -Recurse -Force
+    }
 }

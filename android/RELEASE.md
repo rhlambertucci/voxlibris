@@ -98,8 +98,12 @@ Regressão local da assinatura, sem dispositivo nem chave definitiva:
 
 O teste gera chave descartável fora do repositório, verifica falhas de configuração,
 builda dois APKs de release, confere identidade/versões e rejeita fingerprint errado e
-downgrade. Remove a chave ao terminar. **Os outputs de build desse teste não são
-artefatos de distribuição e não devem ser instalados sobre dados reais.**
+downgrade. Depois de iniciar o primeiro build descartável, o bloco `finally` remove
+todo o diretório gerado `app/build/outputs/apk/release/`, inclusive se um build ou
+verificação falhar; também remove a chave e os APKs temporários. Sem `-BuildApks`,
+os outputs de release não são tocados. Arquive qualquer APK definitivo fora desse
+diretório antes do ensaio: o Gradle reutiliza os mesmos nomes. **Os APKs descartáveis
+não são artefatos de distribuição e não devem ser instalados sobre dados reais.**
 
 ## Ensaio no S24 FE Android 16
 

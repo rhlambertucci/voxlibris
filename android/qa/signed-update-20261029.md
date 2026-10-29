@@ -31,8 +31,12 @@ Ambiente Windows/PowerShell, JDK 17, Gradle 9.1.0, AGP 9.0.1, SDK 36/build-tools
    `versionCode=2`/`versionName=0.1.1`, assinados pela mesma chave descartável.
    `apksigner verify` e a verificação de pacote/certificado/versão passaram;
    fingerprint errado e tentativa de regressão de versão foram rejeitados.
-   A chave temporária foi removida. Esses artefatos **não são distribuíveis** e não
-   foram instalados sobre dados de leitor. Não existe fingerprint definitivo aprovado.
+   A chave temporária foi removida. O Code Review identificou que o APK descartável
+   ainda permanecia no caminho canônico; a correção faz o `finally` remover todo o
+   diretório `app/build/outputs/apk/release/` depois de iniciado o build de teste,
+   inclusive em falha, além dos APKs temporários e da chave. Esses artefatos **não são
+   distribuíveis** e não foram instalados sobre dados de leitor. Não existe
+   fingerprint definitivo aprovado.
 3. **Compilação e casos de uso:** primeiro, compilação Kotlin de produção e
    instrumentação + `BackupsTest` e `RestoresTest`; depois, execução integral:
 
@@ -90,6 +94,115 @@ Fontes primárias consultadas nesta execução: API OSV `querybatch`/`query` e
 do Google Guava); metadata do Maven Central; release oficial `v8.30.1`/checksums
 do Gitleaks. A versão corrigida foi confirmada na resolução do Gradle, não inferida
 apenas da declaração da constraint.
+
+### Inventário nativo embarcado: Sherpa, ONNX Runtime e eSpeak
+
+Inspeção local adicional do AAR em cache e do APK descartável residual, antes de sua
+limpeza, na correção do Code Review. Não foi necessário acessar dados do aparelho.
+
+- **Proveniência do contêiner:** `com.k2fsa.sherpa:sherpa-onnx:1.12.32@aar`, obtido
+  da release oficial `v1.12.32` pelo repositório Ivy restrito do Gradle. SHA-256
+  recalculado do AAR: `43450d480eda70de929be82711851e8e91d82ea640f7d2296c1f6526fd792cad`,
+  igual ao pin validado por `verifySherpaRelease` em `preBuild`.
+- **Inventário físico:** 16 bibliotecas no AAR, quatro para cada ABI `arm64-v8a`,
+  `armeabi-v7a`, `x86` e `x86_64`: `libonnxruntime.so`, `libsherpa-onnx-c-api.so`,
+  `libsherpa-onnx-cxx-api.so` e `libsherpa-onnx-jni.so`. As mesmas combinações de
+  nomes/ABIs foram encontradas em `lib/<abi>/` do APK. Isso é inventário de presença,
+  não comparação byte a byte depois do empacotamento/strip do Android.
+- **Rastreio das fontes:** Sherpa no commit
+  `5f3dcc1dce87e8a6d16887d516bb35aaca4c23eb`; a receita
+  `cmake/espeak-ng-for-piper.cmake` e os avisos de `assets/voice-notices/` apontam
+  eSpeak NG `f6fed6c58b5e0998b8e68c6610125e2d07d595a7`. eSpeak não aparece como `.so`
+  separado no AAR: sua inclusão é rastreada pela receita/avisos do motor, não por
+  uma versão Maven própria nem por reconstrução independente do binário.
+- **ONNX Runtime:** identificado pelo `.so` e pelos avisos MIT. A versão/revisão
+  independente de ONNX Runtime e das demais dependências ligadas estaticamente não
+  foi atestada a partir desses binários; não atribuir a elas a versão `1.12.32`
+  do Sherpa. Falta SBOM nativo completo/rebuild reproduzível para esse nível de prova.
+- **Recursos de voz não embarcados:** o modelo Kokoro 82M v1.0 e os dados de voz/
+  eSpeak são obtidos separadamente pelo app; o APK inclui o manifesto
+  `assets/voices/kokoro-v1.0.tsv`, não os pesos. O pacote de referência é
+  `kokoro-multi-lang-v1_0.tar.bz2`, SHA-256
+  `60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4`.
+  Esses pins/procedência já estão registrados em [VOICES.md](../VOICES.md);
+  o pacote não foi baixado novamente nem validado em dispositivo nesta correção.
+- **Outros nativos observados:** o APK também contém `libandroidx.graphics.path.so`
+  nas quatro ABIs. A cobertura Maven de AndroidX não equivale a uma análise do código
+  nativo dessa biblioteca, nem torna o AAR Sherpa o único componente nativo do app.
+- **Cobertura e limites:** as consultas OSV aos dois commits e à coordenada Sherpa
+  são as já registradas acima, não novas consultas por cada `.so` ou pacote estático.
+  Hash de contêiner comprova identidade com o pin; não comprova correspondência
+  fonte/binário nem ausência de vulnerabilidades. Antes de distribuição, completar
+  o mapeamento de versões/transitivos nativos e confrontá-lo com advisories upstream.
+  As condições GPL do eSpeak e a preparação de fontes correspondentes continuam
+  documentadas em `VOICES.md`; este inventário não certifica conformidade de release.
+
+### Inventário web/wasm embarcado: PDF.js
+
+- **Proveniência:** distribuição oficial PDF.js **6.4.299**, pacote
+  `pdfjs-6.4.299-dist.zip`, SHA-256 de referência
+  `f2245eb7ef3f674c872fe568a177bfec15874f5c034613e55d8e307f93ebd86d`, conforme
+  [READING-PDF.md](../READING-PDF.md). Os arquivos ficam em `assets/pdfjs/`, junto
+  de `cmaps/`, `standard_fonts/` e licenças. O ZIP não foi baixado novamente nesta
+  correção; seus hashes históricos não constituem uma nova validação do fornecedor.
+- **Módulos e componentes locais:** `pdf.mjs`, `pdf.worker.mjs`, OpenJPEG
+  (`openjpeg.wasm` e fallback JavaScript), JBIG2 (`jbig2.wasm` e fallback JavaScript),
+  qcms (`qcms_bg.wasm`) e QuickJS (`quickjs-eval.js`/`quickjs-eval.wasm`). Os nomes
+  são inventário dos recursos distribuídos, não identificação de versões próprias
+  desses projetos dentro do bundle PDF.js. Não inferir versões a partir de `6.4.299`.
+- **Hashes locais recalculados:** os dois módulos coincidem com os pins já registrados
+  em `READING-PDF.md`. Os demais hashes abaixo identificam os bytes locais desta
+  inspeção; não foram comparados a hashes independentes por componente publicados
+  pelos fornecedores e não substituem consulta de vulnerabilidades.
+
+| Arquivo em `assets/pdfjs/` | SHA-256 local |
+| --- | --- |
+| `pdf.mjs` | `3ab3d2fee1200547309d5f5e4116066a1ccb6277451b9533aebe618530eb62ca` |
+| `pdf.worker.mjs` | `07ceb740d746e5d9012fcf9f27d5c7dea09f7d2f5e74f5c8109e5787551a2333` |
+| `wasm/openjpeg.wasm` | `95e5002597af0824004aa57b1900fe019715db389e37640b1e58395e42f00cc5` |
+| `wasm/openjpeg_nowasm_fallback.js` | `9047b34b6bc142d85e4b0aa1b08b0b9baad4c6f8b7ac87641b9e8f90eb6fd23e` |
+| `wasm/jbig2.wasm` | `466f45c2a61a698152fb5400c27e56ff2ceb73dcb71fde3fc366a502308eaab0` |
+| `wasm/jbig2_nowasm_fallback.js` | `68686ced624a48c42f84cdaa482ec44b72b0de4dc84a0df903af1fb7b45b5d9a` |
+| `wasm/qcms_bg.wasm` | `663d86126d5f5fcb1c61490f94353e2a8375660b8c5498ab3ebab5a34b08800e` |
+| `wasm/quickjs-eval.js` | `fe7930418e869791ce892567dbd0bc4698152b7e550b5cefa553992c56ddc325` |
+| `wasm/quickjs-eval.wasm` | `7bcacc9f22cacf7e9b23866d2a6d1639693d40c7f144e41b7c69ed37ba9cbe8f` |
+
+- **Avisos e limites de licenciamento:** a licença principal fica em
+  `assets/licenses/pdfjs-6.4.299.txt`; `wasm/LICENSE_*` registra avisos de OpenJPEG,
+  JBIG2 e qcms e de suas integrações PDF.js. Não foi atestada uma cadeia completa de
+  versões/fontes/licenças de cada transitivo, inclusive QuickJS, nesta correção.
+- **Uso e isolamento:** a extração usa módulos locais com `wasmUrl: './wasm/'`,
+  `isEvalSupported: false`, sem viewer nem execução de scripts do documento;
+  `extract.html` e a allowlist nativa restringem os recursos. A presença de um wasm
+  no APK não comprova que foi carregado/exercitado pelo corpus nem que um advisory
+  de um parser é inalcançável. O runtime WebView/Android do aparelho não foi
+  inspecionado nesta sessão.
+- **Cobertura e pendência:** a consulta `npm/pdfjs-dist@6.4.299` está incluída nos
+  167 resultados históricos desta execução. Não houve consulta individual atestada
+  de OpenJPEG, JBIG2, qcms ou QuickJS por versão/commit. O critério de auditoria tem
+  cobertura documentada, mas a verificação desses transitivos permanece **parcial**:
+  mapear versões/fontes do bundle e revisar advisories aplicáveis antes de distribuir,
+  sem declarar os componentes livres de vulnerabilidades com base no resultado npm.
+
+## Regressão da correção do Code Review
+
+- **Red reproduzido:** o teste anterior havia deixado `app-release.apk` descartável
+  no caminho canônico. Essa presença foi confirmada antes de alterar o script.
+- **Build real repetido:** `test-release-signing.ps1 -Sdk C:\Android\Sdk -BuildApks`
+  passou com os dois APKs e todas as verificações de assinatura/versão. Após o retorno,
+  confirmou-se que `app/build/outputs/apk/release/` não existia mais.
+- **Falha parcial simulada:** uma cópia inalterada do script em pasta isolada foi
+  executada com um substituto da CLI Gradle que escreve APKs no diretório principal
+  e em `splits/`, mais metadata, e retorna erro no primeiro `assembleRelease`.
+  O `finally` removeu todo o output e a chave temporária, restaurando ambiente e
+  localização do chamador. Esse cenário valida o fluxo de limpeza com um dublê do
+  processo externo; não é evidência de falha real do Gradle ou do armazenamento.
+- **Escopo de exclusão:** no mesmo ensaio isolado, sem `-BuildApks`, um APK sentinela
+  preexistente permaneceu intacto. A limpeza só é armada ao iniciar o build descartável;
+  caminhos absolutos são conferidos e links/reparse points são rejeitados.
+- Os nove hashes web/wasm da tabela foram confrontados com os assets locais sem
+  divergências. A suíte Kotlin/lint descrita anteriormente não foi repetida nesta
+  correção restrita a PowerShell/documentação; o teste completo de assinatura foi.
 
 ## Pendências explícitas no S24 FE Android 16
 

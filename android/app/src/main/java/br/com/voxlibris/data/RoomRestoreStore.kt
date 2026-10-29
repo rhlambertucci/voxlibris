@@ -3,7 +3,6 @@ package br.com.voxlibris.data
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
-import android.database.sqlite.SQLiteDatabase
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import androidx.room.Room
@@ -105,7 +104,7 @@ class RoomRestoreStore(private val context: Context, private val database: Catal
                         staged.openHelper.readableDatabase.query("SELECT * FROM `$table` ORDER BY rowid").use { cursor ->
                             while (cursor.moveToNext()) {
                                 currentCoroutineContext().ensureActive()
-                                target.insert(table, SQLiteDatabase.CONFLICT_ABORT, cursor.values())
+                                RestoreRecords.insert(target, table, cursor.values())
                             }
                         }
                     }

@@ -1,7 +1,6 @@
 package br.com.voxlibris.data
 
 import android.content.ContentValues
-import android.database.sqlite.SQLiteDatabase
 import android.util.Base64
 import android.util.JsonReader
 import android.util.JsonToken
@@ -83,7 +82,7 @@ internal object RestoreRecords {
                             }
                             reader.endObject()
                             require(values.keySet() == columns.keys) { "Registro incompleto." }
-                            target.insert(table, SQLiteDatabase.CONFLICT_ABORT, values)
+                            insert(target, table, values)
                         }
                         reader.endArray()
                     }
@@ -96,6 +95,16 @@ internal object RestoreRecords {
         target.query("PRAGMA foreign_key_check").use { require(!it.moveToFirst()) { "Relações inválidas." } }
         return requireNotNull(voice)
     }
+
+    fun insert(target: SupportSQLiteDatabase, table: String, values: ContentValues) {
+        val columns = values.keySet().toList()
+        val identifiers = columns.joinToString(", ") { identifier(it) }
+        val placeholders = columns.joinToString(", ") { "?" }
+        target.execSQL("INSERT OR ABORT INTO ${identifier(table)} ($identifiers) VALUES ($placeholders)",
+            columns.map { values.get(it) }.toTypedArray())
+    }
+
+    private fun identifier(name: String) = "`${name.replace("`", "``")}`"
 
     suspend fun validate(staged: CatalogDatabase) {
         val sql = staged.openHelper.readableDatabase

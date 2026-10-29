@@ -40,9 +40,21 @@ A regex de documentos agora é compartilhada por exportação, inspeção e vali
 Room. Foram removidos a API e o controle de recuperação manual da cópia preventiva;
 continuam os testes de rollback automático e de recuperação da voz na reabertura.
 
-## Execução Android ainda pendente
+## Execução Android e pendências
 
-O Galaxy S24 FE (`SM-S721B`) estava conectado na descoberta inicial de 28/10/2026,
+Em 29/10/2026, `RestorePersistenceTest` (4 testes) e `RestoreUiTest` (1 teste)
+foram executados no Galaxy S24 FE (`SM-S721B`, Android 16): **5/5 passaram em
+85,257 segundos**. A restauração cobriu documentos incluídos e ausentes, além da
+coluna reservada `references` preenchida. O teste de UI verificou inspeção,
+cancelamento e confirmação. O primeiro ciclo revelou que o teste de persistência
+reutilizava uma fonte Room fechada na segunda iteração; a fonte passou a ser
+criada com o banco aberto de cada iteração antes da execução bem-sucedida. As
+assinaturas do aplicativo instalado e do APK de debug foram conferidas antes da
+atualização. Saída: `C:/Android/issue44-pr-instrumentation.log` no ambiente local.
+
+O roteiro de aceite manual ainda falta neste aparelho.
+
+Na tentativa anterior, o Galaxy S24 FE estava conectado na descoberta de 28/10/2026,
 mas deixou de aparecer em `adb devices` antes da instalação desta entrega. As
 tentativas de instalar os APKs e executar `RestorePersistenceTest` retornaram
 `device not found`; **nenhum teste instrumentado de restauração foi executado**
@@ -55,7 +67,7 @@ simulam falta de espaço; o armazenamento do leitor não deve ser lotado de prop
 O erro de interrupção nos hooks não mata o processo: exercita rollback/reabertura
 e a decisão do diário, não prova resistência a toda interrupção física.
 
-Após reconectar um aparelho de teste autorizado:
+Para repetir a suíte e executar o teste de UI em aparelho autorizado:
 
 ```powershell
 adb devices -l
@@ -98,5 +110,5 @@ Não restaurar sobre o acervo pessoal sem confirmação do leitor.
    de regeneração/reimportação continuam disponíveis. Testar seletor SAF real,
    acessibilidade e fechamento/reabertura manual do aplicativo.
 
-**Aceite físico e execução instrumentada permanecem pendentes.** Não fechar a
-Issue #44 nem afirmar aceite completo com base apenas em testes JVM/build.
+**O teste instrumentado de UI e o aceite manual permanecem pendentes.** Não fechar
+a Issue #44 nem afirmar aceite completo apenas com os testes já executados.

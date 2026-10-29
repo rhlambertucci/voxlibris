@@ -16,6 +16,85 @@ import org.junit.rules.TemporaryFolder
 class NarrationSessionsTest {
     @get:Rule val temporary = TemporaryFolder()
 
+    @Test fun `pause during checkpoint after presentation never starts audio`() =
+        checkCheckpointAfterPresentation(fail = false)
+
+    @Test fun `failed checkpoint after presentation never starts audio`() =
+        checkCheckpointAfterPresentation(fail = true)
+
+    private fun checkCheckpointAfterPresentation(fail: Boolean) = runTest {
+        val memory = MemorySessionStore()
+        var presented = false
+        val saving = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val store = object : SessionStore by memory {
+            override suspend fun save(bookId: String, sha256: String, point: ReadingPoint) {
+                if (presented) {
+                    saving.complete(Unit)
+                    release.await()
+                    if (fail) error("QA46 checkpoint failed")
+                }
+                memory.save(bookId, sha256, point)
+            }
+        }
+        val sessions = ReadingSessions(store, PrivateDocuments(temporary.newFolder()), TestEpubReader())
+        sessions.import("book", "book.epub") { ByteArrayInputStream("book".toByteArray()) }
+        val session = (sessions.open("book") as OpenResult.Opened).session
+        val player = ControlledSentencePlayer()
+        val narration = NarrationSessions(sessions, ControlledSpeech(temporary.newFile()), player, backgroundScope,
+            present = { presented = true })
+        narration.play(session, LocalVoice.DORA, 1.0f)
+        runCurrent()
+        assertTrue(saving.isCompleted)
+        assertTrue(narration.state.value.active)
+        assertTrue(narration.state.value.preparing)
+        assertNull(narration.state.value.audible)
+        assertEquals(-1L, player.startedAt)
+        if (fail) { release.complete(Unit); runCurrent() } else narration.pause()
+        assertFalse(narration.state.value.active)
+        assertFalse(narration.state.value.preparing)
+        assertFalse(narration.state.value.stopping)
+        assertNull(narration.state.value.audible)
+        assertEquals(-1L, player.startedAt)
+        if (fail) assertNotNull(narration.state.value.message)
+        presented = false
+        assertEquals(session.point, (sessions.open("book") as OpenResult.Opened).session.point)
+        narration.leave()
+    }
+
+    @Test fun `audible sentence is published without waiting for slow position persistence`() = runTest {
+        val memory = MemorySessionStore()
+        val saving = CompletableDeferred<Unit>()
+        val saved = CompletableDeferred<Unit>()
+        val store = object : SessionStore by memory {
+            override suspend fun save(bookId: String, sha256: String, point: ReadingPoint) {
+                if (point.mediaOffsetMs > 0) {
+                    saving.complete(Unit)
+                    saved.await()
+                }
+                memory.save(bookId, sha256, point)
+            }
+        }
+        val sessions = ReadingSessions(store, PrivateDocuments(temporary.newFolder()), TestEpubReader())
+        sessions.import("book", "book.epub") { ByteArrayInputStream("book".toByteArray()) }
+        val session = (sessions.open("book") as OpenResult.Opened).session
+        val player = ControlledSentencePlayer()
+        val narration = NarrationSessions(sessions, ControlledSpeech(temporary.newFile()), player, backgroundScope)
+        narration.play(session, LocalVoice.DORA, 1.0f)
+        runCurrent()
+        player.current = PlayerPosition(600, audible = true)
+        advanceTimeBy(200)
+        runCurrent()
+        assertTrue(saving.isCompleted)
+        assertEquals(session.point.contentPoint(), narration.state.value.audible?.contentPoint())
+        assertEquals(600L, narration.state.value.audible!!.mediaOffsetMs)
+        assertEquals(0L, narration.state.value.point!!.mediaOffsetMs)
+        saved.complete(Unit)
+        runCurrent()
+        assertEquals(600L, narration.state.value.point!!.mediaOffsetMs)
+        narration.pause()
+    }
+
     @Test fun `pause and reopen resume the repeated occurrence at the player media offset`() = runTest {
         val sessions = ReadingSessions(MemorySessionStore(), PrivateDocuments(temporary.newFolder()), TestEpubReader())
         sessions.import("book", "book.epub") { ByteArrayInputStream("book".toByteArray()) }

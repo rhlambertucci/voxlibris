@@ -154,8 +154,9 @@ class NarrationSessions(private val reading: ReadingSessions, private val speech
         val segment = playing ?: return
         val locator = current.point.locator.takeIf { current.point.contentPoint() == segment.sentence.point() }.orEmpty()
         val point = segment.sentence.point(locator).copy(mediaId = segment.id, mediaOffsetMs = position.offsetMs.coerceAtLeast(0))
+        mutable.value = mutable.value.copy(audible = point.takeIf { position.audible })
         check(reading.checkpoint(current, point)) { "Não foi possível guardar a posição. Libere espaço e tente novamente; o ponto anterior foi preservado." }
-        mutable.value = mutable.value.copy(point = point, audible = point.takeIf { position.audible })
+        mutable.value = mutable.value.copy(point = point)
     }
 
     private suspend fun narrate(session: SilentSession, voice: LocalVoice, prepared: Boolean) = supervisorScope {

@@ -108,13 +108,14 @@ internal object EpubViewport {
                     if (!overlay) { overlay = document.createElement('div'); overlay.id = 'vox-sentence-overlay'; document.body.appendChild(overlay); }
                     overlay.style.cssText = 'all:initial!important;display:block!important;position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147483646!important;mix-blend-mode:' + current.blend + '!important;';
                     overlay.replaceChildren();
+                    const origin = overlay.getBoundingClientRect();
                     const seen = new Set();
                     for (const rect of range.getClientRects()) {
                         const key = [rect.left,rect.top,rect.width,rect.height].map(Math.round).join(',');
                         if (!rect.width || !rect.height || seen.has(key)) continue;
                         seen.add(key);
                         const mark = document.createElement('span');
-                        mark.style.cssText = 'all:initial!important;display:block!important;position:absolute!important;pointer-events:none!important;background-color:' + current.color + '!important;left:' + rect.left + 'px!important;top:' + rect.top + 'px!important;width:' + rect.width + 'px!important;height:' + rect.height + 'px!important;';
+                        mark.style.cssText = 'all:initial!important;display:block!important;position:absolute!important;pointer-events:none!important;background-color:' + current.color + '!important;left:' + (rect.left - origin.left) + 'px!important;top:' + (rect.top - origin.top) + 'px!important;width:' + rect.width + 'px!important;height:' + rect.height + 'px!important;';
                         overlay.appendChild(mark);
                     }
                 };

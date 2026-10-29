@@ -152,7 +152,8 @@ internal fun SilentReaderScreen(activity: ReaderActivity, model: ReaderViewModel
                                 repeat(40) {
                                     if (!ready && model.state.value.readerVisible) {
                                         EpubViewport.prepare(navigator)
-                                        ready = EpubViewport.showSentence(navigator, point)
+                                        ready = EpubViewport.showSentence(navigator, point) &&
+                                            EpubViewport.highlight(navigator, point, model.state.value.night)
                                         if (!ready) kotlinx.coroutines.delay(25)
                                     }
                                 }
@@ -177,9 +178,10 @@ internal fun SilentReaderScreen(activity: ReaderActivity, model: ReaderViewModel
                                 }
                             }
                         }
-                        LaunchedEffect(navigator, attached, narration.audible?.contentPoint(), state.night, state.font, state.readerVisible) {
+                        LaunchedEffect(navigator, attached, narration.audible?.contentPoint(), narration.preparing, state.night, state.font, state.readerVisible) {
                             if (!attached || !state.readerVisible) return@LaunchedEffect
-                            val point = narration.audible
+                            if (model.narrationState.value.preparing) return@LaunchedEffect
+                            val point = model.narrationState.value.audible
                             if (point != null) {
                                 model.navigationEnabled = false
                                 if (navigator.currentLocator.value.href.toString().substringBefore('#') != point.source)

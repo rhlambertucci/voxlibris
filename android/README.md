@@ -65,7 +65,14 @@ Este APK usa a chave de desenvolvimento local do Android. Atualizações de test
   não exportados. Credenciais, vozes/modelos e áudio preparado ficam de fora.
   Não há recuperação de senha esquecida; uma única cópia no mesmo aparelho não
   protege contra sua perda. Formato autenticado, inventário, parâmetros medidos,
-  exclusões e contrato para a restauração seguinte: [`../docs/backup-format.md`](../docs/backup-format.md).
+  exclusões e protocolo de restauração: [`../docs/backup-format.md`](../docs/backup-format.md).
+- Restauração em **Perfil → Restaurar backup**, com inspeção autenticada, resumo e
+  confirmação explícita antes de substituir sem fusão. Aceita formato 1/schema 13,
+  sem teto fixo para o arquivo ou documentos; verifica espaço disponível durante
+  a inspeção. A troca preserva cópia preventiva e recursos locais, com rollback
+  transacional e recuperação automática da preferência de voz na reabertura,
+  sem controles de histórico/rollback manual. Testes JVM não comprovam atomicidade Android;
+  execução física pendente e roteiro em [`../docs/qa/issue-44-restore.md`](../docs/qa/issue-44-restore.md).
 
 - Início, Acervo, Descobrir e Perfil disponíveis sem conta. Interesses declarados e contextos pontuais funcionam offline; conversa, análise por IA e recomendações são opcionais e autorizadas por pedido; arquivos e narração mostram limites explícitos desta fatia.
 - Cadastro/edição de título e autoria (vazia significa desconhecida), capa, sinopse, gênero, idioma, editora, ano e ISBN. Livro é obra, independente de arquivo; outras edições/traduções podem corrigir o mesmo ID, sem criar outra avaliação.

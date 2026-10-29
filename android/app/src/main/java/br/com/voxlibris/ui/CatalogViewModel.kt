@@ -74,6 +74,16 @@ class CatalogViewModel @JvmOverloads constructor(
         AndroidBackupReceipt(File(getApplication<Application>().noBackupFilesDir, "last-backup-revision")),
         File(getApplication<Application>().cacheDir, "backup-export"))
     internal fun backupChanges(): Flow<Unit> = RoomBackupSource(database, storageRoot).changes()
+    internal fun restores() = br.com.voxlibris.backup.Restores(
+        RoomRestoreStore(getApplication(), database, storageRoot,
+            File(getApplication<Application>().noBackupFilesDir, "restore-recovery")),
+        File(getApplication<Application>().cacheDir, "backup-restore"))
+    internal fun restored() {
+        searchJob?.cancel()
+        previewJob?.cancel()
+        mutable.value = CatalogState(page = "Perfil")
+        reload()
+    }
     private val libraries = Libraries(RoomLibraryStore(database))
     private val readings = Readings(RoomReadingStore(database))
     private val ratings = Ratings(RoomRatingStore(database))

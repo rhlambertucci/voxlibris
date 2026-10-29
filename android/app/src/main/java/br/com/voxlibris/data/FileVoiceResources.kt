@@ -172,13 +172,16 @@ class FileVoiceSelection(private val file: File) : VoiceSelection {
             ?: throw VoiceResourceException("Não foi possível ler a escolha de voz. Selecione uma voz novamente para recuperá-la.")
     }
     override suspend fun write(voice: LocalVoice) = withContext(Dispatchers.IO) {
-        ensureDirectory(file.parentFile!!)
-        val next = File.createTempFile("selection-", ".tmp", file.parentFile)
-        try {
-            FileOutputStream(next).use { it.write(voice.name.toByteArray(Charsets.UTF_8)); it.fd.sync() }
-            Files.move(next.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-            Unit
-        } finally { next.delete() }
+        synchronized(RestorePublication.selectionLock(file)) {
+            RestorePublication.checkSelectionWritable(file)
+            ensureDirectory(file.parentFile!!)
+            val next = File.createTempFile("selection-", ".tmp", file.parentFile)
+            try {
+                FileOutputStream(next).use { it.write(voice.name.toByteArray(Charsets.UTF_8)); it.fd.sync() }
+                Files.move(next.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+                Unit
+            } finally { next.delete() }
+        }
     }
 }
 

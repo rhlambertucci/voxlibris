@@ -1,10 +1,21 @@
 import java.security.MessageDigest
+import java.security.KeyStore
+import java.security.PrivateKey
+import java.io.File
 
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
 }
+val releaseCode = providers.gradleProperty("voxVersionCode").orNull
+val releaseName = providers.gradleProperty("voxVersionName").orNull
+val signingEnvironment = listOf("VOXLIBRIS_KEYSTORE", "VOXLIBRIS_STORE_PASSWORD", "VOXLIBRIS_KEY_ALIAS",
+    "VOXLIBRIS_KEY_PASSWORD", "VOXLIBRIS_CERT_SHA256").associateWith { providers.environmentVariable(it).orNull }
+check(signingEnvironment.values.all { it.isNullOrBlank() } || !gradle.startParameter.isConfigurationCacheRequested) {
+    "Signing credentials must not be persisted in the Gradle configuration cache. Use --no-configuration-cache."
+}
+val hasReleaseSigning = signingEnvironment.values.all { !it.isNullOrBlank() }
 android {
     namespace = "br.com.voxlibris"
     compileSdk = 36
@@ -12,9 +23,21 @@ android {
         applicationId = "br.com.voxlibris"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = releaseCode?.toIntOrNull()?.takeIf { it in 1..2100000000 } ?: 1
+        versionName = releaseName ?: "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    signingConfigs {
+        if (hasReleaseSigning) create("distribution") {
+            storeFile = file(signingEnvironment.getValue("VOXLIBRIS_KEYSTORE")!!)
+            storePassword = signingEnvironment.getValue("VOXLIBRIS_STORE_PASSWORD")
+            keyAlias = signingEnvironment.getValue("VOXLIBRIS_KEY_ALIAS")
+            keyPassword = signingEnvironment.getValue("VOXLIBRIS_KEY_PASSWORD")
+        }
+    }
+    buildTypes.getByName("release") {
+        isDebuggable = false
+        if (hasReleaseSigning) signingConfig = signingConfigs.getByName("distribution")
     }
     buildFeatures { compose = true }
     compileOptions {
@@ -25,8 +48,55 @@ android {
     testOptions { unitTests.isReturnDefaultValues = true }
     sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
 }
+val validateReleaseIdentity by tasks.registering {
+    doLast {
+        check(hasReleaseSigning) { "Release signing requires all VOXLIBRIS_ signing environment variables. See RELEASE.md." }
+        check(releaseCode?.toIntOrNull() in 1..2100000000 &&
+            releaseName?.matches(Regex("[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?")) == true) {
+            "Release requires explicit valid -PvoxVersionCode and -PvoxVersionName."
+        }
+        val keystore = file(signingEnvironment.getValue("VOXLIBRIS_KEYSTORE")!!)
+        check(File(signingEnvironment.getValue("VOXLIBRIS_KEYSTORE")!!).isAbsolute && keystore.isFile &&
+            !keystore.canonicalFile.toPath().startsWith(rootDir.parentFile.canonicalFile.toPath())) {
+            "Release keystore must be an existing file outside the repository."
+        }
+        val expected = signingEnvironment.getValue("VOXLIBRIS_CERT_SHA256")!!.replace(":", "").lowercase()
+        check(expected.matches(Regex("[0-9a-f]{64}"))) { "Release requires a trusted SHA-256 certificate fingerprint." }
+        val verified = try {
+            val store = KeyStore.getInstance(keystore, signingEnvironment.getValue("VOXLIBRIS_STORE_PASSWORD")!!.toCharArray())
+            val alias = signingEnvironment.getValue("VOXLIBRIS_KEY_ALIAS")!!
+            val key = store.getKey(alias, signingEnvironment.getValue("VOXLIBRIS_KEY_PASSWORD")!!.toCharArray())
+            val certificate = store.getCertificate(alias)
+            key is PrivateKey && certificate != null &&
+                MessageDigest.getInstance("SHA-256").digest(certificate.encoded).joinToString("") { "%02x".format(it) } == expected
+        } catch (_: Exception) { false }
+        check(verified) { "Release signing identity could not be verified. Check the protected keystore, credentials and trusted fingerprint." }
+    }
+}
+tasks.configureEach { if (name == "preReleaseBuild") dependsOn(validateReleaseIdentity) }
+tasks.register("writeReleaseDependencyInventory") {
+    val output = layout.buildDirectory.file("reports/release/runtime-dependencies.json")
+    outputs.file(output)
+    outputs.upToDateWhen { false }
+    doLast {
+        val dependencies = configurations.getByName("releaseRuntimeClasspath").incoming.resolutionResult.allComponents
+            .filter { it.id is org.gradle.api.artifacts.component.ModuleComponentIdentifier }
+            .mapNotNull { it.moduleVersion }
+            .map { mapOf("package" to mapOf("ecosystem" to "Maven", "name" to "${it.group}:${it.name}"), "version" to it.version) }
+            .distinct().sortedBy { it["package"].toString() }
+        output.get().asFile.apply {
+            parentFile.mkdirs()
+            writeText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(dependencies)))
+        }
+    }
+}
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 dependencies {
+    constraints {
+        implementation("com.google.guava:guava:33.7.2-android") {
+            because("GHSA-xxph-c9ww-hj94 affects the transitive 33.3.1-android version")
+        }
+    }
     implementation("com.k2fsa.sherpa:sherpa-onnx:1.12.32@aar")
     implementation("org.apache.commons:commons-compress:1.28.0")
     implementation("androidx.media3:media3-exoplayer:1.8.0")

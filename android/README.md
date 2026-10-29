@@ -56,7 +56,7 @@ adb -s <serial> shell am start -n br.com.voxlibris/.MainActivity
 
 O APK de desenvolvimento fica em `app/build/outputs/apk/debug/app-debug.apk`. A identidade estável é `br.com.voxlibris`; versão inicial 1 / 0.1.0; mínimo técnico API 26, alvo/API de compilação 36. Garantia de aceite inicial restrita ao S24 FE Android 16.
 
-Este APK usa a chave de desenvolvimento local do Android. Atualizações de teste precisam usar essa mesma chave e `adb install -r`, sem desinstalar o aplicativo. Não distribuir esse artefato como release definitiva. A assinatura de distribuição exige uma chave protegida e preservada fora do Git, versão crescente e ensaio de atualização/backup conforme a spec; nenhuma chave ou senha está no repositório. Trocar de assinatura exige um plano de transição antes de colocar dados definitivos no aplicativo.
+Este APK usa a chave de desenvolvimento local do Android. Atualizações de teste precisam usar essa mesma chave e `adb install -r`, sem desinstalar o aplicativo. Não distribuir esse artefato como release definitiva. Para assinatura de distribuição, proteção da chave, verificação dos APKs e ensaio de atualização/recuperação, siga [RELEASE.md](RELEASE.md). Trocar de assinatura exige um plano de transição antes de colocar dados definitivos no aplicativo.
 
 ## Comportamento e persistência
 

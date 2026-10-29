@@ -77,7 +77,7 @@ class RestorePersistenceTest {
             libraries.setMemberships(book.id, setOf(library.id))
             Ratings(RoomRatingStore(database)).save(book.id, Rating(narrative = 8.5, comment = "Comentário restaurado"))
             Readings(RoomReadingStore(database)).changeStatus(book.id, ReadingStatus.READING, confirmed = true)
-            Profiles(RoomProfileStore(database)).save(DeclaredPreferences(interests = "História"))
+            Profiles(RoomProfileStore(database)).save(DeclaredPreferences(interests = "História", references = "Referência preservada"))
             Profiles(RoomProfileStore(database)).saveContext(ContextScope.Library(library.id), "Contexto da coleção")
             Profiles(RoomProfileStore(database)).saveContext(ContextScope.Request, "Contexto da busca")
             RoomBookStore(database).setNight(true)
@@ -98,12 +98,11 @@ class RestorePersistenceTest {
                 "old-configuration", "Preparo", 0, 10, 8, 10000, 5000, 4000, PreparationStatus.PAUSED, null, 1))
             val selection = FileVoiceSelection(File(root, "settings/local-voice"))
             selection.write(LocalVoice.DORA)
-            val source = RoomBackupSource(database, root)
             val sentinels = listOf("siwc/credentials", "voice-resources/local-model", "audio/prepared/unrelated.pack", "documents/unrelated.txt")
             sentinels.forEach { File(root, it).apply { parentFile!!.mkdirs(); writeText("PRESERVE:$it") } }
             for (include in listOf(false, true)) {
                 val backup = File(root, "backup-$include.vxlbackup")
-                export(source, File(root, "exports"), backup, include)
+                export(RoomBackupSource(database, root), File(root, "exports"), backup, include)
                 val freshName = "fresh-${UUID.randomUUID()}.db"
                 val freshRoot = File(root, "fresh-$include").apply { mkdirs() }
                 var fresh = CatalogDatabase.open(context, freshName, freshRoot)
@@ -121,6 +120,7 @@ class RestorePersistenceTest {
                     assertEquals(ReadingStatus.READING, RoomReadingStore(fresh).status(book.id))
                     assertTrue(RoomBookStore(fresh).night())
                     assertEquals("História", RoomProfileStore(fresh).current().declared.interests)
+                    assertEquals("Referência preservada", RoomProfileStore(fresh).current().declared.references)
                     assertEquals(InferenceState.REFUSED, RoomProfileStore(fresh).current().inferences.single().state)
                     assertEquals("Resposta", RoomConversationStore(fresh).current().conversations.single().turns.single().response)
                     assertEquals("list", RoomRecommendationStore(fresh).workspace().lists.single().id)

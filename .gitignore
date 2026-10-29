@@ -5,4 +5,6 @@
 local.properties
 *.jks
 *.keystore
+*.p12
+*.pfx
 .impeccable/review/

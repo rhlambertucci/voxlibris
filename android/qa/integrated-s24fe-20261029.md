@@ -2,10 +2,12 @@
 
 ## Estado
 
-**Em andamento, sem aceite integrado.** Somente a execução observada nesta
-sessão está registrada abaixo. Nenhum critério completo da #46 foi aprovado.
-Referências: #46, spec #24 e decisões posteriores da #12. TalkBack real
-continua pendente na #47, conforme decisão registrada na #46.
+**Em andamento, aceite parcial.** Critérios 1 (com TalkBack pendente na #47),
+2, 4, 5, 6 e 7 aprovados; Critério 3 parcial com ressalva no imediato `1,0×`
+(pausas curtas entre parágrafos); pendentes Critério 8 (integração online) e
+Critério 9 (validação com assinatura definitiva de distribuição). Referências:
+#46, spec #24 e decisões posteriores da #12. TalkBack real continua pendente na
+#47, conforme decisão registrada na #46.
 
 ## Linha de base
 
@@ -176,9 +178,10 @@ nesta sessão. Nenhum aceite auditivo ou autorização online foi presumido.
    validação com a assinatura definitiva de distribuição.
 10. Evidências/aceite: parciais; aprovados os critérios 1 (com TalkBack na #47),
     2, 4 (em obra representativa fora do USB e falta de espaço), 5, 6, 7 e a
-    escuta de Alex, Santa, Dora e PDF limpo em fluxo; pendentes para aceite
-    integral da #46 os itens abertos dos critérios 8 (integração online) e 9
-    (assinatura definitiva).
+    escuta de Alex, Santa, Dora e PDF limpo em fluxo; critério 3 parcial com
+    ressalva aberta (pausas curtas entre parágrafos no imediato `1,0×`);
+    pendentes para aceite integral da #46 os itens abertos dos critérios 8
+    (integração online) e 9 (assinatura definitiva).
 
 ## Próximo bloco
 

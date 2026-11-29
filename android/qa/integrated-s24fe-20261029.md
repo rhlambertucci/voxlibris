@@ -99,11 +99,15 @@ nesta sessão. Nenhum aceite auditivo ou autorização online foi presumido.
    `Native Heap: 507.108 KB`, bateria `45%` sob USB, `35,2 °C → 37,0 °C`);
    também foram concluídos `CAPÍTULO III – A denúncia · Alex` (63 segmentos /
    3 min 36 s / 237 s de preparo) e `CAPÍTULO VIII – É tempo · Santa` (8
-   segmentos / 0 min 34 s / 41 s de preparo). Evidências: «Atualização 0.1.3 (4) e
-   próxima bateria física — 29/11/2026» e «Bateria física (Alex/Santa e PDF em
-   fluxo) e bancada isolada — 29/11/2026». Pendentes a conclusão integral
-   completa do livro representativo, a medição autônoma de bateria sem
-   alimentação USB e o ensaio de falta física de espaço.
+   segmentos / 0 min 34 s / 41 s de preparo). No emulador isolado
+   `VoxLibris_API_36` (`br.com.voxlibris.qa46`), foi validada a simulação de
+   falta física de espaço durante inspeção de backup e preparo de áudio, com
+   mensagens claras, preservação dos dados e segmentos confirmados, e retomada
+   após liberação de espaço. Evidências: «Atualização 0.1.3 (4) e próxima
+   bateria física — 29/11/2026», «Bateria física (Alex/Santa e PDF em fluxo) e
+   bancada isolada — 29/11/2026» e «Falta física de espaço em emulador isolado —
+   29/11/2026». Pendentes a conclusão integral completa do livro representativo
+   e a medição autônoma de bateria sem alimentação USB.
 5. Reprodução por 30 minutos: resultado parcial. Dora preparada a 1,0× completou
    30min02s com tela apagada, USB conectado e Não Perturbe em modo somente alarmes,
    verificado por amostras do Android. O ensaio Bluetooth A2DP confirmou a retomada
@@ -1186,3 +1190,36 @@ desenvolvimento, versionCode 3, e continuação do roteiro físico.
   `q9-extract-dlg.png`, `c2-nv-epub-reader.png`, `c2-nv-epub-ouvir.png`,
   `c2-nv-pdf-reader.png`, `c2-nv-pdf-ouvir.png`, `c2sw-epub-preserved.png`,
   `c2sw-pdf-preserved.png`, `pdf4-playing.png`.
+
+### Falta física de espaço em emulador isolado — 29/11/2026
+
+- Executada exclusivamente no emulador isolado `VoxLibris_API_36` (Android 16,
+  `-no-snapshot-save`), com `br.com.voxlibris.qa46` e `voice-resources`
+  instalados (`401,2 MB`), sem preencher nem alterar o armazenamento do S24 FE:
+  - Linha de base antes do preenchimento: `/data/user/0` com `4.421.272 KB`
+    livres (`26%` usados). Cadastrado `DomCasmurroEmu` com
+    `dom_casmurro_assis.epub` (`628 KB`), preparado `1 segmento confirmado · 0
+    min 1 s de áudio base` (`5 minutos a partir do ponto · Alex`, `Tempo de
+    preparo confirmado: 5 s`) e exportado backup protegido (`633.856 bytes`,
+    `PBKDF2: 600000 iterações em 3061 ms`).
+  - **Restauração sob falta de espaço:** após preenchimento da partição virtual
+    (`/data/local/tmp/fill.bin`, `4.317 MB`) deixando `692 KB` livres em
+    `/data/user/0`, a tentativa de `Inspecionar backup sem substituir` sobre o
+    backup de `633.856 bytes` falhou com preservação dos dados e mensagem
+    explícita: `"Backup inválido ou incompatível. Confira a senha, a integridade
+    e o espaço disponível. Os dados atuais não foram substituídos."`
+    (`emu-oos-restore.png`, `emu-oos-res.xml`).
+  - **Preparo de áudio sob falta de espaço:** após preenchimento adicional
+    (`/data/local/tmp/fill2.bin`), o acionamento de `Retomar preparo` manteve o
+    registro existente e exibiu `"Interrompido · 1 segmentos confirmados · 0 min
+    1 s de áudio base"` e `"Falta espaço para preparar áudio. Libere espaço e
+    retome; documentos, dados e segmentos confirmados foram preservados."`
+    (`emu-oos-prep.png`, `emu-oos-pr-after.xml`).
+  - **Recuperação após liberação de espaço:** removidos `fill.bin` e
+    `fill2.bin` (`4.434.200 KB` livres em `/data/user/0`), o toque em `Retomar
+    preparo` retomou do segmento preservado e avançou para `Preparando · 9
+    segmentos confirmados · 0 min 14 s de áudio base` (`Tempo de preparo
+    confirmado: 18 s`, `emu-rec-prep.png`, `emu-rec-pr1.xml`).
+- Evidências locais em `C:/Android/issue46-update`: `emu-oos-restore.png`,
+  `emu-oos-res.xml`, `emu-oos-prep.png`, `emu-oos-pr-after.xml`,
+  `emu-rec-prep.png`, `emu-rec-pr1.xml`. Emulador encerrado ao final.

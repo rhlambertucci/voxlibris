@@ -52,39 +52,74 @@ nesta sessão. Nenhum aceite auditivo ou autorização online foi presumido.
 2. Leitura silenciosa EPUB/PDF offline: resultado parcial. No S24 FE, em modo
    avião e com Wi-Fi desligado, o EPUB reabriu no capítulo I após force-stop,
    preservando fonte e tema, e o PDF textual renderizou na página 13 de 199.
-   Evidência: «Dados e leitura offline observados». Pendentes o cenário sem
-   voz ou modelo instalado, a navegação por notas e a alternância da leitura
-   silenciosa para a acompanhada (e entre EPUB e PDF) preservando o ponto.
-3. Sincronização: resultado parcial. O responsável confirmou o destaque com
-   Dora real a 1,0× no EPUB em modo imediato e o destaque sincronizado com a
-   retomada na mesma frase no modo preparado via Bluetooth A2DP. Evidências:
-   «Dora real a 1,0× — destaque aprovado; fluidez com ressalva» e «Correção e
-   revalidação da retomada por Bluetooth — 29/11/2026». Pendentes as ressalvas
-   de fluidez no modo imediato nas mudanças de parágrafo e os cenários de
-   sincronização para inline, frases repetidas, capítulos e avisos e parada
-   do PDF.
-4. Preparo integral: não executado; faltam livro representativo, progresso,
-   cancelamento/retomada e medidas de tempo, memória e bateria sem limites inventados.
+   Na versão 0.1.3 (4), foram confirmadas a alternância de leitura silenciosa
+   para acompanhada preservando o ponto em EPUB (`CAPÍTULO XXIX – O imperador`)
+   e, no pacote isolado `br.com.voxlibris.qa46`, a navegação por capítulos/notas
+   (`corpus-1.epub` e `one-column.pdf`, com pausa na nota e retorno sem retomada
+   automática) e a alternância silenciosa → acompanhada na página 2 de 3 do PDF
+   em fluxo. Evidências: «Dados e leitura offline observados» e «Atualização
+   0.1.3 (4) e próxima bateria física — 29/11/2026». Pendentes o cenário sem
+   voz ou modelo instalado e a repetição da alternância entre EPUB e PDF com
+   verificação cruzada do ponto em modo avião.
+3. Sincronização: resultado parcial. Confirmados em 0.1.3 (4) no app pessoal
+   (`br.com.voxlibris`) a retomada no primeiro toque após perda de foco (`244 ms`),
+   o destaque com Dora real a 1,0× no `CAPÍTULO II`, destaque sobre nós inline
+   (`<em>`) no `CAPÍTULO I` e o bloqueio/aviso de `Ouvir PDF` antes da página 1
+   em `Dom Casmurro - QA46 PDF`. No pacote isolado `br.com.voxlibris.qa46` com
+   Dora real, foram verificados destaque distinto em frases repetidas (`"A mesma
+   frase."` 1.ª e 2.ª ocorrências), nós inline, pausa em nota, transição automática
+   de capítulo (`Capítulo um` → `Capítulo dois`) em `corpus-1.epub` e fluxo
+   limpo com repetição e transição automática de página (2 → 3) em `one-column.pdf`.
+   Evidências: «Dora real a 1,0× — destaque aprovado; fluidez com ressalva»,
+   «Correção e revalidação da retomada por Bluetooth — 29/11/2026» e «Atualização
+   0.1.3 (4) e próxima bateria física — 29/11/2026». Pendentes: no modo imediato
+   `1,0×` (`CAPÍTULO III`), o responsável ainda percebeu pausas curtas entre
+   parágrafos ("algumas pausas bem curtas"); falta aceite auditivo de ponta a
+   ponta para PDF limpo em fluxo extenso e para Alex/Santa.
+4. Preparo integral: resultado parcial. Em `br.com.voxlibris` 0.1.3 (4), foi
+   exercitado `Preparar áudio` → `Livro inteiro · Dora` sobre `Dom Casmurro -
+   QA46 EPUB` (`67.675 palavras` / `380.134 caracteres`): progresso até 28
+   segmentos (43 s de áudio base) em 47 s, cancelamento com liberação do motor
+   (`TOTAL PSS` de `708.758 KB` para `544.593 KB`), `am force-stop` preservando
+   os 28 segmentos (`TOTAL PSS: 208.010 KB` na reabertura) e retomada explícita
+   avançando até 42 segmentos (1 min 8 s) em 74 s (`TOTAL PSS: 692.610 KB`,
+   `Native Heap: 507.108 KB`, bateria `45%` sob USB, `35,2 °C → 37,0 °C`).
+   Evidência: «Atualização 0.1.3 (4) e próxima bateria física — 29/11/2026».
+   Pendentes a conclusão integral completa do livro representativo, a medição
+   autônoma de bateria sem alimentação USB e o ensaio de falta física de espaço.
 5. Reprodução por 30 minutos: resultado parcial. Dora preparada a 1,0× completou
    30min02s com tela apagada, USB conectado e Não Perturbe em modo somente alarmes,
    verificado por amostras do Android. O ensaio Bluetooth A2DP confirmou a retomada
    no ponto e o destaque após perda de foco. Pendentes escuta contínua por 30 minutos
    e controles pelo fone e pelo carro.
-6. Velocidades e latência: resultado parcial. Confirmados pela interface e pela
-   MediaSession o imediato a 0,9×/1,0× e o preparado a 1,0×/1,15×/1,5×/2,0×.
-   A avaliação auditiva nas demais velocidades e a latência até o primeiro som
-   (metas de 1/3/5 s nas condições da spec) continuam pendentes.
-7. Alex/Santa/Dora: falta avaliação humana correspondente a cada voz/runtime.
+6. Velocidades e latência: resultado parcial (Dora aprovada; faltam Alex/Santa).
+   Em `br.com.voxlibris` 0.1.3 (4) (`Dom Casmurro - QA46 EPUB`), medidas as
+   latências do toque ao pipeline (`AudioTrack setVolume` / `state:started`) de
+   **571 ms (0,57 s)** no preparado (`CAPÍTULO II`, meta ≤ 1 s), **722 ms (0,72 s)**
+   com motor carregado (`CAPÍTULO IV`, meta ≤ 3 s) e **2.791 ms (2,79 s)** com
+   motor descarregado após `am force-stop` (`CAPÍTULO III`, meta ≤ 5 s). Na
+   escuta em sequência com Dora, o responsável aprovou inteligibilidade, tom e
+   ritmo em `0,9×` (imediato) e `1,15×` / `1,5×` / `2,0×` (preparado) e confirmou
+   que o início percebido ao ouvido acompanha as metas (1/3/5 s). Evidência:
+   «Atualização 0.1.3 (4) e próxima bateria física — 29/11/2026». Pendentes a
+   avaliação de velocidades e latências com Alex e Santa e a ressalva de pausas
+   curtas no imediato `1,0×`.
+7. Alex/Santa/Dora: resultado parcial. **Dora** avaliada e aprovada pela escuta
+   humana em 0.1.3 (4) para `0,9×` imediato e `1,0×`/`1,15×`/`1,5×`/`2,0×`
+   preparado (mantida a ressalva de pausas curtas entre parágrafos no imediato
+   `1,0×`). Faltam as avaliações humanas correspondentes para **Alex** e **Santa**.
 8. Integração online: não autorizada especificamente nem executada; requer
    autorização prévia de login/dados/consumo e avaliação humana das sugestões.
 9. Backup/restauração/atualização: resultado parcial. O backup protegido foi
    exportado e inspecionado com dois livros, dois documentos disponíveis e
-   zero ausentes. A atualização sobreposta de 0.1.1 (2) para 0.1.2 (3), com o
-   mesmo certificado de desenvolvimento, preservou os documentos, pontos e
-   preferências conferidos. Evidências: «Proteção dos dados e identidade» e
-   «Dados e leitura offline observados». Pendentes a restauração efetiva em
-   bancada autorizada, os cenários de recursos ou documentos ausentes e de
-   falha/recuperação, e a validação com a assinatura definitiva de distribuição.
+   zero ausentes. As atualizações sobrepostas de 0.1.1 (2) para 0.1.2 (3) e de
+   0.1.2 (3) para 0.1.3 (4), com o mesmo certificado de desenvolvimento,
+   preservaram os documentos, pontos, áudios preparados e preferências conferidos.
+   Evidências: «Proteção dos dados e identidade», «Dados e leitura offline
+   observados» e «Atualização 0.1.3 (4) e próxima bateria física — 29/11/2026».
+   Pendentes a restauração efetiva em bancada autorizada, os cenários de recursos
+   ou documentos ausentes e de falha/recuperação, e a validação com a assinatura
+   definitiva de distribuição.
 10. Evidências/aceite: parciais; sem decisão humana de aprovação integrada.
 
 ## Próximo bloco
@@ -877,3 +912,122 @@ desenvolvimento, versionCode 3, e continuação do roteiro físico.
   `focus-regression-green.log`, `focus-regression-service-suite.log`,
   `focus-regression-baseline-other-cases.log`, `focus-regression-ci.log`
   e `qa46-fixed-physical.log`.
+
+### Atualização 0.1.3 (4) e próxima bateria física — 29/11/2026
+
+#### Build, atualização sobreposta e retomada pessoal (`br.com.voxlibris`)
+
+- Gerado APK não depurável a partir do commit `6ee3898` com `voxVersionCode=4`
+  e `voxVersionName=0.1.3`, assinado com o mesmo certificado emparelhado
+  (`3922768d7a2173e9b92cfe20392fab9ef94e2c8dfe39661414a5b16c29a28518`), sem
+  alteração de esquema Room nem inclusão de código de teste.
+- SHA-256 do APK `voxlibris-0.1.3-v4-development.apk`:
+  `32ab3aba000a119f327426a28bd3a6e24b0ead0ea3b434fe48e0e95db64168a8`. Validado
+  contra `voxlibris-0.1.2-v3-development.apk` via `verify-release-apk.ps1`.
+- Atualização sobreposta executada exclusivamente via `adb install -r` (9.351 ms).
+  `PackageManager` confirmou `versionCode=4`, `versionName=0.1.3`,
+  `lastUpdateTime=2026-11-29 12:14:15`, `firstInstallTime=2026-10-28 18:49:52`,
+  `ceDataInode=1180636` e `deDataInode=1180325`. Acervo preservado com ambos
+  os livros (`Dom Casmurro - QA46 EPUB` e `Dom Casmurro - QA46 PDF`), preferências
+  e áudios preparados existentes.
+- Após perda real de foco sobre o `CAPÍTULO II` preparado (Dora a 1,0×, saída
+  Bluetooth A2DP), `br.com.voxlibris` ficou `PAUSED` em `244 ms` com o aviso de
+  interrupção. Um único toque em **Ouvir preparado** às 12:16:39.001 passou a
+  `MediaSession` a `PLAYING` em `244 ms` a `1,0×` (amostra às 12:16:39.503), com
+  destaque âmbar sobre a sentença correta em `v4-resumed-playing.png`. O
+  responsável confirmou pela escuta e observação a retomada e o destaque com
+  Dora a 1,0× em `0.1.3 (4)`.
+
+#### Alternância silenciosa/acompanhada, PDF e corpus pendente (Critérios 2 e 3)
+
+- Em `br.com.voxlibris` (`Dom Casmurro - QA46 EPUB`), após navegar visualmente em
+  leitura silenciosa até `CAPÍTULO XXIX – O imperador` (`v4-switch-before.png`),
+  o toque em **Ouvir EPUB** iniciou o modo imediato a `1,0×` destacando o título
+  exato desse ponto (`v4-switch-after.png`), sem retornar ao ponto anterior.
+- Em `br.com.voxlibris` (`Dom Casmurro - QA46 PDF`), a reabertura manteve
+  `Página 13 de 199 · PDF em fluxo`, o diálogo `Páginas e capítulos` listou os
+  capítulos e o toque em **Ouvir PDF** manteve a narração bloqueada antes da
+  página 1 com o aviso explícito de extração suspeita, mantendo a leitura visual.
+- Para exercitar cenários ainda ausentes nos livros pessoais sem alterar ou
+  excluir dados do acervo pessoal, foram importados no pacote isolado
+  `br.com.voxlibris.qa46` (cujo código de produção coincide com `6ee3898`, com
+  sugestões online desligadas) os arquivos autorais `corpus-1.epub` e
+  `one-column.pdf`:
+  - `corpus-1.epub` (Dora real, `1,0×`): confirmados destaque distinto da 1.ª e
+    2.ª ocorrências de `"A mesma frase."` (`qa46-rep-3.png`, `qa46-rep-4.png`),
+    destaque contínuo sobre nó inline (`<em>trecho inline</em>`, `qa46-rep-5.png`),
+    abertura da nota sob demanda (`"Conteúdo da nota, fora da narrativa."`) com
+    pausa e retorno sem retomada automática (`PAUSED` mantido na `MediaSession`),
+    e transição automática de capítulo (`Capítulo um` → `Capítulo dois`,
+    `qa46-ch2-actual.png`).
+  - `one-column.pdf` (Dora real, `1,0×`): fluxo limpo sem bloqueio (`Página 1 de
+    3 · PDF em fluxo`), abertura de `Notas desta página` (`"Nota sob demanda."`),
+    navegação silenciosa até a página 2 seguida de **Ouvir PDF** mantendo o ponto
+    na página 2, destaque distinto nas duas ocorrências de `"A mesma frase."`
+    (`qa46-onecol-play2.png`, `qa46-onecol-play4.png`) e transição automática para
+    a página 3 (`Fim do corpus.`, `qa46-onecol-play6.png`).
+
+#### Latências e avaliação auditiva das velocidades (Critérios 3 e 6)
+
+- Medições do toque ao pipeline (`AudioTrack setVolume` / `AudioPlayerStateMonitor
+  state:started`) em `br.com.voxlibris` `0.1.3 (4)`, no mesmo dispositivo e com
+  saída Bluetooth A2DP (`latency-all-3.log`):
+  - **Preparado (`CAPÍTULO II`, meta ≤ 1 s):** toque `12:44:59.804` →
+    `AudioTrack setVolume` `12:45:00.375` = **571 ms (0,57 s)** (`state:started`
+    em `12:45:00.381`).
+  - **Motor carregado (`CAPÍTULO IV`, meta ≤ 3 s):** toque `12:44:38.496` →
+    `AudioTrack setVolume` `12:44:39.218` = **722 ms (0,72 s)**.
+  - **Motor descarregado após `am force-stop` (`CAPÍTULO III`, meta ≤ 5 s):**
+    toque `12:44:16.654` (`sherpa-onnx` carregado em `12:44:17.159`) →
+    `AudioTrack setVolume` `12:44:19.445` = **2.791 ms (2,79 s)**.
+- Sequência de escuta supervisionada com Dora em `br.com.voxlibris` `0.1.3 (4)`:
+  `1,15×`, `1,5×` e `2,0×` preparados no `CAPÍTULO II` (`MediaSession`
+  confirmou `PLAYING` com `speed=1.15/1.5/2.0`), `0,9×` imediato no `CAPÍTULO
+  III` (`PLAYING`, `speed=0.9`, após confirmação explícita de `Recomeçar esta
+  sentença` na troca de modo) e ~22 s a `1,0×` imediato no `CAPÍTULO III`
+  (`v4-listening-sequence.log`, `v4-listening-imm.log`).
+- Retorno humano do responsável:
+  1. Velocidades (`0,9×` imediato e `1,15×` / `1,5×` / `2,0×` preparado com Dora):
+     **todas adequadas**.
+  2. Fluidez no imediato `1,0×` (`CAPÍTULO III`): ainda percebeu **"algumas
+     pausas bem curtas"** entre parágrafos (mantida a ressalva frente ao modo
+     preparado).
+  3. Latência percebida ao ouvido: **sim**, compatível com as metas de 1 s / 3 s /
+     5 s.
+
+#### Preparo `Livro inteiro` — medição parcial (Critério 4)
+
+- Em `br.com.voxlibris` `0.1.3 (4)`, iniciado `Preparar áudio` → `Livro inteiro ·
+  Dora` sobre `Dom Casmurro - QA46 EPUB` (`67.675 palavras` / `380.134
+  caracteres`, `v4-fullbook-prep.log`):
+  - Antes do início (após reabertura fria): `TOTAL PSS: 544.737 KB`, `TOTAL RSS:
+    695.258 KB`, `Native Heap: 362.192 KB`, bateria `45%`, `35,2 °C`, USB
+    conectado (`charge counter: 1.080.625`).
+  - Durante a síntese: aos 15 s, `8 segmentos confirmados · 0 min 14 s de áudio
+    base · Tempo de preparo confirmado: 17 s` (`TOTAL PSS: 694.538 KB`); aos
+    40 s, `27 segmentos confirmados · 0 min 41 s de áudio base · Tempo de preparo
+    confirmado: 45 s` (`TOTAL PSS: 708.758 KB`, `TOTAL RSS: 848.990 KB`,
+    `Native Heap: 511.676 KB`, `37,0 °C`).
+  - Após **Cancelar preparo e guardar progresso**: `Pausado · 28 segmentos
+    confirmados · 0 min 43 s de áudio base · Tempo de preparo confirmado: 47 s` e
+    queda imediata para `TOTAL PSS: 544.593 KB`.
+  - Após `am force-stop br.com.voxlibris` e reabertura do diálogo: `TOTAL PSS:
+    208.010 KB`, `Native Heap: 39.888 KB` e os mesmos `28 segmentos confirmados /
+    47 s` preservados.
+  - Após **Retomar preparo**: retomou dos 28 segmentos e avançou até `42
+    segmentos confirmados · 1 min 8 s de áudio base · Tempo de preparo
+    confirmado: 74 s`, com amostra `TOTAL PSS: 692.610 KB`, `Native Heap:
+    507.108 KB`, `37,0 °C`, bateria `45%` sob USB (`charge counter: 1.075.875`).
+    A conclusão integral completa do romance permanece como pendência explícita
+    da #46, assim como consumo autônomo fora da carga USB.
+- Evidências locais desta rodada em `C:/Android/issue46-update`: `build-v4.log`,
+  `voxlibris-0.1.3-v4-development.apk`, `v4-resumed-playing.png`,
+  `v4-first-tap-resume.log`, `v4-switch-before.png`, `v4-switch-after.png`,
+  `v4-pdf-reader.png`, `v4-pdf-listen-blocked.png`, `qa46-rep-3.png`,
+  `qa46-rep-4.png`, `qa46-rep-5.png`, `qa46-ch2-actual.png`,
+  `qa46-onecol-p2-silent.png`, `qa46-onecol-play2.png`,
+  `qa46-onecol-play4.png`, `qa46-onecol-play6.png`, `latency-all-3.log`,
+  `v4-fullbook-prep.log`, `v4-listening-sequence.log`, `v4-listening-imm.log`,
+  `v4-listening-imm-logcat.log`.
+- Nenhuma integração online real foi executada; nenhum dado pessoal ou livro do
+  acervo foi excluído ou limpo.

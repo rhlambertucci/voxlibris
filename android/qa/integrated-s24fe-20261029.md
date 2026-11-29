@@ -28,11 +28,20 @@ continua pendente na #47, conforme decisão registrada na #46.
 ## Execução observada
 
 1. `am start -n br.com.voxlibris/.MainActivity` abriu a instalação existente.
-2. Toques ADB e hierarquia UI Automator: Início → Acervo → Descobrir → Perfil
-   → Início. As quatro abas apresentaram títulos e controles de navegação.
-   Isso não comprova renderização, foco, ambos os temas ou acessibilidade.
-3. Início informou ausência de leitura para retomar; Acervo mostrou zero livros.
-   Perfil mostrou interesses, temas e referências não informados.
+2. Leitura silenciosa EPUB/PDF offline: resultado parcial. No S24 FE, em modo
+   avião e com Wi-Fi desligado, o EPUB reabriu no capítulo I após force-stop,
+   preservando fonte e tema, e o PDF textual renderizou na página 13 de 199.
+   Evidência: «Dados e leitura offline observados». Pendentes o cenário sem
+   voz/modelo instalado, a navegação por notas e a alternância entre EPUB e PDF
+   com verificação do ponto de cada livro.
+3. Sincronização: resultado parcial. O responsável confirmou o destaque com
+   Dora real a 1,0× no EPUB em modo imediato e o destaque sincronizado com a
+   retomada na mesma frase no preparado por Bluetooth A2DP. Evidências:
+   «Dora real a 1,0× — destaque aprovado; fluidez com ressalva» e «Correção e
+   revalidação da retomada por Bluetooth — 29/11/2026». Pendentes a fluidez
+   no imediato nas transições de parágrafo e o aceite auditivo de ponta a
+   ponta para inline, frases repetidas, transições de capítulo e avisos e
+   parada no PDF.
 4. Descobrir apresentou contexto do pedido e o aviso de armazenamento local.
    Não foram acionados login, pedidos de IA ou busca bibliográfica.
 5. PID observado 20044. Memória após navegação: PSS 114755 KB, RSS 182977 KB,
@@ -67,8 +76,14 @@ nesta sessão. Nenhum aceite auditivo ou autorização online foi presumido.
 7. Alex/Santa/Dora: falta avaliação humana correspondente a cada voz/runtime.
 8. Integração online: não autorizada especificamente nem executada; requer
    autorização prévia de login/dados/consumo e avaliação humana das sugestões.
-9. Backup/restauração/atualização: não ensaiados nesta sessão; faltam documentos,
-   recursos ausentes, falhas/recuperação e preservação de dados reais.
+9. Backup/restauração/atualização: resultado parcial. O backup protegido foi
+   exportado e inspecionado com dois livros, dois documentos disponíveis e
+   zero ausentes. A atualização sobreposta de 0.1.1 (2) para 0.1.2 (3), com o
+   mesmo certificado de desenvolvimento, preservou os documentos, pontos e
+   preferências conferidos. Evidências: «Proteção dos dados e identidade» e
+   «Dados e leitura offline observados». Pendentes a restauração efetiva em
+   bancada autorizada, os cenários de recursos ou documentos ausentes e de
+   falha/recuperação, e a validação com a assinatura definitiva de distribuição.
 10. Evidências/aceite: parciais; sem decisão humana de aprovação integrada.
 
 ## Próximo bloco

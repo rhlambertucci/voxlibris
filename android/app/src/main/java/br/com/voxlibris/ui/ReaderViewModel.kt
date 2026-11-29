@@ -26,7 +26,7 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     private val sessions = ReadingSessions(RoomSessionStore(database),
         PrivateDocuments(File(application.filesDir, "documents")),
         BookFileReader(publications, PdfIndex(AndroidPdfExtractor(application))))
-    private val mutable = MutableStateFlow(ReaderState())
+    private val mutable = MutableStateFlow(ReaderState(night = CatalogDatabase.readNightSync(application)))
     val state = mutable.asStateFlow()
     private val voiceSelection = FileVoiceSelection(File(application.filesDir, "settings/local-voice"))
     private val speech = SherpaSentenceSpeech(FileVoiceResources(File(application.filesDir, "voice-resources"),

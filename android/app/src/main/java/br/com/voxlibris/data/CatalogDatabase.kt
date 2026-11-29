@@ -1,8 +1,10 @@
 package br.com.voxlibris.data
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import androidx.room.*
 import br.com.voxlibris.catalog.*
+import java.io.File
 
 @Entity(tableName = "books")
 data class BookRow(
@@ -64,6 +66,26 @@ abstract class CatalogDatabase : RoomDatabase() {
         fun open(context: Context, name: String = "voxlibris.db", storageRoot: java.io.File = context.filesDir): CatalogDatabase =
             Room.databaseBuilder(context.applicationContext, CatalogDatabase::class.java, name)
                 .addCallback(RestorePublication.callback(storageRoot)).build()
+
+        fun readNightSync(context: Context, name: String = "voxlibris.db"): Boolean =
+            readNightFromDatabaseFile(context.applicationContext.getDatabasePath(name))
+
+        internal fun readNightFromDatabaseFile(file: File): Boolean {
+            if (!file.isFile) return false
+            return try {
+                SQLiteDatabase.openDatabase(
+                    file.path,
+                    null,
+                    SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
+                ).use { db ->
+                    db.rawQuery("SELECT night FROM settings WHERE id = 1 LIMIT 1", null).use { cursor ->
+                        if (cursor.moveToFirst()) cursor.getInt(0) != 0 else false
+                    }
+                }
+            } catch (_: Exception) {
+                false
+            }
+        }
     }
 }
 

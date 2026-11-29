@@ -89,25 +89,31 @@ nesta sessão. Nenhum aceite auditivo ou autorização online foi presumido.
    isolada — 29/11/2026». Permanece registrada apenas a observação da rodada
    anterior sobre pausas curtas entre parágrafos no imediato `1,0×` (`CAPÍTULO
    III`).
-4. Preparo integral: resultado parcial. Em `br.com.voxlibris` 0.1.3 (4), foi
-   exercitado `Preparar áudio` → `Livro inteiro · Dora` sobre `Dom Casmurro -
-   QA46 EPUB` (`67.675 palavras` / `380.134 caracteres`): progresso até 28
-   segmentos (43 s de áudio base) em 47 s, cancelamento com liberação do motor
-   (`TOTAL PSS` de `708.758 KB` para `544.593 KB`), `am force-stop` preservando
-   os 28 segmentos (`TOTAL PSS: 208.010 KB` na reabertura) e retomada explícita
-   avançando até 42 segmentos (1 min 8 s) em 74 s (`TOTAL PSS: 692.610 KB`,
-   `Native Heap: 507.108 KB`, bateria `45%` sob USB, `35,2 °C → 37,0 °C`);
-   também foram concluídos `CAPÍTULO III – A denúncia · Alex` (63 segmentos /
-   3 min 36 s / 237 s de preparo) e `CAPÍTULO VIII – É tempo · Santa` (8
-   segmentos / 0 min 34 s / 41 s de preparo). No emulador isolado
-   `VoxLibris_API_36` (`br.com.voxlibris.qa46`), foi validada a simulação de
-   falta física de espaço durante inspeção de backup e preparo de áudio, com
-   mensagens claras, preservação dos dados e segmentos confirmados, e retomada
-   após liberação de espaço. Evidências: «Atualização 0.1.3 (4) e próxima
-   bateria física — 29/11/2026», «Bateria física (Alex/Santa e PDF em fluxo) e
-   bancada isolada — 29/11/2026» e «Falta física de espaço em emulador isolado —
-   29/11/2026». Pendentes a conclusão integral completa do livro representativo
-   e a medição autônoma de bateria sem alimentação USB.
+4. Preparo integral: resultado aprovado em obra representativa menor fora do
+   USB e em falta de espaço (com medição parcial de 42 segmentos em `Dom
+   Casmurro`). Em `br.com.voxlibris` 0.1.3 (4), foi exercitado `Preparar áudio`
+   → `Livro inteiro · Dora` sobre `Dom Casmurro - QA46 EPUB` (`67.675 palavras`
+   / `380.134 caracteres`): progresso até 28 segmentos (43 s de áudio base) em
+   47 s, cancelamento com liberação do motor (`TOTAL PSS` de `708.758 KB` para
+   `544.593 KB`), `am force-stop` preservando os 28 segmentos (`TOTAL PSS:
+   208.010 KB`) e retomada explícita avançando até 42 segmentos (1 min 8 s) em
+   74 s (`TOTAL PSS: 692.610 KB`, `Native Heap: 507.108 KB`); também foram
+   concluídos `CAPÍTULO III – A denúncia · Alex` (63 segmentos / 3 min 36 s /
+   237 s) e `CAPÍTULO VIII – É tempo · Santa` (8 segmentos / 0 min 34 s / 41 s).
+   No emulador isolado `VoxLibris_API_36` (`br.com.voxlibris.qa46`), foi validada
+   a simulação de falta física de espaço durante inspeção de backup e preparo
+   de áudio, com mensagens claras, preservação dos dados e segmentos
+   confirmados, e retomada após liberação de espaço. No S24 FE desconectado do
+   cabo USB (`br.com.voxlibris.qa46`), `ObraRepQA46` (`rep-book-qa46.epub`, 4
+   capítulos) concluiu 100% de `Livro inteiro · Dora` (`Pronto · 76 segmentos
+   confirmados · 9 min 26 s de áudio base`, `Tempo de preparo confirmado:
+   682 s`), com queda real de bateria de `53%` (`1.261.125 µAh`) para `48%`
+   (`1.149.500 µAh`), temperatura de `32,1 °C` para `37,3 °C` em 12 min 25 s
+   sem carga USB, e memória final `TOTAL PSS: 265.870 KB` (`Native Heap:
+   57.064 KB`). Evidências: «Atualização 0.1.3 (4) e próxima bateria física —
+   29/11/2026», «Bateria física (Alex/Santa e PDF em fluxo) e bancada isolada —
+   29/11/2026», «Falta física de espaço em emulador isolado — 29/11/2026» e
+   «Preparo integral completo fora do USB (`ObraRepQA46`) — 29/11/2026».
 5. Reprodução por 30 minutos: resultado parcial. Dora preparada a 1,0× completou
    30min02s com tela apagada, USB conectado e Não Perturbe em modo somente alarmes,
    verificado por amostras do Android. O ensaio Bluetooth A2DP confirmou a retomada
@@ -161,9 +167,9 @@ nesta sessão. Nenhum aceite auditivo ou autorização online foi presumido.
    (Alex/Santa e PDF em fluxo) e bancada isolada — 29/11/2026». Pendente apenas a
    validação com a assinatura definitiva de distribuição.
 10. Evidências/aceite: parciais; aprovados os critérios 1 (com TalkBack na #47),
-    2, 6, 7 e a escuta de Alex, Santa, Dora e PDF limpo em fluxo; pendentes para
-    aceite integral da #46 os itens abertos dos critérios 4 (preparo completo,
-    autonomia sem USB, falta de espaço), 5 (30 min de escuta e controles por
+    2, 4 (em obra representativa fora do USB e falta de espaço), 6, 7 e a escuta
+    de Alex, Santa, Dora e PDF limpo em fluxo; pendentes para aceite integral da
+    #46 os itens abertos dos critérios 5 (30 min de escuta e controles por
     fone/carro), 8 (integração online) e 9 (assinatura definitiva).
 
 ## Próximo bloco
@@ -1223,3 +1229,31 @@ desenvolvimento, versionCode 3, e continuação do roteiro físico.
 - Evidências locais em `C:/Android/issue46-update`: `emu-oos-restore.png`,
   `emu-oos-res.xml`, `emu-oos-prep.png`, `emu-oos-pr-after.xml`,
   `emu-rec-prep.png`, `emu-rec-pr1.xml`. Emulador encerrado ao final.
+
+### Preparo integral completo fora do USB (`ObraRepQA46`, Critério 4) — 29/11/2026
+
+- Executado no S24 FE em `br.com.voxlibris.qa46` (preservando integralmente o
+  acervo pessoal de `br.com.voxlibris`), utilizando o EPUB autoral
+  representativo de 4 capítulos `rep-book-qa46.epub` (`3.627 bytes`, título
+  `ObraRepQA46`, voz **Dora**):
+  - **Linha de base antes da desconexão USB:** bateria `53%`, `charge counter:
+    1.258.750 µAh`, `32,3 °C`, `TOTAL PSS: 226.263 KB`, `TOTAL RSS: 372.882 KB`,
+    `Native Heap: 36.892 KB`.
+  - **Janela fora do cabo USB (`ACTION_POWER_DISCONNECTED` às `15:32:08` →
+    `ACTION_POWER_CONNECTED` às `15:44:32`, 12 min 25 s sem carga USB):**
+    - No momento da desconexão (`15:32:08`): `level: 53%`, `cc: 1.261.125 µAh`,
+      `32,1 °C`.
+    - Durante a síntese (`status: 3`, descarregando): temperatura subiu de
+      `32,1 °C` até pico de `37,3 °C` (`current_avg` observado até
+      `-1.754.687 µA`).
+    - Na reconexão após conclusão (`15:44:33`): `level: 48%` (`-5 p.p.`), `cc:
+      1.149.500 µAh` (`-111.625 µAh`), `37,3 °C` (`+5,2 °C`).
+  - **Conclusão do preparo e memória pós-preparo:** diálogo `Preparar áudio
+    offline` confirmou `Livro inteiro · Dora` / `Pronto · 76 segmentos
+    confirmados · 9 min 26 s de áudio base` / `Tempo de preparo confirmado:
+    682 s` (`rep-done-dlg.png`, `rep-done-dlg.xml`); `dumpsys meminfo
+    br.com.voxlibris.qa46` registrou `TOTAL PSS: 265.870 KB`, `TOTAL RSS:
+    375.269 KB`, `Native Heap: 57.064 KB` e `TOTAL SWAP PSS: 29.190 KB`.
+- Evidências locais em `C:/Android/issue46-update`: `rep-book-qa46.epub`,
+  `rep-fullbook-battery.txt`, `rep-done.png`, `rep-done-dlg.png`,
+  `rep-done-dlg.xml`.

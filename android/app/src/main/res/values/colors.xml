@@ -1,1 +1,6 @@
-<resources><color name="icon_background">#F6F1E5</color></resources>
+<resources>
+    <color name="icon_background">#F6F1E5</color>
+    <color name="paper_background">#F6F1E5</color>
+    <color name="night_background">#12100D</color>
+    <color name="splash_background">#12100D</color>
+</resources>

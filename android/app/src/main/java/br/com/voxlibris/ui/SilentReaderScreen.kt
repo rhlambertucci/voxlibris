@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.view.WindowCompat
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.fragment.app.FragmentContainerView
@@ -45,10 +44,7 @@ internal fun SilentReaderScreen(activity: ReaderActivity, model: ReaderViewModel
     val narration by model.narrationState.collectAsStateWithLifecycle()
     val preparation by model.preparationState.collectAsStateWithLifecycle()
     SideEffect {
-        WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
-            isAppearanceLightStatusBars = !state.night
-            isAppearanceLightNavigationBars = !state.night
-        }
+        br.com.voxlibris.StartupTheme.applyWindowAppearance(activity, state.night)
     }
     val scope = rememberCoroutineScope()
     var chapters by rememberSaveable { mutableStateOf(false) }

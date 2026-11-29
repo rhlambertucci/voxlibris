@@ -101,7 +101,7 @@ class CatalogViewModel @JvmOverloads constructor(
     internal suspend fun recommendationContext() = profiles.context(ContextScope.Request)
     internal fun suggestions() = Suggestions(RoomRecommendationStore(database), catalog, libraries)
     internal fun catalogChoices() = CatalogChoices(catalog, libraries, readings, RoomRecommendationStore(database))
-    private val mutable = MutableStateFlow(CatalogState())
+    private val mutable = MutableStateFlow(CatalogState(night = CatalogDatabase.readNightSync(application)))
     val state: StateFlow<CatalogState> = mutable.asStateFlow()
     private val bibliography = Bibliography(bibliographicProvider)
     private var searchJob: Job? = null

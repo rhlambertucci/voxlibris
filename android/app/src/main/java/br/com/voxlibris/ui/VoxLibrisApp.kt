@@ -29,7 +29,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
-import androidx.core.view.WindowCompat
 import android.app.Activity
 import android.content.Intent
 import androidx.compose.ui.platform.LocalContext
@@ -111,11 +110,8 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
     }
     val view = LocalView.current
     SideEffect {
-        (view.context as? Activity)?.window?.let { window ->
-            WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = !state.night
-                isAppearanceLightNavigationBars = !state.night
-            }
+        (view.context as? Activity)?.let { activity ->
+            br.com.voxlibris.StartupTheme.applyWindowAppearance(activity, state.night)
         }
     }
     var confirmLeave by rememberSaveable { mutableStateOf(false) }

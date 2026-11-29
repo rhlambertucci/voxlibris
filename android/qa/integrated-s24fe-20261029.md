@@ -28,20 +28,11 @@ continua pendente na #47, conforme decisão registrada na #46.
 ## Execução observada
 
 1. `am start -n br.com.voxlibris/.MainActivity` abriu a instalação existente.
-2. Leitura silenciosa EPUB/PDF offline: resultado parcial. No S24 FE, em modo
-   avião e com Wi-Fi desligado, o EPUB reabriu no capítulo I após force-stop,
-   preservando fonte e tema, e o PDF textual renderizou na página 13 de 199.
-   Evidência: «Dados e leitura offline observados». Pendentes o cenário sem
-   voz/modelo instalado, a navegação por notas e a alternância entre EPUB e PDF
-   com verificação do ponto de cada livro.
-3. Sincronização: resultado parcial. O responsável confirmou o destaque com
-   Dora real a 1,0× no EPUB em modo imediato e o destaque sincronizado com a
-   retomada na mesma frase no preparado por Bluetooth A2DP. Evidências:
-   «Dora real a 1,0× — destaque aprovado; fluidez com ressalva» e «Correção e
-   revalidação da retomada por Bluetooth — 29/11/2026». Pendentes a fluidez
-   no imediato nas transições de parágrafo e o aceite auditivo de ponta a
-   ponta para inline, frases repetidas, transições de capítulo e avisos e
-   parada no PDF.
+2. Toques ADB e hierarquia UI Automator: Início → Acervo → Descobrir → Perfil
+   → Início. As quatro abas apresentaram títulos e controles de navegação.
+   Isso não comprova renderização, foco, ambos os temas ou acessibilidade.
+3. Início informou ausência de leitura para retomar; Acervo mostrou zero livros.
+   Perfil mostrou interesses, temas e referências não informados.
 4. Descobrir apresentou contexto do pedido e o aviso de armazenamento local.
    Não foram acionados login, pedidos de IA ou busca bibliográfica.
 5. PID observado 20044. Memória após navegação: PSS 114755 KB, RSS 182977 KB,
@@ -58,10 +49,20 @@ nesta sessão. Nenhum aceite auditivo ou autorização online foi presumido.
 
 1. Navegação integrada: apenas abas observadas; faltam cadastro com/sem arquivo,
    bibliotecas, avaliação, retomada, Papel/Noturno, foco, erros e saídas; TalkBack #47.
-2. Leitura silenciosa EPUB/PDF offline: não executada; faltam ausência de voz/modelo,
-   navegação, fonte/tema, capítulos/notas, reabertura e alternância mantendo ponto.
-3. Sincronização: não executada; faltam áudio real, inline, frases repetidas,
-   capítulos e avisos/parada do PDF, com limites explicitados.
+2. Leitura silenciosa EPUB/PDF offline: resultado parcial. No S24 FE, em modo
+   avião e com Wi-Fi desligado, o EPUB reabriu no capítulo I após force-stop,
+   preservando fonte e tema, e o PDF textual renderizou na página 13 de 199.
+   Evidência: «Dados e leitura offline observados». Pendentes o cenário sem
+   voz ou modelo instalado, a navegação por notas e a alternância da leitura
+   silenciosa para a acompanhada (e entre EPUB e PDF) preservando o ponto.
+3. Sincronização: resultado parcial. O responsável confirmou o destaque com
+   Dora real a 1,0× no EPUB em modo imediato e o destaque sincronizado com a
+   retomada na mesma frase no modo preparado via Bluetooth A2DP. Evidências:
+   «Dora real a 1,0× — destaque aprovado; fluidez com ressalva» e «Correção e
+   revalidação da retomada por Bluetooth — 29/11/2026». Pendentes as ressalvas
+   de fluidez no modo imediato nas mudanças de parágrafo e os cenários de
+   sincronização para inline, frases repetidas, capítulos e avisos e parada
+   do PDF.
 4. Preparo integral: não executado; faltam livro representativo, progresso,
    cancelamento/retomada e medidas de tempo, memória e bateria sem limites inventados.
 5. Reprodução por 30 minutos: resultado parcial. Dora preparada a 1,0× completou

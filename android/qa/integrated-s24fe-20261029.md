@@ -416,3 +416,443 @@ reais e os documentos do leitor, antes de aprovar a sincronização física.
 O sucesso dos tons sintéticos não transfere aceite para Kokoro ou outra voz.
 Os demais critérios integrados continuam pendentes; sem release, merge ou
 fechamento automático de issue/spec/mapa.
+
+## Continuação física — atualização autorizada e Dora real, 29/10/2026
+
+Registro iniciado às 18:48 e consolidado às 18:55 (America/Sao_Paulo).
+Esta seção atualiza o estado histórico acima: a instalação pessoal agora recebeu
+a correção. Não altera retrospectivamente as condições dos testes anteriores.
+O responsável autorizou atualização sobreposta com o mesmo certificado de
+desenvolvimento, versionCode 3, e continuação do roteiro físico.
+
+### Proteção dos dados e identidade
+
+- Fonte: commit d3b2d4c, branch test/46-validacao-integrada, árvore limpa antes do
+  build. Nenhuma alteração de código, esquema Room ou fallback de migração.
+- Antes da atualização, exportado backup protegido pela interface pública, com
+  documentos incluídos. Resultado: 2 documentos, 2178027 bytes; PBKDF2 com 725128
+  iterações em 418 ms, AndroidOpenSSL. Senha recebida por campo privado, não
+  registrada neste relatório nem nos logs de QA.
+- Backup copiado para armazenamento local fora do Git. SHA-256:
+  5099417dede07c9e2a32a1a5f431f6883c7f2d05f7c0497a2f168dbf2523d1b4.
+- Inspeção pelo fluxo Restaurar backup → Inspecionar backup sem substituir:
+  2 livros, 2 documentos disponíveis, 0 ausentes. Selecionado Manter dados atuais;
+  nenhuma restauração/substituição de registros executada.
+- APK instalado anterior extraído com adb pull e assinatura verificada com
+  apksigner. Certificado Android Debug, SHA-256 público:
+  3922768d7a2173e9b92cfe20392fab9ef94e2c8dfe39661414a5b16c29a28518.
+  A chave local de desenvolvimento apresentou exatamente o mesmo fingerprint.
+  Não foi gerada nem selecionada uma nova identidade de distribuição definitiva.
+- Candidato não depurável: br.com.voxlibris, versionCode 3, versionName 0.1.2,
+  assinado explicitamente com essa chave de desenvolvimento. Isso não transforma
+  o certificado de desenvolvimento em identidade definitiva de distribuição.
+- SHA-256 do APK candidato:
+  05c6815bffbc9a64ccd5c21ddc4919fe637145a50661d3d148077aa097b449dd.
+- Build assembleRelease com propriedades voxVersionCode=3 e voxVersionName=0.1.2,
+  sem daemon/cache de configuração: BUILD SUCCESSFUL em 1 min 40 s. Variáveis de
+  assinatura restritas ao processo e removidas no finally. verify-release-apk.ps1
+  aprovou candidato e comparação com o APK anterior: mesmo pacote/certificado,
+  versão estritamente maior e candidato não depurável.
+- Instalação exclusivamente com adb install -r: Success, 5224 ms no cronômetro
+  do host, incluindo transporte ADB/instalador. Sem uninstall, pm clear ou downgrade.
+  PackageManager confirmou 0.1.2/3, atualização em 29/10/2026 às 18:48:06;
+  primeira instalação permaneceu em 28/10/2026 às 18:49:52, com os mesmos inodes
+  CE/DE. Espaço disponível antes da atualização: aproximadamente 22 GB.
+
+### Dados e leitura offline observados
+
+- Reabertura após atualizar: EPUB exibiu a mesma posição visual do sumário antes
+  e depois, fonte ampliada, tema Papel e seletor Dora · 1,0× preservados. Capturas
+  comparativas mantidas apenas no diretório local privado de QA.
+- PDF continuou disponível como cópia privada, abriu na página 13 de 199,
+  preservando a retomada anteriormente registrada. Mantém o aviso de ordem/colunas
+  suspeitas e áudio limitado antes da página 1. Não houve tentativa de ultrapassar
+  o limite nem aprovação da narração desse PDF.
+- Modo avião ativado e Wi-Fi desativado para o percurso silencioso. EPUB: abertura
+  do capítulo I, aumento de fonte, troca Papel/Noturno e reabertura após force-stop,
+  retomando o capítulo com aparência persistida. PDF textual renderizou a página
+  13 offline. Nenhum comando de iniciar áudio foi acionado nesse percurso.
+- dumpsys media_session mostrou pilha com 0 sessões durante a leitura silenciosa.
+  Isto é evidência de ausência de sessão de reprodução, não observação auditiva
+  humana universal. Vozes/modelos já estavam instalados e não foram removidos:
+  o subcenário sem recursos instalados permanece pendente.
+- Ao concluir o percurso offline, restaurados os valores anteriores: modo avião
+  desativado e Wi-Fi ativado. Nenhum login, chamada à IA ou autorização de consumo
+  online foi realizado.
+- Inicializações frias da Activity observadas via am start -W: 193 ms na primeira
+  abertura pós-atualização; 201 ms e 242 ms nas reaberturas offline. São tempos de
+  Activity informados pelo Android, não tempo até texto renderizado ou áudio.
+- A verificação comprova preservação dos conjuntos efetivamente conferidos, não
+  uma auditoria exaustiva de todas as tabelas, credenciais ou arquivos privados.
+
+### Dora real a 1,0× — destaque aprovado; fluidez com ressalva
+
+- Iniciada narração imediata no capítulo I do EPUB de referência, com Dora real
+  e recursos locais existentes. Não usados tons sintéticos nem pacote QA isolado.
+- Captura de tela mostra destaque âmbar sobre a sentença efetivamente renderizada,
+  sem o deslocamento espacial observado antes da correção. A relação entre essa
+  sentença e o que o leitor ouve foi confirmada pelo responsável na devolutiva
+  abaixo. A captura isolada não foi usada como prova de sincronização auditiva.
+- MediaSession do pacote pessoal: active=true, PLAYING, speed=1.0, metadados Dora.
+  PlaybackService estava em foreground. Não foi aplicado aceite de outra voz.
+- Marcador do dispositivo imediatamente antes do comando de toque:
+  epoch 1793310800.607; primeira linha AudioTrack setVolume do processo após esse
+  marcador: 1793310800.884 (diferença de 277 ms). Trata-se apenas de proxy de
+  atividade do pipeline, não de primeiro som audível: não aprova os limites de
+  1/3/5 s. O estado carregado/descarregado do motor não foi comprovado nessa medida.
+- Uma amostra dumpsys meminfo durante a reprodução: TOTAL PSS 812297 KB,
+  TOTAL RSS 919773 KB, TOTAL SWAP PSS 21289 KB, nas unidades da ferramenta.
+  Não representa pico, consumo médio ou limite aprovado. Aparelho em carga USB;
+  bateria em torno de 44–45%, sem inferência válida de consumo energético.
+- Capturas, logs restritos do AudioTrack/MediaSession, backup e APKs permanecem
+  localmente em C:/Android/issue46-update, fora do Git. Não publicar backup,
+  credenciais ou capturas potencialmente pessoais como artefatos públicos.
+
+### Pendências desta continuação
+
+1. Destaque confirmado pelo responsável para Dora a 1,0×. Investigar a ressalva
+   de pausas em algumas mudanças de parágrafo antes de aprovar fluidez; não
+   presumir aceite composto nem transferir o resultado para outras vozes/modos.
+2. Depois dessa observação com a tela ligada, executar e cronometrar o ensaio de
+   pelo menos 30 minutos com tela apagada; registrar estados inicial/final,
+   interrupções, Bluetooth e controles do carro quando disponíveis. Foreground e
+   PLAYING com tela ligada não comprovam esse requisito. Ensaio não iniciado aqui.
+3. Executar imediato 0,9× e preparado 1,15×/1,5×/2,0×; medir primeiro som por método
+   auditivo/acústico apropriado. Não confundir seleção de velocidade, setVolume ou
+   início da Activity com cumprimento dos limites. Esses ensaios ainda não executados.
+4. Continuam pendentes preparo integral/cancelamento/retomada, avaliação das demais
+   vozes, restauração efetiva em bancada autorizada e demais critérios da matriz.
+   TalkBack segue na #47. Não houve release, push, merge ou fechamento da #46.
+
+### Devolutiva humana e triagem das pausas — aproximadamente 18:58–19:00
+
+- Relato do responsável: “O destaque acompanha perfeitamente. No entanto, há
+  certa pausa na narração na troca de alguns parágrafos”. Aceite positivo do
+  destaque no cenário atual (EPUB real, Dora, imediato, 1,0×, versão 0.1.2/3).
+  Não representa aceite da fluidez, de todas as velocidades, de PDF ou de outra voz.
+- Ressalva auditiva registrada como divergência a investigar: pausas perceptíveis
+  em algumas transições de parágrafo, ainda sem trecho delimitado ou duração
+  informada. Não foram classificadas como prosódia esperada nem como causa técnica
+  comprovada. A aprovação anterior de ausência de cortes na versão de referência
+  não substitui esta observação na versão atual.
+- Consultados somente logs AudioTrack do processo pessoal e estado público de
+  reprodução. O aplicativo já estava pausado, a 1,0× no seletor, com ponto
+  preservado e sem erro visível. Não foi comandada retomada, alteração de velocidade,
+  reinstalação ou limpeza durante esta triagem; não se atribui a pausa a uma causa.
+- O histórico contém 43 pares de eventos stop → próximo setVolume. Exemplos de
+  intervalos do pipeline: 3057 ms (epoch 1793311045.518 → 1793311048.575) e 4473 ms
+  (1793310948.379 → 1793310952.852). São diferenças entre chamadas de API, não
+  silêncio medido na saída acústica; não há correlação comprovada com parágrafos.
+  O histórico também pode conter ações humanas, portanto não foi usado para
+  aprovar/reprovar continuidade nem calcular uma latência auditiva média.
+- Evidência local restrita: dora-paragraph-observation.log e pause-context.png,
+  em C:/Android/issue46-update. Sem captura de microfone/áudio global do aparelho.
+- Ainda falta um gatilho auditivo delimitado e reproduzível para testar a causa.
+  Solicitar capítulo e palavras imediatamente antes/depois de uma pausa percebida,
+  mais sua duração aproximada; repetir esse trecho sem mudar voz/velocidade.
+  Depois comparar o mesmo trecho imediato versus preparado e separar geração,
+  apresentação, persistência, transição do player e silêncio do próprio áudio.
+  Nenhuma dessas possibilidades foi declarada diagnóstico ou corrigida por hipótese.
+- Não iniciado o ensaio de 30 minutos/tela apagada durante esta triagem. A Issue
+  #46 permanece parcial e aberta; nenhuma alteração de produção nesta continuação.
+
+### Delimitação da ressalva e comparação controlada — a partir de 19:03
+
+- Complemento do responsável: “Após cada 2 ou 3 parágrafos, havia pausa de cerca
+  de 1 segundo”. Frequência e duração são estimativas auditivas humanas, não
+  resultado de cronômetro ou análise acústica. Mantém-se o aceite do destaque,
+  mas não se aprova continuidade sem ressalvas.
+- Para repetir um percurso identificável, iniciado preparo pela interface pública
+  do capítulo II, Do livro, do mesmo EPUB, usando Dora. A comparação auditiva será
+  feita a 1,0× no mesmo capítulo, primeiro ouvido no modo imediato. Não alterados
+  código, certificado, versão, banco de dados ou recursos de voz da instalação.
+  O preparo adiciona apenas áudio regenerável pelos fluxos normais do aplicativo.
+- Hipóteses ainda não comprovadas: espera por geração do próximo trecho (previsão:
+  preparado reduz a ressalva); custo de transição/persistência/apresentação (previsão:
+  ressalva também no preparado); silêncio no áudio gerado (previsão: pausa acompanha
+  o mesmo ponto nos dois modos). Uma comparação não identifica sozinha o componente
+  responsável nem autoriza declarar uma correção.
+- Progresso observado no diálogo de preparo: 6 segmentos/17 s de áudio base/21 s
+  de preparo; depois 13 segmentos/67 s de áudio base/87 s de preparo; depois 21
+  segmentos/100 s de áudio base/131 s de preparo. São valores inteiros apresentados
+  pelo app, para segmentos confirmados; incluem mais etapas que somente síntese.
+  Não extrapolar para tempo integral do livro nem tratar essa razão como prova
+  causal das pausas da narração imediata.
+- Uma amostra durante o preparo, às 19:07: TOTAL PSS 816505 KB, TOTAL RSS 895161 KB,
+  TOTAL SWAP PSS 39074 KB (dumpsys). Bateria 44%, temperatura reportada 38,2 °C,
+  alimentação USB. Não foi medida energia consumida nem pico de memória.
+- Estados de progresso preservados localmente em
+  C:/Android/issue46-update/preparation-chapter2-observation.log. A confirmação
+  auditiva da comparação continua necessária; indicadores do pipeline não
+  substituem a percepção de pausa relatada pelo responsável.
+
+#### Capítulo preparado e comparação auditiva iniciada
+
+- Diálogo atingiu Pronto em 29/10/2026 às 19:10:12 na amostragem do host:
+  43 segmentos confirmados, 3 min 49 s de áudio base, 308 s de preparo confirmado.
+  O tempo exibido é acumulado das etapas de preparo; o polling tem granularidade
+  aproximada de 10 s e não mede o instante exato da conclusão. Sem extrapolação
+  para o livro inteiro ou cumprimento de uma meta de preparo não especificada.
+- Fechado o diálogo e selecionado novamente CAPÍTULO II – Do livro, conferindo
+  visualmente o início do capítulo antes da reprodução. O ponto de leitura mudou
+  por navegação explícita de QA; isso não é perda de dados causada pela atualização.
+- Iniciado Ouvir preparado. O app começou com a preferência 1,15×; em seguida
+  selecionado 1,0× · preparado pelo controle público, sem reiniciar a sentença.
+  A comparação solicitada vale somente depois desse ajuste, não para os primeiros
+  segundos a 1,15×, que não representam aceite formal dessa velocidade.
+- Marcador local de início do preparado: epoch 1793311918.221; marcador após
+  ajuste a 1,0×: 1793311925.103 (29/10/2026, 19:12:05, America/Sao_Paulo).
+  A UI confirmou Dora · 1,0× e Áudio preparado · velocidade aplicada na reprodução;
+  MediaSession confirmou PLAYING, speed=1.0 e metadados Dora. Esses marcadores
+  não são medidas de primeiro som audível.
+- Logs de comparação preservados fora do Git em prepared-comparison-markers.log
+  e prepared-comparison-audiotrack.log, no diretório local de QA já indicado.
+- Na comparação humana, o responsável confirmou: “Desapareceram”. Resultado:
+  pausas de aproximadamente 1 s a cada 2–3 parágrafos não percebidas no trecho
+  preparado com Dora a 1,0×. Aceite auditivo restrito a esse percurso; não é uma
+  medição acústica ou aprovação de outras vozes, velocidades ou tela apagada.
+- A diferença entre modos favorece a hipótese de espera pelo próximo áudio no
+  modo imediato, mas não identifica isoladamente a etapa responsável. O modo
+  preparado também usa outro caminho de leitura/decodificação. A ressalva no
+  imediato continua aberta; não foi aplicada nem declarada correção de produção.
+
+### Controles de velocidade e início do ensaio prolongado — 19:15–19:22
+
+- Exercitados pelo seletor público 1,15×, 1,5× e 2,0× em áudio preparado; a cada
+  ajuste a UI mostrou Dora/velocidade/modo preparado e MediaSession confirmou
+  PLAYING e speed=1.15/1.5/2.0, respectivamente. Depois restaurado 1,0× preparado,
+  confirmado PLAYING/speed=1.0 e pausado pela interface. Observações entre
+  19:15:22 e 19:15:47. Não se inferiu ausência de reinício só de offsets, pois
+  houve transições naturais de sentença durante as amostras.
+- Em seguida selecionado o início do capítulo II e iniciado imediato 0,9×.
+  A primeira observação encontrou Gerando áudio neste aparelho e sessão ainda
+  pausada; uma observação posterior confirmou Pausar, Dora · 0,9× e MediaSession
+  PLAYING/speed=0.9. Pausado pelo controle público. Sem aceite auditivo específico
+  de fidelidade/fluidez a 0,9× e sem medida de primeiro som. A espera da inspeção
+  de UI não foi tratada como latência do motor.
+- Evidências locais: prepared-speed-controls.json e immediate-speed-0point9.txt.
+  Confirmação funcional dos controles não substitui avaliação auditiva nessas
+  velocidades nem os limites de latência da Issue #46.
+- Iniciado pela interface um novo preparo 30 minutos a partir do ponto · Dora.
+  O início reutilizou segmentos já preparados: amostra às 19:22:27 mostrou
+  36 segmentos confirmados/3 min 22 s de áudio base/0 s de preparo confirmado.
+  Esse valor não comprova geração instantânea; já havia áudio do capítulo II.
+- O ensaio longo usa automação local fora do Git, sem reinstalação ou acesso ao
+  banco privado. Ela identifica especificamente a tarefa de 30 minutos, espera
+  Pronto, exige modo preparado/Dora/1,0× e só então apaga a tela e cronometra
+  1800 s com amostras de MediaSession/estado de energia. Qualquer falha mantém
+  o resultado incompleto; não transfere o estado de outra tarefa para esta.
+- Durante o preparo, manter tela ligada via USB foi ativado temporariamente
+  (stay_on_while_plugged_in: 0 → 2). A automação restaura 0 antes de apagar a tela
+  e em sua limpeza; não muda volume ou rede. Uma primeira chamada do script
+  falhou por leitura de UTF-8 como ANSI pelo PowerShell 5.1, antes de iniciar
+  qualquer preparo; a limpeza restaurou 0 e preservou o app. A execução seguinte
+  lê UTF-8 explicitamente. Não se trata de falha do aplicativo.
+- Ensaio planejado na saída disponível do telefone, em carga USB. Bluetooth,
+  carro e interrupções reais não ficam aprovados por esse percurso. Logs e
+  resultado local: C:/Android/issue46-update/screenoff-acceptance.json.
+  No início deste registro, o preparo está em andamento: ainda não há resultado
+  dos 30 minutos com tela apagada nem inferência válida de consumo de bateria.
+
+#### Interrupção da observação antes do ensaio — 19:27
+
+- A automação encerrou às 19:27:22 com resultado incomplete: perdeu a tarefa de
+  30 minutos na superfície visível, sem substituir essa evidência pelo status
+  Pronto do capítulo preparado anteriormente. A leitura posterior da hierarquia
+  exibiu somente com.android.systemui, não os controles do leitor. Não se atribui
+  esse evento a defeito do aplicativo, bloqueio de tela ou ação do responsável
+  sem evidência suficiente. A inspeção do keyguard às 19:28 não indicou bloqueio.
+- Última amostra confirmada, às 19:26:56: 98 segmentos, 6 min 47 s de áudio base,
+  268 s de preparo acumulado. Essa é a última contagem observada, não auditoria
+  do total final; os segmentos já confirmados são retomáveis pelo fluxo público.
+- A limpeza executou e confirmou a restauração de stay_on_while_plugged_in=0.
+  Não houve desinstalação, limpeza do app, descarte de preparo nem downgrade.
+  Nenhum teste de reprodução com tela apagada foi iniciado: ScreenOffSeconds=0.
+- Para continuar com supervisão humana, manter o leitor/preparo visível enquanto
+  a síntese trabalha e retomar a tarefa existente, sem criar outra ou apagar
+  segmentos. Somente após confirmar os 30 minutos preparados deve começar a
+  contagem de 1800 s de reprodução com a tela apagada. O desaparecimento das
+  pausas no comparativo curto não é aceite automático desse percurso prolongado.
+
+### Retomada no Galaxy S24 FE — 29/11/2026
+
+- Retomada pela interface da mesma tarefa de Dora, inicialmente pausada com
+  119 segmentos e 8 min 21 s confirmados. A primeira observação perdeu a janela
+  de preparo às 09:31. O leitor ainda indicava geração em andamento e reabrir
+  a janela confirmou 166 segmentos e 11 min 42 s. Acompanhada a mesma tarefa
+  até Pronto às 09:57:21, com 397 segmentos e 30 min 2 s de áudio base.
+  Durante a geração, o visor ficou ligado via USB. Restaurado o valor 0
+  de `stay_on_while_plugged_in` ao concluir.
+- A partir do ponto salvo, o app informou falta de áudio preparado. O ensaio
+  então começou no início de CAPÍTULO II – Do livro, que tinha preparo completo
+  e se sobrepunha ao trecho de 30 minutos. Na primeira tentativa desse ponto,
+  a amostra ainda encontrou o visor em DOZE durante a transição. A medição
+  parou com 0 s confirmados. O responsável desbloqueou o aparelho para
+  repetir o percurso.
+- Na repetição, foram temporariamente desativadas a exibição permanente
+  e a indicação de carga no visor (`aod_mode` e `aod_charging_mode`).
+  A contagem usou a primeira confirmação de `mScreenState=OFF` com
+  `mWakefulness=Dozing`, às 09:59:59. O playback preparado de Dora a 1,0×
+  foi identificado pela interface e pela MediaSession do livro de teste.
+- Às 10:18:50, o log do Android registrou uma solicitação de foco de áudio
+  por uma notificação do System UI e a passagem imediata da MediaSession
+  do VoxLibris a PAUSED. A notificação devolveu o foco às 10:18:51 e a
+  reprodução permaneceu pausada. A última amostra PLAYING ocorreu às
+  10:18:45, 18 min 46 s após a confirmação do visor OFF. O visor seguia
+  apagado quando a pausa foi confirmada. A automação encerrou o ensaio
+  e restaurou os valores 1 de `aod_mode` e `aod_charging_mode`.
+- Com autorização do responsável, iniciou-se uma nova contagem às 10:20:08
+  pelo mesmo capítulo, com Não Perturbe em modo somente alarmes. A pausa por
+  notificação permanece registrada como resultado da execução anterior.
+
+#### Resultado da repetição com tela apagada
+
+- No Galaxy S24 FE, versão 0.1.2 (3), o ensaio de áudio preparado de Dora a
+  1,0× completou 1801,874 s (30 min 1,874 s), de 10:20:08 a 10:50:10,
+  com USB conectado e Não Perturbe em modo somente alarmes. As 306 amostras
+  registraram visor OFF e estado de energia Dozing. A MediaSession registrou
+  PLAYING em 285 amostras. Os 15 estados STOPPED e 6 BUFFERING transitórios
+  voltaram a PLAYING nas respectivas rechecagens, sem intervenção.
+- O teste mede os estados do Android por amostragem. A escuta contínua, a
+  autonomia fora da carga USB e os controles por Bluetooth ou carro
+  ficam fora deste resultado.
+- Memória no início e no fim, respectivamente, em KB conforme dumpsys:
+  PSS 205500 e 155176, RSS 274093 e 211896, swap PSS 56035 e 61029.
+  São duas amostras pontuais.
+- Ao fim, enviado o comando de pausa e confirmado PAUSED. Verificados
+  os valores restaurados: `zen_mode=0`, `aod_mode=1`,
+  `aod_charging_mode=1` e `stay_on_while_plugged_in=0`.
+- Evidências locais em C:/Android/issue46-update:
+  screenoff-acceptance-20261129.json (preparo),
+  screenoff-playback-retry-20261129.json e screenoff-focus-loss-20261129.log
+  (interrupção por notificação), screenoff-playback-dnd-20261129.json
+  (repetição concluída).
+
+### Ensaio supervisionado por Bluetooth — 29/11/2026
+
+- No Galaxy S24 FE com a versão 0.1.2 (3), iniciado às 10:55:05 o mesmo
+  Dom Casmurro - QA46 EPUB, pelo início do capítulo II, com áudio já
+  preparado de Dora a 1,0×. A interface confirmou voz, velocidade e modo,
+  e o AudioTrack ativo do VoxLibris usou a porta 2113, identificada como
+  saída Bluetooth A2DP. O responsável ouviu o trecho sem perceber cortes
+  antes da interrupção.
+- Na primeira ida e volta entre apps, o leitor ainda tocava e a troca
+  de foco não foi confirmada. Na tentativa seguinte, o Android registrou
+  a solicitação de foco do YouTube às 10:56:54, seguida pelo abandono do
+  foco pelo VoxLibris. Ao voltar ao leitor, a narração continuava pausada.
+  A interface informou a interrupção e a preservação do ponto, e a
+  MediaSession registrou PAUSED no offset de 1519 ms da sentença.
+- O primeiro toque em Ouvir preparado às 10:57:56 manteve PAUSED no mesmo
+  offset, embora houvesse nova solicitação de foco. No segundo toque,
+  às 10:58:51, a MediaSession voltou a PLAYING a 1,0× a partir dos mesmos
+  1519 ms. Confirmado AudioTrack ativo na mesma saída A2DP após retomar.
+  Pela escuta e pela observação do leitor, o responsável confirmou
+  retomada na mesma frase, destaque acompanhando a narração e ausência
+  de cortes percebidos no trecho ouvido após retomar.
+- Encerrado pelo botão Pausar, com PAUSED confirmado às 10:59:18.
+  Ficam pendentes a causa do primeiro toque sem retomada, a repetição
+  para verificar retomada no primeiro toque e o ensaio de controles
+  por fone ou carro. A observação de fluidez cobre os trechos ouvidos
+  neste ensaio e este dispositivo Bluetooth.
+- Evidências locais em C:/Android/issue46-update, nos arquivos
+  bluetooth-resume-20261129.log e bluetooth-focus-20261129.log.
+
+#### Repetição da interrupção pelo YouTube — 11:01–11:03
+
+- Repetido no mesmo EPUB, a partir do capítulo II, com Dora preparada a 1,0×.
+  Confirmados PLAYING e AudioTrack na porta A2DP 2113 antes da interrupção.
+  O YouTube solicitou foco às 11:01:55 e o VoxLibris o abandonou. Ao voltar
+  ao leitor, a MediaSession estava PAUSED em 0 ms da sentença, com 9180 ms
+  em buffer. O leitor informou que o ponto foi preservado. O YouTube ainda
+  constava na pilha de foco com GAIN.
+- **A falha reapareceu no primeiro toque.** O toque marcado às 11:02:23 foi
+  seguido de pedido do VoxLibris às 11:02:23.952 (USAGE_MEDIA,
+  CONTENT_TYPE_SPEECH, ganho permanente). A pilha passou a mostrar o
+  VoxLibris com GAIN e sem perda registrada, substituindo o YouTube.
+  Esse foi o resultado observado na pilha. O retorno numérico da API
+  não foi capturado. Nas 14 amostras após o toque e na checagem final
+  do primeiro toque, a MediaSession permaneceu PAUSED a 0 ms, e o
+  AudioTrack terminou ocioso. As evidências foram salvas antes do
+  segundo toque.
+- No segundo toque, às 11:02:51, a MediaSession voltou a PLAYING a 1,0×
+  em 0 ms, avançou para 2502 ms e confirmou AudioTrack ativo na mesma
+  porta A2DP. O responsável confirmou pela escuta a mesma frase e
+  visualmente o destaque sincronizado após a retomada. O teste encerrou
+  com o leitor pausado. A causa da pausa após recuperar o foco fica
+  pendente. Evidência local em
+  C:/Android/issue46-update/bluetooth-focus-retest-20261129.log.
+
+### Diagnóstico instrumentado do primeiro toque — 29/11/2026
+
+- Reproduzido no S24 FE no pacote isolado `br.com.voxlibris.qa46`, em
+  build debug do commit `d3b2d4c` com Media3 1.8.0. Mesmo EPUB, capítulo II
+  preparado com Dora a 1,0×, saída A2DP na porta 2113. Os breakpoints JDWP
+  da primeira coleta atrasaram a interface. A comparação abaixo vem de uma
+  segunda reprodução com logs no app e no Media3, sem depurador anexado.
+- A interrupção pelo YouTube gerou callback `AUDIOFOCUS_LOSS=-1` às
+  11:29:14.428. O serviço registrou `playWhenReady=false` por perda de
+  foco (razão 2), publicou o extra de interrupção e o cliente respondeu
+  com `pause()`. A sequência voltou a se repetir enquanto o leitor
+  estava pausado. A MediaSession preservou 4999 ms da sentença.
+- **Primeiro toque.** O cliente enviou `play()` a 4999 ms às
+  11:29:41.527. A primeira divergência após o comando foi o serviço
+  voltar a sinalizar perda de foco às 11:29:41.528. O cliente recebeu
+  novamente `EXTRA_INTERRUPTED=true` e enviou `pause()` às 11:29:41.529.
+  O ExoPlayer recebeu `setPlayWhenReady(true)` às 11:29:41.532 e
+  `setPlayWhenReady(false)` às 11:29:41.535. A chamada efetiva a
+  `AudioManager.requestAudioFocus()` começou às 11:29:41.545 e retornou
+  `1 (AUDIOFOCUS_REQUEST_GRANTED)` às 11:29:41.549. O player passou de
+  BUFFERING a READY, ainda pausado. As 18 amostras da MediaSession após
+  o toque permaneceram PAUSED a 4999 ms.
+- **Segundo toque.** Enviado `play()` no mesmo offset às 11:30:15.993.
+  Não houve novo pedido à API nem callback de perda ou extra de
+  interrupção verdadeiro entre o comando e o início do áudio. O
+  ExoPlayer manteve `playWhenReady=true`, passou de BUFFERING a READY
+  e registrou `isPlaying=true` às 11:30:16.068. A MediaSession mostrou
+  PLAYING a partir de 4999 ms e depois avançou a 7421 ms, a 1,0×.
+- **Causa demonstrada no percurso capturado.** O callback de extras
+  de interrupção em `Media3SentencePlayer.onExtrasChanged` envia uma
+  pausa que se sobrepõe ao primeiro comando de retomada. O foco é concedido,
+  porém o player já recebeu a ordem de pausar. A sequência também explica
+  por que atingir READY não implica voltar a tocar. Ficam por validar
+  a correção e sua cobertura de regressão, incluindo a origem da
+  reemissão dos eventos de perda no Media3.
+- Evidências locais em `C:/Android/issue46-update` nos arquivos
+  `qa46-focus-two-taps-excerpt.log` (trechos com carimbo do dispositivo),
+  `qa46-focus-instrumented.log` (captura completa) e
+  `qa46-two-taps-markers.log` (marcas e amostras). O APK isolado original
+  foi reinstalado após a coleta. A instrumentação ficou na árvore
+  descartável `C:/Android/issue46-focus-worktree`.
+
+### Correção e revalidação da retomada por Bluetooth — 29/11/2026
+
+- O teste instrumentado `firstPreparedResumeAfterFocusLossPlaysAndNextLossRequiresExplicitResume`
+  usa o player e o serviço reais, áudio Opus preparado, uma segunda solicitação
+  de foco de mídia e um controlador observador. A versão anterior publicou 200
+  sinais de interrupção em 300 ms após uma única perda, em vez de um. Remover
+  apenas a pausa enviada pelo callback de extras reduziu a contagem para três.
+  Com isso e a publicação única por interrupção no serviço, o teste passou:
+  retomada explícita no primeiro comando, nova perda sinalizada e pausa
+  mantida após o outro solicitante liberar foco, até outro comando explícito.
+  A regra de ActivityScenario evita a incompatibilidade observada do Espresso
+  com InputManager.getInstance no aparelho para estes testes de serviço.
+- Revalidação no APK isolado `br.com.voxlibris.qa46`, no S24 FE, mesmo EPUB,
+  trecho preparado do capítulo II, Dora a 1,0×, AudioTrack na porta A2DP 2113.
+  Após a primeira interrupção pelo YouTube, o leitor voltou pausado em
+  3146 ms. Um toque em Ouvir preparado às 11:41:18 retomou a partir dos
+  mesmos 3146 ms e avançou a 5553 ms. O responsável confirmou a mesma
+  frase pela escuta e o destaque sincronizado no leitor.
+- Após nova interrupção pelo YouTube, a MediaSession continuou PAUSED
+  em 1636 ms mesmo depois de voltar ao leitor. A reprodução saiu da pausa
+  somente com o toque explícito às 11:42:47, em PLAYING no mesmo offset.
+  O ensaio terminou com a reprodução pausada.
+- `:app:testDebugUnitTest` e `:app:lintDebug` passaram. Na execução da
+  classe PlaybackServiceTest, três dos cinco casos passaram, incluindo a
+  regressão nova. Os outros dois falharam também no APK anterior com o
+  mesmo runner: recuo de poucos milissegundos na medição inicial após
+  perda de foco e timeout na preparação do fixture do teste em segundo
+  plano. O APK isolado corrigido foi reinstalado ao final da comparação.
+- Evidências locais em `C:/Android/issue46-update`: `focus-regression-red.log`,
+  `focus-regression-green.log`, `focus-regression-service-suite.log`,
+  `focus-regression-baseline-other-cases.log`, `focus-regression-ci.log`
+  e `qa46-fixed-physical.log`.

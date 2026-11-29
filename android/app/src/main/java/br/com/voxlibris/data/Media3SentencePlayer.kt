@@ -118,7 +118,7 @@ class Media3SentencePlayer(private val context: Context) : SentencePlayer {
                     if (extras.getBoolean(PlaybackService.EXTRA_INTERRUPTED, false)) {
                         interrupted = true
                         ready?.complete(Unit)
-                        controller.pause()
+                        // The service already paused. Sending pause back can re-emit the same interruption.
                     }
                 }
             })

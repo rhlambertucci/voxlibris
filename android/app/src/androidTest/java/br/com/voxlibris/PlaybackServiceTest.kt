@@ -9,10 +9,10 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Build
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.Lifecycle
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import br.com.voxlibris.data.AndroidOpusEncoder
@@ -58,7 +58,7 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class PlaybackServiceTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule val activity = ActivityScenarioRule(ComponentActivity::class.java)
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
     private val audioManager get() = context.getSystemService(AudioManager::class.java)
@@ -99,7 +99,7 @@ class PlaybackServiceTest {
             await("media notification appears") { notifications.activeNotifications.isNotEmpty() }
             val before = withContext(Dispatchers.Main) { player.position().offsetMs }
 
-            compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+            activity.scenario.moveToState(Lifecycle.State.CREATED)
             delay(1200)
 
             val after = withContext(Dispatchers.Main) { player.position() }
@@ -150,6 +150,69 @@ class PlaybackServiceTest {
         } finally {
             withContext(Dispatchers.Main) { audioManager.abandonAudioFocusRequest(request) }
             withContext(Dispatchers.Main) { player.release() }
+        }
+    }
+
+    @Test fun firstPreparedResumeAfterFocusLossPlaysAndNextLossRequiresExplicitResume() = runBlocking {
+        val clip = packedClip()
+        val player = Media3SentencePlayer(context)
+        var interruptionSignals = 0
+        val observer = connect(object : MediaController.Listener {
+            override fun onExtrasChanged(controller: MediaController, extras: android.os.Bundle) {
+                if (extras.getBoolean(PlaybackService.EXTRA_INTERRUPTED)) interruptionSignals++
+            }
+        })
+        val competingMedia = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                .build())
+            .setOnAudioFocusChangeListener { }.build()
+
+        suspend fun loseFocus(): PlayerPosition {
+            withContext(Dispatchers.Main) {
+                assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, audioManager.requestAudioFocus(competingMedia))
+            }
+            await("competing media interrupts prepared playback") {
+                val point = withContext(Dispatchers.Main) { player.position() }
+                point.interrupted && !point.audible
+            }
+            return withContext(Dispatchers.Main) { player.position() }
+        }
+
+        suspend fun resumeAt(point: PlayerPosition) {
+            withContext(Dispatchers.Main) { player.playPrepared(clip, point.offsetMs, 1.0f) }
+            await("one explicit prepared play resumes at the interrupted point") {
+                val current = withContext(Dispatchers.Main) { player.position() }
+                current.audible && !current.interrupted && current.offsetMs >= point.offsetMs
+            }
+        }
+
+        try {
+            withContext(Dispatchers.Main) { player.playPrepared(clip, 0, 1.0f) }
+            await("prepared playback advances") { withContext(Dispatchers.Main) { player.position().offsetMs > 0 } }
+            val firstPause = loseFocus()
+            await("the media session publishes the interruption") {
+                withContext(Dispatchers.Main) { interruptionSignals > 0 }
+            }
+            delay(300)
+            assertEquals("acknowledging the interruption must not publish another one",
+                1, withContext(Dispatchers.Main) { interruptionSignals })
+            // A paused competing app can retain its focus until our next explicit play request.
+            resumeAt(firstPause)
+
+            val secondPause = loseFocus()
+            assertTrue(secondPause.offsetMs >= firstPause.offsetMs)
+            withContext(Dispatchers.Main) { audioManager.abandonAudioFocusRequest(competingMedia) }
+            delay(500)
+            assertEquals(secondPause, withContext(Dispatchers.Main) { player.position() })
+            assertEquals(2, withContext(Dispatchers.Main) { interruptionSignals })
+            resumeAt(secondPause)
+        } finally {
+            withContext(Dispatchers.Main) {
+                audioManager.abandonAudioFocusRequest(competingMedia)
+                observer.release()
+                player.release()
+            }
         }
     }
 
@@ -229,7 +292,7 @@ class PlaybackServiceTest {
             await("first sentence is audible") { narration.state.value.audible != null }
             val first = narration.state.value.point!!.contentPoint()
             withContext(Dispatchers.Main) { narration.background() }
-            compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+            activity.scenario.moveToState(Lifecycle.State.CREATED)
             await("next prepared sentence plays without presenting the stopped screen") {
                 narration.state.value.audible?.contentPoint()?.let { it != first } == true
             }
@@ -270,11 +333,11 @@ class PlaybackServiceTest {
         return files.clip(files.append("playback-pack", "segment-1", encoded, 0))!!
     }
 
-    private suspend fun connect(): MediaController {
+    private suspend fun connect(listener: MediaController.Listener = object : MediaController.Listener {}): MediaController {
         lateinit var future: com.google.common.util.concurrent.ListenableFuture<MediaController>
         withContext(Dispatchers.Main) {
             future = MediaController.Builder(context,
-                SessionToken(context, ComponentName(context, PlaybackService::class.java))).buildAsync()
+                SessionToken(context, ComponentName(context, PlaybackService::class.java))).setListener(listener).buildAsync()
         }
         return future.get(15, TimeUnit.SECONDS)
     }

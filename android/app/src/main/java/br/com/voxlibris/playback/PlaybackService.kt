@@ -152,7 +152,9 @@ class PlaybackService : MediaSessionService() {
 
     /** Focus loss, a noisy output or a remote interruption must pause without authorizing a resume. */
     private fun markInterrupted() {
-        session?.setSessionExtras(Bundle().apply { putBoolean(EXTRA_INTERRUPTED, true) })
+        val activeSession = session ?: return
+        if (activeSession.sessionExtras.getBoolean(EXTRA_INTERRUPTED)) return
+        activeSession.setSessionExtras(Bundle().apply { putBoolean(EXTRA_INTERRUPTED, true) })
     }
 
     private fun readerIntent(bookId: String): PendingIntent = PendingIntent.getActivity(this, bookId.hashCode(),

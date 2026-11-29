@@ -180,17 +180,29 @@ class PlaybackServiceTest {
         }
 
         suspend fun resumeAt(point: PlayerPosition) {
-            withContext(Dispatchers.Main) { player.playPrepared(clip, point.offsetMs, 1.0f) }
-            await("one explicit prepared play resumes at the interrupted point") {
-                val current = withContext(Dispatchers.Main) { player.position() }
-                current.audible && !current.interrupted && current.offsetMs >= point.offsetMs
+            val firstAudible = withContext(Dispatchers.Main) {
+                player.playPrepared(clip, point.offsetMs, 1.0f)
+                withTimeout(15000) {
+                    var current = player.position()
+                    while (!current.audible) {
+                        delay(10)
+                        current = player.position()
+                    }
+                    current
+                }
             }
+            assertFalse(firstAudible.interrupted)
+            assertTrue("first audible offset ${firstAudible.offsetMs} ms differs from the saved point ${point.offsetMs} ms",
+                firstAudible.offsetMs in (point.offsetMs - 150)..(point.offsetMs + 150))
         }
 
         try {
-            withContext(Dispatchers.Main) { player.playPrepared(clip, 0, 1.0f) }
-            await("prepared playback advances") { withContext(Dispatchers.Main) { player.position().offsetMs > 0 } }
+            withContext(Dispatchers.Main) { player.playPrepared(clip, 1200, 1.0f) }
+            await("prepared playback advances beyond the initial seek") {
+                withContext(Dispatchers.Main) { player.position().offsetMs >= 1500 }
+            }
             val firstPause = loseFocus()
+            assertTrue("saved point must be distinct from a restart", firstPause.offsetMs >= 800)
             await("the media session publishes the interruption") {
                 withContext(Dispatchers.Main) { interruptionSignals > 0 }
             }

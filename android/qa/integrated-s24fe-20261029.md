@@ -55,10 +55,15 @@ nesta sessão. Nenhum aceite auditivo ou autorização online foi presumido.
    capítulos e avisos/parada do PDF, com limites explicitados.
 4. Preparo integral: não executado; faltam livro representativo, progresso,
    cancelamento/retomada e medidas de tempo, memória e bateria sem limites inventados.
-5. Reprodução por 30 minutos: não executada; faltam tela apagada, Bluetooth/carro,
-   interrupções, velocidades, distinção entre pausas/cortes, destaque e ponto.
-6. Velocidades/latência: não executadas; faltam imediato 0,9×/1,0× e preparado
-   1,15×/1,5×/2,0×; metas de primeiro áudio de 1/3/5 s nas condições da spec.
+5. Reprodução por 30 minutos: resultado parcial. Dora preparada a 1,0× completou
+   30min02s com tela apagada, USB conectado e Não Perturbe em modo somente alarmes,
+   verificado por amostras do Android. O ensaio Bluetooth A2DP confirmou a retomada
+   no ponto e o destaque após perda de foco. Pendentes escuta contínua por 30 minutos
+   e controles pelo fone e pelo carro.
+6. Velocidades e latência: resultado parcial. Confirmados pela interface e pela
+   MediaSession o imediato a 0,9×/1,0× e o preparado a 1,0×/1,15×/1,5×/2,0×.
+   A avaliação auditiva nas demais velocidades e a latência até o primeiro som
+   (metas de 1/3/5 s nas condições da spec) continuam pendentes.
 7. Alex/Santa/Dora: falta avaliação humana correspondente a cada voz/runtime.
 8. Integração online: não autorizada especificamente nem executada; requer
    autorização prévia de login/dados/consumo e avaliação humana das sugestões.

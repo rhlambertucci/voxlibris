@@ -114,18 +114,19 @@ nesta sessão. Nenhum aceite auditivo ou autorização online foi presumido.
    29/11/2026», «Bateria física (Alex/Santa e PDF em fluxo) e bancada isolada —
    29/11/2026», «Falta física de espaço em emulador isolado — 29/11/2026» e
    «Preparo integral completo fora do USB (`ObraRepQA46`) — 29/11/2026».
-5. Reprodução por 30 minutos: resultado parcial (controles pelo fone Bluetooth
-   aprovados em `0.1.3 (4)`; pendentes controles no carro e escuta humana
-   contínua de 30 minutos). Dora preparada a 1,0× completou 30min02s com tela
-   apagada, USB conectado e Não Perturbe em modo somente alarmes, verificado por
-   amostras do Android. Em `0.1.3 (4)` (`br.com.voxlibris`, `Dom Casmurro - QA46
-   EPUB`, `Dora`, Bluetooth A2DP `xx:xx:xx:xx:b8:f6`), o responsável exercitou
-   os controles pelo fone Bluetooth fora do USB entre `15:55` e `16:00`,
-   registrando transições `PLAYING` / `PAUSED` na `MediaSession` (`128`),
-   `AudioTrack` ativo em A2DP e `AvrcpTargetService` (`setA2dpAudioState`), com
-   aprovação do responsável (`"Tudo funcionando bem."`). Pendentes escuta humana
-   contínua por 30 minutos e controles no carro. Evidência: «Controles Bluetooth
-   e áudio em segundo plano (Critério 5) — 29/11/2026».
+5. Reprodução por 30 minutos: resultado aprovado em `0.1.3 (4)`. Dora preparada
+   a 1,0× completou 30min02s com tela apagada, USB conectado e Não Perturbe em
+   modo somente alarmes, verificado por amostras do Android. Em `0.1.3 (4)`
+   (`br.com.voxlibris`, `Dom Casmurro - QA46 EPUB`, `Dora`, Bluetooth A2DP
+   `xx:xx:xx:xx:b8:f6`), o responsável exercitou os controles pelo fone
+   Bluetooth fora do USB entre `15:55` e `16:00`, registrando transições
+   `PLAYING` / `PAUSED` na `MediaSession` (`128`), `AudioTrack` ativo em A2DP e
+   `AvrcpTargetService` (`setA2dpAudioState`), com aprovação (`"Tudo funcionando
+   bem."`). Em seguida, a escuta humana contínua de 30 minutos no carro e os
+   controles físicos pelos botões do carro foram realizados e aprovados por
+   ateste do responsável (sem captura ADB durante a condução), encerrando o
+   Critério 5. Evidência: «Controles Bluetooth e áudio em segundo plano
+   (Critério 5) — 29/11/2026».
 6. Velocidades e latência: resultado aprovado na escuta humana para Dora, Alex e
    Santa (com uma amostra inicial acima da meta de 5 s para Alex descarregado).
    Em `br.com.voxlibris` 0.1.3 (4) (`Dom Casmurro - QA46 EPUB`), medidas as
@@ -174,10 +175,10 @@ nesta sessão. Nenhum aceite auditivo ou autorização online foi presumido.
    (Alex/Santa e PDF em fluxo) e bancada isolada — 29/11/2026». Pendente apenas a
    validação com a assinatura definitiva de distribuição.
 10. Evidências/aceite: parciais; aprovados os critérios 1 (com TalkBack na #47),
-    2, 4 (em obra representativa fora do USB e falta de espaço), 6, 7 e a escuta
-    de Alex, Santa, Dora e PDF limpo em fluxo; pendentes para aceite integral da
-    #46 os itens abertos dos critérios 5 (30 min de escuta e controles por
-    fone/carro), 8 (integração online) e 9 (assinatura definitiva).
+    2, 4 (em obra representativa fora do USB e falta de espaço), 5, 6, 7 e a
+    escuta de Alex, Santa, Dora e PDF limpo em fluxo; pendentes para aceite
+    integral da #46 os itens abertos dos critérios 8 (integração online) e 9
+    (assinatura definitiva).
 
 ## Próximo bloco
 
@@ -1283,7 +1284,9 @@ desenvolvimento, versionCode 3, e continuação do roteiro físico.
   - Janela fora do USB: bateria `49%` (`1.168.500 µAh`, `34,8 °C`) às
     `15:55:49` → `47%` (`1.135.250 µAh`, `35,3 °C`) na reconexão às `16:00:06`.
   - **Retorno do responsável:** **"Tudo funcionando bem."**
-  - Pendentes neste critério apenas os controles no carro e uma escuta humana
-    contínua de 30 minutos (além dos `30min02s` automatizados já registrados).
+  - **Escuta contínua de 30 minutos e controles físicos no carro:** realizados e
+    aprovados por ateste explícito do responsável em `br.com.voxlibris`
+    `0.1.3 (4)` durante condução (sem captura ADB durante o trajeto), encerrando
+    o Critério 5.
 - Evidências locais em `C:/Android/issue46-update`: `c5-events.log`,
   `c5-full-1555.log`, `c5-after.png`, `c5-after.xml`.

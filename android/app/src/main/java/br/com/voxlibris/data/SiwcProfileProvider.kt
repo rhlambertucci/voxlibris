@@ -169,17 +169,19 @@ internal fun siwcProblem(status: Int, code: String?, type: String? = null): Gene
     }
 }
 
-internal fun isAcceptedSseContentType(contentType: String?): Boolean {
+private fun isAcceptedSseContentType(contentType: String?): Boolean {
     if (contentType.isNullOrBlank()) return true
     val mediaType = contentType.substringBefore(';').trim().lowercase()
     return mediaType.isEmpty() || mediaType == "text/event-stream"
 }
 
-class OpenAiProfileHttp(
-    private val endpoint: String = "https://api.openai.com/v1/responses",
+class OpenAiProfileHttp internal constructor(
+    private val openConnection: () -> HttpURLConnection,
 ) : ProfileHttp {
+    constructor() : this({ URL("https://api.openai.com/v1/responses").openConnection() as HttpURLConnection })
+
     override suspend fun responses(accessToken: String, body: String): ProfileHttpResponse = withContext(Dispatchers.IO) {
-        val connection = URL(endpoint).openConnection() as HttpURLConnection
+        val connection = openConnection()
         try {
             connection.instanceFollowRedirects = false
             connection.useCaches = false

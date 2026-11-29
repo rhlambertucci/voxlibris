@@ -150,6 +150,8 @@ class Recommendations(
     private var pending: RecommendationPreview? = null
     var lastProblem: GenerationProblem? = null
         private set
+    var lastRequestedCount: Int = 0
+        private set
 
     suspend fun current(): RecommendationWorkspace = store.workspace()
 
@@ -183,17 +185,18 @@ class Recommendations(
             return@run GenerationResult.CostConfirmationRequired
         pending = null // single use, including failure and cancellation
         lastProblem = null
+        lastRequestedCount = 0
         val created = clock().toString()
         val suggestions = try {
             provider.generate(preview.input)
         } catch (cancelled: CancellationException) { throw cancelled
         } catch (failure: Exception) {
             val problem = (failure as? GenerationFailure)?.problem ?: GenerationProblem.INVALID_RESPONSE
-            return@run record(preview, created, emptyList(), problem, explanationFor(problem, 0, 0, 0))
+            return@run record(preview, created, emptyList(), problem, explanationFor(problem, 0, 0, 0), 0)
         }
         if (!valid(suggestions))
             return@run record(preview, created, emptyList(), GenerationProblem.INVALID_RESPONSE,
-                explanationFor(GenerationProblem.INVALID_RESPONSE, 0, 0, 0))
+                explanationFor(GenerationProblem.INVALID_RESPONSE, 0, 0, 0), 0)
         val present = current()
         val catalog = knownWorks.works()
         val blocked = present.blocked.map { it.workKey }.toSet()
@@ -222,7 +225,7 @@ class Recommendations(
         }
         val problem = catalogProblem
         val explanation = explanationFor(problem, unique.size, confirmed.size, excluded.size)
-        record(preview, created, confirmed, problem, explanation)
+        record(preview, created, confirmed, problem, explanation, unique.size)
     }
 
     /** A reviewed minimum built only from profile fields the reader authorized locally. */
@@ -262,8 +265,12 @@ class Recommendations(
             return when (problem) {
                 GenerationProblem.ACCESS -> "O acesso ao provedor não está disponível. Nenhuma sugestão foi gerada e a lista ficou vazia; tente um novo pedido depois de revisar a conexão.$exclusion"
                 GenerationProblem.NETWORK -> "A conexão com o provedor falhou. Nenhuma sugestão foi gerada e nenhuma repetição automática foi feita.$exclusion"
-                GenerationProblem.LIMIT -> "O provedor informou um limite de uso. Nenhuma sugestão foi gerada e não houve nova tentativa.$exclusion"
-                GenerationProblem.UNAVAILABLE -> "Os catálogos bibliográficos ficaram indisponíveis durante a confirmação, então apenas as obras já confirmadas permanecem. Nenhuma vaga foi preenchida com candidatos incertos.$exclusion$limits"
+                GenerationProblem.LIMIT -> "O provedor informou um limite de uso. Nenhuma sugestão foi gerada e não houve nova tentativa. Confira os limites para apps nas configurações do ChatGPT ou tente novamente mais tarde.$exclusion"
+                GenerationProblem.UNAVAILABLE -> if (requested == 0) {
+                    "O uso do plano ou o provedor está indisponível para este pedido. Nenhuma sugestão foi gerada e não houve nova tentativa. Confira seu acesso em Perfil ou tente novamente mais tarde.$exclusion"
+                } else {
+                    "Os catálogos bibliográficos ficaram indisponíveis durante a confirmação, então apenas as obras já confirmadas permanecem. Nenhuma vaga foi preenchida com candidatos incertos. Tente um novo pedido mais tarde.$exclusion$limits"
+                }
                 GenerationProblem.INVALID_RESPONSE -> "A resposta do modelo não pôde ser validada e foi descartada. A lista ficou vazia e nenhum candidato incerto foi incluído.$exclusion"
                 GenerationProblem.STORAGE -> "Não foi possível guardar esta lista. O estado anterior foi preservado.$exclusion"
                 else -> when {
@@ -277,8 +284,10 @@ class Recommendations(
     }
 
     private suspend fun record(preview: RecommendationPreview, created: String,
-        items: List<ConfirmedRecommendation>, problem: GenerationProblem?, explanation: String): GenerationResult {
+        items: List<ConfirmedRecommendation>, problem: GenerationProblem?, explanation: String,
+        requested: Int = 0): GenerationResult {
         lastProblem = problem
+        lastRequestedCount = requested
         val list = RecommendationList(UUID.randomUUID().toString(), created, preview.input.request,
             preview.input.summary, preview.input.context, preview.input.focus, items, explanation, problem)
         return try {

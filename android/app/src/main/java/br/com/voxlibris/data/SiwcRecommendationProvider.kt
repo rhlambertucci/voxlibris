@@ -26,10 +26,7 @@ class SiwcRecommendationProvider(private val credentials: CredentialStore,
         val body = requestBody(JSONArray().put(JSONObject().put("role", "user").put("content", payload.toString())),
             8_192, INSTRUCTIONS)
         val response = http.responses(grant.accessToken, body.toString())
-        if (response.status != 200) {
-            val code = try { JSONObject(response.events).optJSONObject("error")?.optString("code") } catch (_: Exception) { null }
-            throw GenerationFailure(siwcProblem(response.status, code))
-        }
+        if (response.status != 200) throw response.httpErrorFailure()
         try {
             val answer = JSONObject(response.completedAnswerText())
             require(answer.keys().asSequence().toSet() == setOf("suggestions"))

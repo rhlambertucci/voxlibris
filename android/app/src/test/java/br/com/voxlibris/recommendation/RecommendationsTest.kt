@@ -97,9 +97,52 @@ class RecommendationsTest {
         assertEquals(GenerationProblem.UNAVAILABLE, shorter.problem)
         assertTrue(shorter.explanation.contains("indisponíveis"))
         assertTrue(shorter.explanation.contains("Nenhuma vaga foi preenchida"))
+        assertTrue(shorter.explanation.contains("catálogos bibliográficos"))
+        assertTrue(shorter.explanation.contains("Tente um novo pedido mais tarde"))
+        assertEquals(5, partial.lastRequestedCount)
         assertEquals(3, partial.current().lists.size)
         assertEquals(3, partial.current().lists.first().items.size)
         assertEquals(2, unavailable.calls.size) // stops instead of retrying the unavailable catalog
+    }
+
+    @Test fun providerLimitAndPreCatalogUnavailabilityAreDistinguishedFromCatalogFailure() = runTest {
+        val provider = ControlledRecommendationProvider()
+        val confirmation = MapConfirmation(mutableMapOf("Poesia reunida" to ConfirmationOutcome.Unavailable))
+        val store = MemoryRecommendationStore()
+        val recommendations = recommendations(store, provider, confirmation)
+
+        provider.fail = true
+        provider.problem = GenerationProblem.LIMIT
+        val limitedPreview = recommendations.prepare(draft())!!
+        assertEquals(GenerationResult.Failed, recommendations.send(limitedPreview.id, true))
+        val limited = recommendations.current().latest!!
+        assertEquals(GenerationProblem.LIMIT, limited.problem)
+        assertEquals(0, recommendations.lastRequestedCount)
+        assertTrue(limited.explanation.contains("limite de uso"))
+        assertTrue(limited.explanation.contains("ChatGPT"))
+        assertEquals(1, provider.inputs.size)
+
+        provider.problem = GenerationProblem.UNAVAILABLE
+        val providerUnavailablePreview = recommendations.prepare(draft())!!
+        assertEquals(GenerationResult.Failed, recommendations.send(providerUnavailablePreview.id, true))
+        val providerUnavailable = recommendations.current().latest!!
+        assertEquals(GenerationProblem.UNAVAILABLE, providerUnavailable.problem)
+        assertEquals(0, recommendations.lastRequestedCount)
+        assertTrue(providerUnavailable.explanation.contains("provedor"))
+        assertTrue(providerUnavailable.explanation.contains("Perfil"))
+        assertFalse(providerUnavailable.explanation.contains("catálogos bibliográficos"))
+        assertEquals(0, confirmation.calls.size)
+
+        provider.fail = false
+        val catalogUnavailablePreview = recommendations.prepare(draft())!!
+        assertEquals(GenerationResult.Failed, recommendations.send(catalogUnavailablePreview.id, true))
+        val catalogUnavailable = recommendations.current().latest!!
+        assertEquals(GenerationProblem.UNAVAILABLE, catalogUnavailable.problem)
+        assertEquals(1, recommendations.lastRequestedCount)
+        assertTrue(catalogUnavailable.items.isEmpty())
+        assertTrue(catalogUnavailable.explanation.contains("catálogos bibliográficos"))
+        assertTrue(catalogUnavailable.explanation.contains("Tente um novo pedido mais tarde"))
+        assertEquals(1, confirmation.calls.size)
     }
 
     @Test fun anEmptyModelAnswerIsSavedWithAnExplanationAndKeepsEarlierLists() = runTest {
@@ -260,6 +303,7 @@ private class ControlledRecommendationProvider : RecommendationGenerationProvide
     var cost: BigDecimal? = null
     var wait: CompletableDeferred<Unit>? = null
     var fail: Boolean = false
+    var problem: GenerationProblem = GenerationProblem.NETWORK
     var titles: List<RecommendedTitle> = listOf(RecommendedTitle("Poesia reunida", "Autora Confirmada",
         "Uma reunião de poemas sobre memória e cidade.", "Dialoga com o interesse declarado por poesia.",
         RecommendationCategory.CLOSE, LanguageHint.PT_BR))
@@ -267,7 +311,7 @@ private class ControlledRecommendationProvider : RecommendationGenerationProvide
     override suspend fun generate(input: RecommendationInput): List<RecommendedTitle> {
         inputs += input
         wait?.await()
-        if (fail) throw GenerationFailure(GenerationProblem.NETWORK)
+        if (fail) throw GenerationFailure(problem)
         return titles
     }
 }

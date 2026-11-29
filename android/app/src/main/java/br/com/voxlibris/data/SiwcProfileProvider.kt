@@ -35,10 +35,7 @@ class SiwcProfileProvider(private val credentials: CredentialStore, private val 
         val body = requestBody(JSONArray().put(JSONObject().put("role", "user")
             .put("content", payload.toString())), 2048, INSTRUCTIONS)
         val response = http.responses(grant.accessToken, body.toString())
-        if (response.status != 200) {
-            val code = try { JSONObject(response.events).optJSONObject("error")?.optString("code") } catch (_: Exception) { null }
-            throw GenerationFailure(siwcProblem(response.status, code))
-        }
+        if (response.status != 200) throw response.httpErrorFailure()
         try {
             val answer = JSONObject(response.completedAnswerText())
             require(answer.keys().asSequence().toSet() == setOf("message", "interpretations"))
@@ -97,7 +94,7 @@ internal fun ProfileHttpResponse.completedAnswerText(): String {
         when (event.getString("type")) {
             "response.failed", "error" -> {
                 val error = event.optJSONObject("response")?.optJSONObject("error") ?: event.optJSONObject("error")
-                throw GenerationFailure(siwcProblem(0, error?.optString("code")))
+                throw GenerationFailure(siwcProblem(0, error.nonBlankText("code"), error.nonBlankText("type")))
             }
             "response.incomplete" -> throw GenerationFailure(GenerationProblem.INVALID_RESPONSE)
             "response.completed" -> {
@@ -131,12 +128,45 @@ internal fun ProfileHttpResponse.completedAnswerText(): String {
     return texts.single()
 }
 
-internal fun siwcProblem(status: Int, code: String?): GenerationProblem = when {
-    code == "subscription_sharing_usage_limit_exceeded" || status == 429 -> GenerationProblem.LIMIT
-    status == 401 -> GenerationProblem.ACCESS
-    status == 403 || code == "subscription_sharing_user_not_eligible" ||
-        code == "subscription_sharing_usage_unavailable" || status == 503 -> GenerationProblem.UNAVAILABLE
-    else -> GenerationProblem.INVALID_RESPONSE
+private fun JSONObject?.nonBlankText(key: String): String? =
+    (this?.opt(key) as? String)?.trim()?.takeIf { it.isNotEmpty() }
+
+internal fun ProfileHttpResponse.httpErrorFailure(): GenerationFailure {
+    val error = try { JSONObject(events).optJSONObject("error") } catch (_: Exception) { null }
+    return GenerationFailure(siwcProblem(status, error.nonBlankText("code"), error.nonBlankText("type")))
+}
+
+private val QUOTA_ERROR_CODES = setOf(
+    "subscription_sharing_usage_limit_exceeded",
+    "rate_limit_exceeded",
+    "insufficient_quota",
+    "usage_limit_reached",
+    "billing_hard_limit_reached",
+    "quota_exceeded",
+)
+
+private val UNAVAILABLE_ERROR_CODES = setOf(
+    "subscription_sharing_user_not_eligible",
+    "subscription_sharing_usage_unavailable",
+    "model_not_found",
+    "server_error",
+    "service_unavailable",
+    "overloaded",
+)
+
+internal fun siwcProblem(status: Int, code: String?, type: String? = null): GenerationProblem {
+    val normalizedCode = code?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+    val normalizedType = type?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+    val hasQuotaSignal = normalizedCode in QUOTA_ERROR_CODES || normalizedType in QUOTA_ERROR_CODES
+    val hasUnavailableSignal = normalizedCode in UNAVAILABLE_ERROR_CODES || normalizedType in UNAVAILABLE_ERROR_CODES
+    return when {
+        hasQuotaSignal || status == 429 -> GenerationProblem.LIMIT
+        status == 402 -> GenerationProblem.INVALID_RESPONSE
+        status == 401 -> GenerationProblem.ACCESS
+        status == 403 || status == 500 || status == 502 || status == 503 || status == 504 ||
+            hasUnavailableSignal -> GenerationProblem.UNAVAILABLE
+        else -> GenerationProblem.INVALID_RESPONSE
+    }
 }
 
 class OpenAiProfileHttp : ProfileHttp {

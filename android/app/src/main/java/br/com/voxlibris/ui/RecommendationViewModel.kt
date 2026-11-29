@@ -195,8 +195,12 @@ class RecommendationViewModel(
         GenerationResult.Failed -> when (recommendations.lastProblem) {
             GenerationProblem.ACCESS -> "Conecte ou renove o acesso em Perfil antes de pedir recomendações. Nenhuma renovação é automática."
             GenerationProblem.NETWORK -> "A conexão com o provedor falhou. A lista anterior foi preservada e não houve repetição automática."
-            GenerationProblem.LIMIT -> "O provedor informou um limite de uso. Nenhuma nova tentativa foi feita."
-            GenerationProblem.UNAVAILABLE -> "Os catálogos bibliográficos ficaram indisponíveis. Somente obras já confirmadas permanecem; nenhuma vaga foi preenchida."
+            GenerationProblem.LIMIT -> "O provedor informou um limite de uso. Nenhuma nova tentativa foi feita. Confira os limites para apps nas configurações do ChatGPT ou tente novamente mais tarde."
+            GenerationProblem.UNAVAILABLE -> if (recommendations.lastRequestedCount == 0) {
+                "O uso do plano ou o provedor está indisponível para este pedido. Nenhuma nova tentativa foi feita. Confira seu acesso em Perfil ou tente novamente mais tarde."
+            } else {
+                "Os catálogos bibliográficos ficaram indisponíveis. Somente obras já confirmadas permanecem; nenhuma vaga foi preenchida. Tente um novo pedido mais tarde."
+            }
             GenerationProblem.INVALID_RESPONSE -> "A resposta do modelo não pôde ser validada. A lista anterior foi preservada e nenhum candidato incerto entrou."
             else -> "Não foi possível guardar a lista. O estado anterior foi preservado."
         }

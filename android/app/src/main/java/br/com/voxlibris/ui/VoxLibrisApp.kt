@@ -109,11 +109,7 @@ fun VoxLibrisApp(model: CatalogViewModel, accessModel: AccessViewModel = viewMod
         if (state.page == "Descobrir" && state.draft == null) recommendationModel.reload()
     }
     val view = LocalView.current
-    SideEffect {
-        (view.context as? Activity)?.let { activity ->
-            br.com.voxlibris.StartupTheme.applyWindowAppearance(activity, state.night)
-        }
-    }
+    br.com.voxlibris.StartupTheme.SyncWindowTheme(view.context as? Activity, state.night)
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     fun back() {
         if (conversationState.open) { conversationModel.back(); return }

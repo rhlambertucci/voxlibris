@@ -43,9 +43,7 @@ internal fun SilentReaderScreen(activity: ReaderActivity, model: ReaderViewModel
     val state by model.state.collectAsStateWithLifecycle()
     val narration by model.narrationState.collectAsStateWithLifecycle()
     val preparation by model.preparationState.collectAsStateWithLifecycle()
-    SideEffect {
-        br.com.voxlibris.StartupTheme.applyWindowAppearance(activity, state.night)
-    }
+    br.com.voxlibris.StartupTheme.SyncWindowTheme(activity, state.night)
     val scope = rememberCoroutineScope()
     var chapters by rememberSaveable { mutableStateOf(false) }
     fun close() { scope.launch { model.flush(); activity.finish() } }

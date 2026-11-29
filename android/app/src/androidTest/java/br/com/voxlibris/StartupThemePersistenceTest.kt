@@ -24,11 +24,13 @@ class StartupThemePersistenceTest {
         try {
             val catalog = Catalog(RoomBookStore(database))
             catalog.setNight(true)
+            assertTrue(CatalogDatabase.readNightSync(context, name))
             database.close()
             assertTrue(CatalogDatabase.readNightSync(context, name))
 
             database = CatalogDatabase.open(context, name)
             Catalog(RoomBookStore(database)).setNight(false)
+            assertFalse(CatalogDatabase.readNightSync(context, name))
             database.close()
             assertFalse(CatalogDatabase.readNightSync(context, name))
         } finally {

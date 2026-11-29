@@ -114,11 +114,18 @@ nesta sessão. Nenhum aceite auditivo ou autorização online foi presumido.
    29/11/2026», «Bateria física (Alex/Santa e PDF em fluxo) e bancada isolada —
    29/11/2026», «Falta física de espaço em emulador isolado — 29/11/2026» e
    «Preparo integral completo fora do USB (`ObraRepQA46`) — 29/11/2026».
-5. Reprodução por 30 minutos: resultado parcial. Dora preparada a 1,0× completou
-   30min02s com tela apagada, USB conectado e Não Perturbe em modo somente alarmes,
-   verificado por amostras do Android. O ensaio Bluetooth A2DP confirmou a retomada
-   no ponto e o destaque após perda de foco. Pendentes escuta contínua por 30 minutos
-   e controles pelo fone e pelo carro.
+5. Reprodução por 30 minutos: resultado parcial (controles pelo fone Bluetooth
+   aprovados em `0.1.3 (4)`; pendentes controles no carro e escuta humana
+   contínua de 30 minutos). Dora preparada a 1,0× completou 30min02s com tela
+   apagada, USB conectado e Não Perturbe em modo somente alarmes, verificado por
+   amostras do Android. Em `0.1.3 (4)` (`br.com.voxlibris`, `Dom Casmurro - QA46
+   EPUB`, `Dora`, Bluetooth A2DP `xx:xx:xx:xx:b8:f6`), o responsável exercitou
+   os controles pelo fone Bluetooth fora do USB entre `15:55` e `16:00`,
+   registrando transições `PLAYING` / `PAUSED` na `MediaSession` (`128`),
+   `AudioTrack` ativo em A2DP e `AvrcpTargetService` (`setA2dpAudioState`), com
+   aprovação do responsável (`"Tudo funcionando bem."`). Pendentes escuta humana
+   contínua por 30 minutos e controles no carro. Evidência: «Controles Bluetooth
+   e áudio em segundo plano (Critério 5) — 29/11/2026».
 6. Velocidades e latência: resultado aprovado na escuta humana para Dora, Alex e
    Santa (com uma amostra inicial acima da meta de 5 s para Alex descarregado).
    Em `br.com.voxlibris` 0.1.3 (4) (`Dom Casmurro - QA46 EPUB`), medidas as
@@ -1257,3 +1264,26 @@ desenvolvimento, versionCode 3, e continuação do roteiro físico.
 - Evidências locais em `C:/Android/issue46-update`: `rep-book-qa46.epub`,
   `rep-fullbook-battery.txt`, `rep-done.png`, `rep-done-dlg.png`,
   `rep-done-dlg.xml`.
+
+### Controles Bluetooth e áudio em segundo plano (Critério 5) — 29/11/2026
+
+- Executado no S24 FE em `br.com.voxlibris` `0.1.3 (4)` sobre `Dom Casmurro -
+  QA46 EPUB` com **Dora** e saída Bluetooth A2DP (`xx:xx:xx:xx:b8:f6`), sem
+  alterar o acervo pessoal nem executar integração online:
+  - Início da reprodução em `15:55:12.856` (`MediaSession`
+    `br.com.voxlibris/androidx.media3.session.id./128`, `PLAYING(3)`,
+    `speed=1.0`, `AudioTrack` em `USAGE_MEDIA` / `CONTENT_TYPE_SPEECH`,
+    `AvrcpTargetService: setA2dpAudioState : 10`).
+  - Durante o ensaio físico pelo usuário fora do cabo USB (`15:55`–`16:00`), o
+    `logcat` (`c5-full-1555.log`) registrou alternâncias `PAUSED(2)` ↔
+    `PLAYING(3)` preservando o ponto (`15:56:02.380` `PAUSED` em `1097 ms` →
+    `15:56:02.438` `PLAYING` em `1097 ms`; `15:56:09.826` `PAUSED` em `979 ms`;
+    retomada e avanço contínuo entre `15:56:52` e `15:58:02` em `speed=0.9`;
+    pausa final em `15:58:03.031` em `5289 ms` com `setA2dpAudioState : 11`).
+  - Janela fora do USB: bateria `49%` (`1.168.500 µAh`, `34,8 °C`) às
+    `15:55:49` → `47%` (`1.135.250 µAh`, `35,3 °C`) na reconexão às `16:00:06`.
+  - **Retorno do responsável:** **"Tudo funcionando bem."**
+  - Pendentes neste critério apenas os controles no carro e uma escuta humana
+    contínua de 30 minutos (além dos `30min02s` automatizados já registrados).
+- Evidências locais em `C:/Android/issue46-update`: `c5-events.log`,
+  `c5-full-1555.log`, `c5-after.png`, `c5-after.xml`.

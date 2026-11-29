@@ -2,14 +2,14 @@
 
 ## Linha de base
 
-- Branch: `fix/48-tema-noturno-splash`, commit de código `ca6ef4a35aadbb0ac1bd97da94c8226242850732` (sobre `master` `8e4385b`).
+- Branch: `fix/48-tema-noturno-splash`, commit de código `2a301c65c81db0128d3217cacad32626956b2906` (sobre `ca6ef4a` e `master` `8e4385b`).
 - Aparelho: Samsung Galaxy S24 FE (`SM-S721B`, `RQCY4048S2F`), Android 16 / API 36.
 - Instalação isolada para o ensaio: `br.com.voxlibris.qa48` + `br.com.voxlibris.qa48.test` (mantendo o aplicativo pessoal `br.com.voxlibris` `0.1.3` / `4` intacto).
 
 ## Teste instrumentado no aparelho
 
 - `am instrument -w -e class br.com.voxlibris.StartupThemePersistenceTest br.com.voxlibris.qa48.test/androidx.test.runner.AndroidJUnitRunner`:
-  - `StartupThemePersistenceTest.synchronousThemeReadMatchesPersistedRoomSettingAcrossPaperAndNight`: **`OK (1 test)`** em `0,116 s`.
+  - `StartupThemePersistenceTest.synchronousThemeReadMatchesPersistedRoomSettingAcrossPaperAndNight`: **`OK (1 test)`** em `0,119 s` (incluindo leitura síncrona com o banco Room ainda aberto / WAL ativo antes de `close()` e após reabertura).
 
 ## Validação física de cold start e reabertura
 

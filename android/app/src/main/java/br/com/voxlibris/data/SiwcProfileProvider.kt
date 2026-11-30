@@ -169,9 +169,19 @@ internal fun siwcProblem(status: Int, code: String?, type: String? = null): Gene
     }
 }
 
-class OpenAiProfileHttp : ProfileHttp {
+private fun isAcceptedSseContentType(contentType: String?): Boolean {
+    if (contentType.isNullOrBlank()) return true
+    val mediaType = contentType.substringBefore(';').trim().lowercase()
+    return mediaType.isEmpty() || mediaType == "text/event-stream"
+}
+
+class OpenAiProfileHttp internal constructor(
+    private val openConnection: () -> HttpURLConnection,
+) : ProfileHttp {
+    constructor() : this({ URL("https://api.openai.com/v1/responses").openConnection() as HttpURLConnection })
+
     override suspend fun responses(accessToken: String, body: String): ProfileHttpResponse = withContext(Dispatchers.IO) {
-        val connection = URL("https://api.openai.com/v1/responses").openConnection() as HttpURLConnection
+        val connection = openConnection()
         try {
             connection.instanceFollowRedirects = false
             connection.useCaches = false
@@ -186,7 +196,7 @@ class OpenAiProfileHttp : ProfileHttp {
             connection.setFixedLengthStreamingMode(bytes.size)
             connection.outputStream.use { it.write(bytes) }
             val status = connection.responseCode
-            if (status == 200 && !connection.contentType.orEmpty().startsWith("text/event-stream"))
+            if (status == 200 && !isAcceptedSseContentType(connection.contentType))
                 throw GenerationFailure(GenerationProblem.INVALID_RESPONSE)
             val output = ByteArrayOutputStream()
             val deadline = System.nanoTime() + 120_000_000_000L

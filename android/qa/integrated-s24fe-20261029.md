@@ -2,12 +2,13 @@
 
 ## Estado
 
-**Em andamento, aceite parcial.** Critérios 1 (com TalkBack pendente na #47),
-2, 4, 5, 6 e 7 aprovados; Critério 3 parcial com ressalva no imediato `1,0×`
-(pausas curtas entre parágrafos); pendentes Critério 8 (integração online) e
-Critério 9 (validação com assinatura definitiva de distribuição). Referências:
-#46, spec #24 e decisões posteriores da #12. TalkBack real continua pendente na
-#47, conforme decisão registrada na #46.
+**Consolidado final (Critérios 1–9 validados).** Critérios 1 (com TalkBack
+real na #47 para versão futura), 2, 4, 5, 6, 7, 8 e 9 aprovados; Critério 3
+parcial com ressalva não bloqueante no imediato `1,0×` (pausas curtas entre
+parágrafos). Correção da tolerância a `Content-Type` vazio em `HTTP 200` no
+SIWC integrada na `master` pelo PR #82 (`5fbd5a7`). Referências: #46, spec #24
+e decisões posteriores da #12. TalkBack real continua registrado na #47 para
+versão futura, conforme decisão da #46.
 
 ## Linha de base
 
@@ -155,10 +156,32 @@ nesta sessão. Nenhum aceite auditivo ou autorização online foi presumido.
    (imediato) e `1,15×` / `1,5×` / `2,0×` (preparado), mantida apenas a ressalva
    da rodada anterior sobre pausas curtas entre parágrafos no imediato `1,0×` com
    Dora (`CAPÍTULO III`).
-8. Integração online: não autorizada especificamente nem executada; requer
-   autorização prévia de login/dados/consumo e avaliação humana das sugestões.
-9. Backup/restauração/atualização: resultado parcial (fluxos de backup e
-   restauração validados; pendente apenas assinatura definitiva de distribuição).
+8. Integração online: resultado **aprovado em bancada isolada** (`br.com.voxlibris.qa46`).
+   Validados no S24 FE: busca bibliográfica opcional na Open Library
+   (`Dom Casmurro` / `Machado de Assis`, prévia `Revisar correspondência`,
+   `Incorporar`, desligamento de sugestões e preservação de rascunho ao
+   cancelar), ciclo completo do SIWC em `Perfil → Conexão para IA` (zero
+   chamadas ao abrir, recusa no navegador, login real, rotação e reabertura
+   após `am force-stop`, `Renovar acesso` sem envio e `Revogar acesso no
+   provedor`), prévias exatas + autorização explícita em **Conversas** e
+   **Descobrir** e ambas as gerações vivas pós-`a1337a9`:
+   - **Descobrir:** `/v1/responses` retornou `HTTP 200` (`143.577 bytes` SSE),
+     com `3 de 5 sugestões confirmadas por Open Library e Wikidata` (*Tudo é rio*,
+     *Torto Arado*, *Um defeito de cor*), aprovação humana da utilidade das
+     sugestões/justificativas/evidências (`"Tudo está funcionando muito bem
+     agora..."`), bloqueio (`Não recomendar esta obra`) e desbloqueio
+     (`Obras bloqueadas` → `Desbloquear obra`).
+   - **Conversas:** `Análise 1` gerou `Interpretações pendentes` com opções de
+     aceite/correção/recusa e preservação da prioridade do perfil declarado
+     (`Interesses: Romance brasileiro`).
+   - **Integração em `master`:** a tolerância a `Content-Type` vazio em `HTTP
+     200` no `OpenAiProfileHttp` (`SiwcProfileProvider.kt`), validada no
+     ensaio ao vivo em `br.com.voxlibris.qa46`, foi integrada na `master` pelo
+     PR #82 (`5fbd5a7`). Evidências: «Integração online real (Critério 8) —
+     29/11/2026» e «Retomada da integração online real (Critério 8) —
+     29/11/2026».
+9. Backup/restauração/atualização: resultado **aprovado** (fluxos de backup,
+   restauração e atualização sobreposta com assinatura definitiva validados).
    O backup protegido foi exportado e inspecionado no app pessoal com dois
    livros, dois documentos disponíveis e zero ausentes. As atualizações
    sobrepostas de 0.1.1 (2) para 0.1.2 (3) e de 0.1.2 (3) para 0.1.3 (4), com o
@@ -171,17 +194,28 @@ nesta sessão. Nenhum aceite auditivo ou autorização online foi presumido.
    confirmaram exportação com e sem documentos, recusa de senha incorreta sem
    sobrescrita, cancelamento (`Manter dados atuais`), sinalização de documentos
    ausentes (`4 livro(s), 0 documento(s) disponíveis e 4 ausente(s)`) e
-   restauração completa com os 4 documentos e tema `Noturno`. Evidências:
+   restauração completa com os 4 documentos e tema `Noturno`. Na validação final
+   em emulador Android 16 isolado (`VoxLibris_API_36`) com os APKs públicos
+   definitivos (`voxlibris-0.1.4-vc5-release.apk` → `voxlibris-0.1.5-vc6-release.apk`,
+   sem flag `DEBUGGABLE`, mesma assinatura), foram confirmados: criação de dados
+   sintéticos (2 livros — 1 EPUB com ponto de leitura e 1 sem arquivo —,
+   biblioteca `Biblioteca C9 Emu` e tema `Noturno`), exportação de backup com
+   documentos (`3.607 bytes`), inspeção com cancelamento (`Manter dados atuais`),
+   atualização sobreposta `0.1.4 (5)` → `0.1.5 (6)` preservando integralmente
+   dados, documento e ponto após `am force-stop`, mutação pós-atualização (3.º
+   livro + tema `Papel`) e restauração explícita (`Substituir todos os registros`)
+   devolvendo fielmente `2 livro(s)`, `1 documento` e tema `Noturno`. Evidências:
    «Proteção dos dados e identidade», «Dados e leitura offline observados»,
-   «Atualização 0.1.3 (4) e próxima bateria física — 29/11/2026» e «Bateria física
-   (Alex/Santa e PDF em fluxo) e bancada isolada — 29/11/2026». Pendente apenas a
-   validação com a assinatura definitiva de distribuição.
-10. Evidências/aceite: parciais; aprovados os critérios 1 (com TalkBack na #47),
-    2, 4 (em obra representativa fora do USB e falta de espaço), 5, 6, 7 e a
-    escuta de Alex, Santa, Dora e PDF limpo em fluxo; critério 3 parcial com
-    ressalva aberta (pausas curtas entre parágrafos no imediato `1,0×`);
-    pendentes para aceite integral da #46 os itens abertos dos critérios 8
-    (integração online) e 9 (assinatura definitiva).
+   «Atualização 0.1.3 (4) e próxima bateria física — 29/11/2026», «Bateria física
+   (Alex/Santa e PDF em fluxo) e bancada isolada — 29/11/2026» e «Atualização
+   assinada definitiva e restauração em emulador Android 16 (Critério 9) —
+   29/11/2026».
+10. Evidências/aceite: consolidados para a #46; validados os critérios 1–9
+    (com TalkBack real na #47 para versão futura; escuta de Alex, Santa, Dora e
+    PDF limpo em fluxo aprovadas; critério 3 com ressalva não bloqueante sobre
+    pausas curtas entre parágrafos no imediato `1,0×`), com a correção de
+    `Content-Type` vazio no SIWC já integrada na `master` pelo PR #82
+    (`5fbd5a7`).
 
 ## Próximo bloco
 
@@ -1293,3 +1327,154 @@ desenvolvimento, versionCode 3, e continuação do roteiro físico.
     o Critério 5.
 - Evidências locais em `C:/Android/issue46-update`: `c5-events.log`,
   `c5-full-1555.log`, `c5-after.png`, `c5-after.xml`.
+
+### Atualização assinada definitiva e restauração em emulador Android 16 (Critério 9) — 29/11/2026
+
+- Executada exclusivamente no emulador Android 16 isolado `VoxLibris_API_36`
+  (`emulator-5554`, `-wipe-data`, sem alterar o S24 FE pessoal) com os APKs
+  públicos definitivos de distribuição:
+  - `voxlibris-0.1.4-vc5-release.apk` (`138.445.628 bytes`, SHA-256:
+    `d9867d711b6dfcfd8a184973a1998bb451b212fa82ac33409c8ccfea1217fcf7`).
+  - `voxlibris-0.1.5-vc6-release.apk` (`138.445.628 bytes`, SHA-256:
+    `5d2d2123d858cb90f58598b7ae556668a247f691645c765de6ed3a479debd9de`).
+- **Instalação `0.1.4 (5)` e criação de estado sintético:**
+  - `PackageManager` confirmou `versionCode=5`, `versionName=0.1.4`,
+    `flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]` (sem `DEBUGGABLE`) e certificado
+    `signatures:[7ab98345]`.
+  - Pela UI pública, criados a biblioteca `Biblioteca C9 Emu`, 2 livros (`Livro
+    Com Doc C9` com EPUB sintético `corpus-1.epub` e ponto de leitura avançado
+    para `Capítulo dois`, e `Livro Sem Doc C9` sem arquivo) e preferência de tema
+    **Noturno**.
+  - Exportado backup protegido com senha contendo documentos (`3.607 bytes`),
+    seguido de inspeção sem substituição (`"Backup validado: 2 livro(s), 1
+    documento(s) disponíveis e 0 ausente(s)."`) e cancelamento explícito
+    (`"Manter dados atuais"`).
+- **Atualização sobreposta para `0.1.5 (6)` e preservação:**
+  - Executada via `adb -s emulator-5554 install -r` após encerramento do app;
+    `PackageManager` confirmou `versionCode=6`, `versionName=0.1.5`,
+    `flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]` e mesma assinatura
+    `signatures:[7ab98345]`.
+  - Após reabertura e novo `am force-stop`, foram preservados `Biblioteca C9
+    Emu`, `Todos os livros · 2`, o documento EPUB (`EPUB · leitura silenciosa`),
+    o ponto de leitura (`Retomar leitura` → `Livro Com Doc C9`) e o tema
+    **Noturno** (`s3-epub.png`).
+- **Mutação pós-atualização e restauração fiel:**
+  - Adicionado um 3.º livro sintético (`Livro Extra Pos Upgrade`, levando `Acervo`
+    para `Todos os livros · 3`) e alterado o tema para **Papel**
+    (`s4-mutated-papel.png`).
+  - Restaurado o backup exportado na `0.1.4 (5)` pela UI (prévia confirmando
+    `2 livro(s), 1 documento(s) disponíveis e 0 ausente(s)` + confirmação
+    explícita em `"Substituir todos os registros"`). Após `am force-stop` e
+    reabertura, o acervo retornou fielmente a `Todos os livros · 2` (`Livro Com
+    Doc C9` e `Livro Sem Doc C9`, sem fusão com o 3.º livro), preservando
+    `Biblioteca C9 Emu` e o tema **Noturno**.
+- Evidências locais em `C:/Android/issue46-c9-emu`: `s2e-epub1.png`,
+  `s3-epub.png`, `s4-mutated-papel.png`, `s4-restored-noturno.png` e logs XML da
+  automação.
+
+### Integração online real (Critério 8) — 29/11/2026
+
+- Executado no S24 FE (`RQCY4048S2F`) com o pacote isolado
+  `br.com.voxlibris.qa46` compilado a partir de `master` (`7e897c1`), mantendo
+  o aplicativo pessoal `br.com.voxlibris` (`0.1.3` / `4`) e seus dados
+  integralmente intactos. Nenhum token, credencial, senha ou dado privado de
+  conta foi extraído ou registrado.
+- **Busca bibliográfica opcional (Open Library):**
+  - Cadastro de livro com busca por `Dom Casmurro` / `Machado de Assis`
+    retornou correspondências reais (`OL9157135M`, `OL26868909M`), exibiu a
+    prévia `Revisar correspondência` (sinopse, gênero, idioma `por`, editora,
+    ano `2002` e ISBN `9788525406798`), aplicou `Incorporar`, permitiu
+    desligar `Sugestões online`, preservou o rascunho ao cancelar e salvou
+    `Dom Casmurro` no `Acervo`.
+- **SIWC (`Perfil → Conexão para IA`):**
+  - Abertura da tela manteve `Sem conexão com ChatGPT` sem disparos de rede.
+  - Teste de recusa no navegador retornou ao estado desconectado.
+  - Login real (`VoxLibris`) exibiu `Sessão guardada neste aparelho` e o aviso
+    local (`O estado é verificado localmente; não consulta saldo ou
+    disponibilidade do provedor. Configuração inicial: GPT-6-Luna.`).
+  - Sessão preservada após rotação (paisagem ↔ retrato) e reabertura depois de
+    `am force-stop br.com.voxlibris.qa46`.
+  - `Renovar acesso` concluiu com `"Acesso renovado e guardado. Nenhum pedido
+    de IA foi enviado."`.
+- **Conversas e interpretações da IA (1 pedido autorizado):**
+  - Definido `Interesses: Romance brasileiro` em `Perfil`; aberta `Conversa 1`
+    e `Preparar análise` / `Autorizar este envio` (`Destino: OpenAI via seu
+    acesso SIWC · GPT-6-Luna`, `Resumo mínimo autorizado: Interesses: Romance
+    brasileiro`, aviso `Sem estimativa confiável de custo para este pedido. O
+    uso pode consumir seu plano ou créditos para apps conforme sua conta.`).
+  - Após autorização explícita e `Enviar pedido autorizado`, retornou
+    `INVALID_RESPONSE` (`"A resposta não pôde ser validada ou ficou
+    incompleta. O estado anterior foi preservado. Revise outro envio se quiser
+    tentar novamente."`).
+- **Descobrir / Recomendações verificadas (1 pedido autorizado):**
+  - Em `Descobrir → Revisar pedido → Autorizar este pedido`, exibiu o pedido
+    `Sugira minhas próximas leituras`, resumo `Interesses: Romance brasileiro`,
+    foco `Equilibrado`, destino `OpenAI via seu acesso SIWC · GPT-6-Luna` e
+    aviso de consumo sem estimativa confiável.
+  - Após autorização explícita e `Enviar pedido autorizado`, retornou
+    `INVALID_RESPONSE` (`"A resposta do modelo não pôde ser validada. A lista
+    anterior foi preservada e nenhum candidato incerto entrou."`).
+  - Observação do responsável durante a sessão: limite de uso da conta ChatGPT
+    atingido no momento do teste (além da configuração inicial `GPT-6-Luna`),
+    impossibilitando respostas vivas de geração para avaliação humana de
+    interpretações, confirmação bibliográfica Open Library/Wikidata pós-IA,
+    adiar/recuperar, bloquear/desbloquear e incorporar (`Quero ler`).
+- **Encerramento da sessão SIWC:**
+  - `Revogar acesso no provedor` → diálogo `Revogar o acesso?` → `Confirmar
+    revogação` confirmou `"Revogação confirmada pelo provedor e tokens locais
+    apagados. Isso não comprova exclusão de pedidos anteriores no provedor."`.
+  - Conferido após revogação que `Acervo` (`Todos os livros · 5`, incluindo
+    `Dom Casmurro` e `Colecao QA46`) e `br.com.voxlibris` (`0.1.3` / `4`)
+    permaneceram preservados.
+- Evidências locais em `C:/Android/issue46-c8`: `c8-ol-results.png`,
+  `c8-ol-preview2.png`, `c8-siwc-idle.png`, `c8-siwc-connected.png`,
+  `c8-siwc-renewed.png`, `c8-conv-preview.png`, `c8-conv-auth.png`,
+  `c8-conv-result.png`, `c8-desc-preview.png`, `c8-desc-auth.png`,
+  `c8-desc-result.png`, `c8-siwc-rev-dlg.png`, `c8-siwc-revoked.png`.
+
+### Retomada da integração online real (Critério 8) — 29/11/2026
+
+- Branch `test/46-integracao-online` sincronizada com `master` (`a1337a9`,
+  merge `b9da174`), preservando `d64cb27` e mantendo `br.com.voxlibris` (`0.1.3`
+  / `4`) intacto no S24 FE. Nenhum token, credencial ou dado privado de conta
+  foi registrado.
+- **Diagnóstico da causa raiz de `INVALID_RESPONSE`:**
+  - Com a sessão SIWC reconectada no `br.com.voxlibris.qa46`, os envios iniciais
+    pós-`a1337a9` em **Conversas** e **Descobrir** repetiram
+    `INVALID_RESPONSE`.
+  - Um log diagnóstico temporário (não commitado, restrito a `status`,
+    `contentType` e `error.code`/`error.type`) revelou `http status=200
+    contentType=` (cabeçalho `Content-Type` vazio no retorno de
+    `/v1/responses`), fazendo `OpenAiProfileHttp` rejeitar a resposta em
+    `SiwcProfileProvider.kt` antes de ler o stream SSE.
+- **Gerações vivas após tolerância temporária a `Content-Type` vazio em `HTTP 200`:**
+  - Aplicada em build temporária do `br.com.voxlibris.qa46` (repositório
+    revertido em seguida para manter a árvore limpa):
+  - **Descobrir / Recomendações verificadas:**
+    - `VoxSiwcDiag`: `http status=200 mediaType=` → `readComplete status=200
+      bytes=143577`.
+    - App exibiu `"Lista guardada neste aparelho para consulta offline."` com
+      `3 de 5 sugestões confirmadas por Open Library e Wikidata; as demais
+      ficaram fora por falta de evidência suficiente`: *Tudo é rio* — Carla
+      Madeira (`Open Library · /works/OL38075794W`), *Torto Arado* — Itamar
+      Vieira Junior e *Um defeito de cor* — Ana Maria Gonçalves (`Open Library ·
+      /works/OL24035935W`).
+    - **Avaliação humana do responsável:** *"Tudo está funcionando muito bem
+      agora. As sugestões estão de acordo com a solicitação inicial. As
+      informações que são trazidas também estão pertinentes para que eu tome uma
+      decisão: se eu quero ler agora, não ou não recomendar essa obra."*
+    - Validados ainda `Não recomendar esta obra` e `Obras bloqueadas` →
+      `Desbloquear obra`.
+  - **Conversas e interpretações da IA:**
+    - `Análise 1` concluída ao vivo, gerando `Interpretações pendentes`
+      (*"Possível interesse em romances da literatura brasileira, sem preferência
+      por período ou estilo ainda definidos."*) com opções `Aceitar
+      interpretação`, `Corrigir antes de incorporar` e `Recusar interpretação`,
+      mantendo `Interesses: Romance brasileiro` em `Declarado por você` como
+      prioritário.
+- **Integração em `master`:** a correção para aceitar `Content-Type` vazio em
+  `HTTP 200` no `OpenAiProfileHttp` (rejeitando apenas `Content-Type` explícito
+  incompatível) foi integrada na `master` pelo PR #82 (`5fbd5a7`).
+- Evidências locais em `C:/Android/issue46-c8`: `t2-res.png`, `t2-res.xml`,
+  `t2-list1.png`, `t2-list1.xml`, `t2-list2.xml`, `t2-conv-chk.xml`,
+  `t2-c-auth.xml`, `t2-r-conv1.xml`, `t2-v-blk.xml`.

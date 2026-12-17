@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import br.com.voxlibris.access.ActiveDestination
+import br.com.voxlibris.access.AiProvider
 import br.com.voxlibris.profile.GenerationProblem
 import br.com.voxlibris.profile.GenerationResult
 import br.com.voxlibris.profile.ReaderProfile
@@ -32,6 +34,7 @@ data class RecommendationState(
     val choices: List<CatalogChoice>? = null,
     val includeRereads: Boolean = false,
     val libraryId: String? = null,
+    val destination: ActiveDestination = ActiveDestination.CHATGPT_DEFAULT,
 )
 
 enum class SuggestionSection(val label: String) {
@@ -46,6 +49,7 @@ class RecommendationViewModel(
     private val requestContext: suspend () -> String = { "" },
     private val suggestions: Suggestions? = null,
     private val catalogChoices: CatalogChoices? = null,
+    private val destination: suspend () -> ActiveDestination = { ActiveDestination.CHATGPT_DEFAULT },
 ) : ViewModel() {
     private val mutable = MutableStateFlow(RecommendationState())
     val state = mutable.asStateFlow()
@@ -62,8 +66,21 @@ class RecommendationViewModel(
             mutable.update { it.copy(loading = true, error = null) }
             try {
                 val declared = profile()
-                mutable.update { it.copy(workspace = recommendations.current(),
-                    summary = Recommendations.summaryFor(declared), context = requestContext(), loading = false) }
+                val activeDestination = safeDestination()
+                val destinationChanged = activeDestination != state.value.destination
+                if (destinationChanged && state.value.preview != null) {
+                    recommendations.discardPreview()
+                }
+                mutable.update {
+                    it.copy(
+                        workspace = recommendations.current(),
+                        summary = Recommendations.summaryFor(declared),
+                        context = requestContext(),
+                        destination = activeDestination,
+                        preview = if (destinationChanged) null else it.preview,
+                        loading = false,
+                    )
+                }
             } catch (cancelled: CancellationException) { throw cancelled
             } catch (_: Exception) {
                 mutable.update { it.copy(loading = false,
@@ -149,10 +166,11 @@ class RecommendationViewModel(
             try {
                 val declared = profile()
                 val summary = Recommendations.summaryFor(declared)
+                val activeDestination = safeDestination()
                 val preview = recommendations.prepare(RecommendationDraft(request, summary, requestContext(),
                     state.value.focus))
-                if (preview == null) mutable.update { it.copy(error = "Revise o pedido e tente novamente.") }
-                else mutable.update { it.copy(preview = preview, summary = summary, context = preview.input.context) }
+                if (preview == null) mutable.update { it.copy(error = "Revise o pedido e tente novamente.", destination = activeDestination) }
+                else mutable.update { it.copy(preview = preview, summary = summary, context = preview.input.context, destination = activeDestination) }
             } catch (cancelled: CancellationException) { throw cancelled
             } catch (_: Exception) {
                 mutable.update { it.copy(error = "Não foi possível preparar a prévia. Tente novamente.") }
@@ -171,6 +189,18 @@ class RecommendationViewModel(
         viewModelScope.launch {
             mutable.update { it.copy(error = null, message = null) }
             try {
+                val activeDestination = safeDestination()
+                if (activeDestination != state.value.destination) {
+                    recommendations.discardPreview()
+                    mutable.update {
+                        it.copy(
+                            preview = null,
+                            destination = activeDestination,
+                            error = failure(GenerationResult.PreviewRequired),
+                        )
+                    }
+                    return@launch
+                }
                 val result = recommendations.send(preview.id, authorize = true, confirmAboveLimit = confirmAboveLimit)
                 if (result != GenerationResult.CostConfirmationRequired && result != GenerationResult.Busy) {
                     mutable.update { it.copy(preview = null, workspace = recommendations.current()) }
@@ -195,9 +225,19 @@ class RecommendationViewModel(
         GenerationResult.Failed -> when (recommendations.lastProblem) {
             GenerationProblem.ACCESS -> "Conecte ou renove o acesso em Perfil antes de pedir recomendações. Nenhuma renovação é automática."
             GenerationProblem.NETWORK -> "A conexão com o provedor falhou. A lista anterior foi preservada e não houve repetição automática."
-            GenerationProblem.LIMIT -> "O provedor informou um limite de uso. Nenhuma nova tentativa foi feita. Confira os limites para apps nas configurações do ChatGPT ou tente novamente mais tarde."
+            GenerationProblem.LIMIT -> when (state.value.destination.provider) {
+                AiProvider.CHATGPT ->
+                    "O provedor informou um limite de uso. Nenhuma nova tentativa foi feita. Confira os limites para apps nas configurações do ChatGPT ou tente novamente mais tarde."
+                AiProvider.GEMINI ->
+                    "O provedor informou um limite de uso. Nenhuma nova tentativa foi feita. Confira os limites e créditos no Google AI Studio ou tente novamente mais tarde."
+            }
             GenerationProblem.UNAVAILABLE -> if (recommendations.lastRequestedCount == 0) {
-                "O uso do plano ou o provedor está indisponível para este pedido. Nenhuma nova tentativa foi feita. Confira seu acesso em Perfil ou tente novamente mais tarde."
+                when (state.value.destination.provider) {
+                    AiProvider.CHATGPT ->
+                        "O uso do plano ou o provedor está indisponível para este pedido. Nenhuma nova tentativa foi feita. Confira seu acesso em Perfil ou tente novamente mais tarde."
+                    AiProvider.GEMINI ->
+                        "O modelo ou provedor Gemini está indisponível para este pedido. Nenhuma nova tentativa foi feita. Confira o modelo e os créditos em Perfil ou tente novamente mais tarde."
+                }
             } else {
                 "Os catálogos bibliográficos ficaram indisponíveis. Somente obras já confirmadas permanecem; nenhuma vaga foi preenchida. Tente um novo pedido mais tarde."
             }
@@ -207,10 +247,26 @@ class RecommendationViewModel(
         else -> "Revise e autorize o pedido para continuar."
     }
 
+    private suspend fun safeDestination(): ActiveDestination = try {
+        destination()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        state.value.destination
+    }
+
     companion object {
         fun factory(catalog: CatalogViewModel) = viewModelFactory {
-            initializer { RecommendationViewModel(catalog.recommendations(), catalog::recommendationProfile,
-                catalog::recommendationContext, catalog.suggestions(), catalog.catalogChoices()) }
+            initializer {
+                RecommendationViewModel(
+                    catalog.recommendations(),
+                    catalog::recommendationProfile,
+                    catalog::recommendationContext,
+                    catalog.suggestions(),
+                    catalog.catalogChoices(),
+                    catalog::activeDestination,
+                )
+            }
         }
     }
 }

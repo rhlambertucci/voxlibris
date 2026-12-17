@@ -5,6 +5,9 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import br.com.voxlibris.access.ActiveDestination
+import br.com.voxlibris.access.AiProvider
+import br.com.voxlibris.access.GeminiModel
 import br.com.voxlibris.catalog.*
 import br.com.voxlibris.data.*
 import br.com.voxlibris.profile.*
@@ -88,15 +91,44 @@ class CatalogViewModel @JvmOverloads constructor(
     private val readings = Readings(RoomReadingStore(database))
     private val ratings = Ratings(RoomRatingStore(database))
     private val profiles = Profiles(RoomProfileStore(database))
+    private val siwcStore = AndroidCredentialStore(application)
+    private val geminiStore = AndroidGeminiCredentialStore(application)
+    private val activeProviderStore = FileActiveProviderStore(application)
     private val storage = StorageManagement(RoomStorageStore(database, storageRoot, application.cacheDir))
     private val sessions = ReadingSessions(RoomSessionStore(database),
         PrivateDocuments(File(storageRoot, "documents")),
         BookFileReader(ReadiumPublications(application), PdfIndex(AndroidPdfExtractor(application))))
-    internal fun profileConversations() = ProfileConversations(RoomConversationStore(database),
-        SiwcProfileProvider(AndroidCredentialStore(getApplication())), onlineGenerations)
-    internal fun recommendations() = Recommendations(RoomRecommendationStore(database),
-        SiwcRecommendationProvider(AndroidCredentialStore(getApplication())), OpenLibraryWikidataConfirmation(),
-        CatalogKnownWorks(database), onlineGenerations)
+    internal fun profileConversations() = ProfileConversations(
+        RoomConversationStore(database),
+        RoutingProfileProvider(activeProviderStore, SiwcProfileProvider(siwcStore), GeminiProfileProvider(geminiStore)),
+        onlineGenerations,
+    )
+    internal fun recommendations() = Recommendations(
+        RoomRecommendationStore(database),
+        RoutingRecommendationProvider(activeProviderStore, SiwcRecommendationProvider(siwcStore), GeminiRecommendationProvider(geminiStore)),
+        OpenLibraryWikidataConfirmation(),
+        CatalogKnownWorks(database),
+        onlineGenerations,
+        limitGuidance = {
+            when (activeProviderStore.read()) {
+                AiProvider.CHATGPT -> "os limites para apps nas configurações do ChatGPT"
+                AiProvider.GEMINI -> "os limites e créditos no Google AI Studio"
+            }
+        },
+    )
+    internal suspend fun activeDestination(): ActiveDestination = when (activeProviderStore.read()) {
+        AiProvider.CHATGPT -> ActiveDestination.CHATGPT_DEFAULT
+        AiProvider.GEMINI -> {
+            val model = try {
+                GeminiModel.fromId(geminiStore.read()?.modelId)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                GeminiModel.DEFAULT
+            }
+            ActiveDestination.gemini(model)
+        }
+    }
     internal suspend fun recommendationProfile() = profiles.current()
     internal suspend fun recommendationContext() = profiles.context(ContextScope.Request)
     internal fun suggestions() = Suggestions(RoomRecommendationStore(database), catalog, libraries)

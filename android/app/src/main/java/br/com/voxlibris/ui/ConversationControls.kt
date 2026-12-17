@@ -156,7 +156,7 @@ private fun SendPreview(state: ConversationState, model: ConversationViewModel) 
     var confirmCost by remember(preview.id) { mutableStateOf(false) }
     val above = preview.estimatedCost != null && preview.costLimit != null && preview.estimatedCost > preview.costLimit
     Text("Autorizar este envio", style = MaterialTheme.typography.headlineMedium)
-    Text("Destino: OpenAI via seu acesso SIWC · GPT-6-Luna", style = MaterialTheme.typography.titleMedium)
+    Text("Destino: ${state.destination.label}", style = MaterialTheme.typography.titleMedium)
     Text("Pedido corrente", style = MaterialTheme.typography.titleMedium)
     Text(preview.input.request)
     Text("Resumo mínimo autorizado", style = MaterialTheme.typography.titleMedium)

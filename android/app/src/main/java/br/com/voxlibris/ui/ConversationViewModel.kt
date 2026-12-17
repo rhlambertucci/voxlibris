@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import br.com.voxlibris.access.ActiveDestination
+import br.com.voxlibris.access.AiProvider
 import br.com.voxlibris.profile.*
 import java.math.BigDecimal
 import kotlinx.coroutines.CancellationException
@@ -21,9 +23,14 @@ data class ConversationState(
     val reviewDraft: InferenceReviewDraft? = null, val costDraft: String = "",
     val error: String? = null, val message: String? = null, val deleteId: String? = null,
     val confirmDiscard: Boolean = false,
+    val destination: ActiveDestination = ActiveDestination.CHATGPT_DEFAULT,
 )
 
-class ConversationViewModel(private val conversations: ProfileConversations, private val profileChanged: () -> Unit = {}) : ViewModel() {
+class ConversationViewModel(
+    private val conversations: ProfileConversations,
+    private val profileChanged: () -> Unit = {},
+    private val destination: suspend () -> ActiveDestination = { ActiveDestination.CHATGPT_DEFAULT },
+) : ViewModel() {
     private val mutable = MutableStateFlow(ConversationState())
     val state = mutable.asStateFlow()
     init { viewModelScope.launch { conversations.busy.collect { busy -> mutable.update { it.copy(busy = busy) } } } }
@@ -37,8 +44,20 @@ class ConversationViewModel(private val conversations: ProfileConversations, pri
     } }
     private suspend fun refresh() {
         val workspace = conversations.current()
-        mutable.update { it.copy(workspace = workspace, loading = false,
-            costDraft = workspace.costLimit?.toPlainString().orEmpty()) }
+        val activeDestination = safeDestination()
+        val destinationChanged = activeDestination != state.value.destination
+        if (destinationChanged && state.value.preview != null) {
+            conversations.discardPreview()
+        }
+        mutable.update {
+            it.copy(
+                workspace = workspace,
+                loading = false,
+                costDraft = workspace.costLimit?.toPlainString().orEmpty(),
+                destination = activeDestination,
+                preview = if (destinationChanged) null else it.preview,
+            )
+        }
     }
     fun back() {
         if (state.value.busy) return
@@ -89,9 +108,10 @@ class ConversationViewModel(private val conversations: ProfileConversations, pri
     }
     fun prepare() { operation {
         val draft = state.value.draft ?: return@operation GenerationResult.Invalid
+        val activeDestination = safeDestination()
         val preview = conversations.prepare(draft.kind, draft.request, draft.summary, draft.conversationId)
             ?: return@operation GenerationResult.Invalid
-        mutable.update { it.copy(preview = preview) }
+        mutable.update { it.copy(preview = preview, destination = activeDestination) }
         GenerationResult.Saved
     } }
     fun editPreview() {
@@ -101,6 +121,12 @@ class ConversationViewModel(private val conversations: ProfileConversations, pri
     fun send(confirmAboveLimit: Boolean) {
         val preview = state.value.preview ?: return
         operation {
+            val activeDestination = safeDestination()
+            if (activeDestination != state.value.destination) {
+                conversations.discardPreview()
+                mutable.update { it.copy(preview = null, destination = activeDestination) }
+                return@operation GenerationResult.PreviewRequired
+            }
             val result = conversations.send(preview.id, authorize = true, confirmAboveLimit = confirmAboveLimit)
             if (result != GenerationResult.CostConfirmationRequired && result != GenerationResult.Busy)
                 mutable.update { it.copy(preview = null, draft = if (result == GenerationResult.Saved) null else it.draft) }
@@ -152,16 +178,35 @@ class ConversationViewModel(private val conversations: ProfileConversations, pri
         GenerationResult.Failed -> when (conversations.lastProblem) {
             GenerationProblem.ACCESS -> "Conecte ou renove o acesso em Perfil antes de revisar e enviar outro pedido. Nenhuma renovação é automática."
             GenerationProblem.NETWORK -> "A conexão falhou. A resposta anterior foi preservada. Confira a internet e revise outro envio quando quiser."
-            GenerationProblem.LIMIT -> "O provedor informou um limite de uso. Confira os limites para apps nas configurações do ChatGPT antes de outro pedido."
-            GenerationProblem.UNAVAILABLE -> "O uso do plano está indisponível para este pedido. Confira o acesso e tente mais tarde; não há troca de cobrança."
+            GenerationProblem.LIMIT -> when (state.value.destination.provider) {
+                AiProvider.CHATGPT ->
+                    "O provedor informou um limite de uso. Confira os limites para apps nas configurações do ChatGPT antes de outro pedido."
+                AiProvider.GEMINI ->
+                    "O provedor informou um limite de uso. Confira os limites e créditos no Google AI Studio antes de outro pedido."
+            }
+            GenerationProblem.UNAVAILABLE -> when (state.value.destination.provider) {
+                AiProvider.CHATGPT ->
+                    "O uso do plano está indisponível para este pedido. Confira o acesso e tente mais tarde; não há troca de cobrança."
+                AiProvider.GEMINI ->
+                    "O modelo ou acesso Gemini está indisponível para este pedido. Confira o modelo, os créditos ou faturamento no Google AI Studio; não há troca automática de provedor."
+            }
             GenerationProblem.INVALID_RESPONSE -> "A resposta não pôde ser validada ou ficou incompleta. O estado anterior foi preservado. Revise outro envio se quiser tentar novamente."
             else -> "Não foi possível guardar a alteração. Libere espaço e tente novamente; o estado anterior foi preservado."
         }
         else -> "Revise e autorize o pedido para continuar."
     }
+
+    private suspend fun safeDestination(): ActiveDestination = try {
+        destination()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        state.value.destination
+    }
+
     companion object {
         fun factory(catalog: CatalogViewModel) = viewModelFactory {
-            initializer { ConversationViewModel(catalog.profileConversations(), catalog::reload) }
+            initializer { ConversationViewModel(catalog.profileConversations(), catalog::reload, catalog::activeDestination) }
         }
     }
 }

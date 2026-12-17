@@ -145,6 +145,7 @@ class Recommendations(
     private val knownWorks: KnownWorks,
     private val policy: GenerationPolicy = GenerationPolicy(),
     private val clock: () -> Instant = Instant::now,
+    private val limitGuidance: suspend () -> String = { "os limites para apps nas configurações do ChatGPT" },
 ) {
     val busy = policy.busy
     private var pending: RecommendationPreview? = null
@@ -192,7 +193,8 @@ class Recommendations(
         } catch (cancelled: CancellationException) { throw cancelled
         } catch (failure: Exception) {
             val problem = (failure as? GenerationFailure)?.problem ?: GenerationProblem.INVALID_RESPONSE
-            return@run record(preview, created, emptyList(), problem, explanationFor(problem, 0, 0, 0), 0)
+            val limitHint = if (problem == GenerationProblem.LIMIT) safeLimitGuidance() else ""
+            return@run record(preview, created, emptyList(), problem, explanationFor(problem, 0, 0, 0, limitHint), 0)
         }
         if (!valid(suggestions))
             return@run record(preview, created, emptyList(), GenerationProblem.INVALID_RESPONSE,
@@ -259,13 +261,19 @@ class Recommendations(
                 it.justification.isNotBlank() && it.justification.length <= 1_500
         }
 
-        private fun explanationFor(problem: GenerationProblem?, requested: Int, confirmed: Int, excluded: Int): String {
+        private fun explanationFor(
+            problem: GenerationProblem?,
+            requested: Int,
+            confirmed: Int,
+            excluded: Int,
+            limitHint: String = "os limites para apps nas configurações do ChatGPT",
+        ): String {
             val exclusion = if (excluded > 0) " $excluded candidata(s) já estavam no acervo, bloqueadas ou pendentes e foram excluídas." else ""
             val limits = " A confirmação cobre título e autoria em catálogos colaborativos; idioma, ISBN, paginação e disponibilidade não foram verificados."
             return when (problem) {
                 GenerationProblem.ACCESS -> "O acesso ao provedor não está disponível. Nenhuma sugestão foi gerada e a lista ficou vazia; tente um novo pedido depois de revisar a conexão.$exclusion"
                 GenerationProblem.NETWORK -> "A conexão com o provedor falhou. Nenhuma sugestão foi gerada e nenhuma repetição automática foi feita.$exclusion"
-                GenerationProblem.LIMIT -> "O provedor informou um limite de uso. Nenhuma sugestão foi gerada e não houve nova tentativa. Confira os limites para apps nas configurações do ChatGPT ou tente novamente mais tarde.$exclusion"
+                GenerationProblem.LIMIT -> "O provedor informou um limite de uso. Nenhuma sugestão foi gerada e não houve nova tentativa. Confira $limitHint ou tente novamente mais tarde.$exclusion"
                 GenerationProblem.UNAVAILABLE -> if (requested == 0) {
                     "O uso do plano ou o provedor está indisponível para este pedido. Nenhuma sugestão foi gerada e não houve nova tentativa. Confira seu acesso em Perfil ou tente novamente mais tarde.$exclusion"
                 } else {
@@ -281,6 +289,14 @@ class Recommendations(
                 }
             }
         }
+    }
+
+    private suspend fun safeLimitGuidance(): String = try {
+        limitGuidance()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        "os limites do provedor"
     }
 
     private suspend fun record(preview: RecommendationPreview, created: String,

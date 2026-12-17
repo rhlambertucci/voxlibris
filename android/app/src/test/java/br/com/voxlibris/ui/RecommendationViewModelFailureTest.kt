@@ -1,5 +1,7 @@
 package br.com.voxlibris.ui
 
+import br.com.voxlibris.access.ActiveDestination
+import br.com.voxlibris.access.GeminiModel
 import br.com.voxlibris.profile.GenerationFailure
 import br.com.voxlibris.profile.GenerationProblem
 import br.com.voxlibris.recommendation.ConfirmationOutcome
@@ -23,8 +25,10 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -79,6 +83,50 @@ class RecommendationViewModelFailureTest {
         val catalogError = model.state.value.error.orEmpty()
         assertTrue(catalogError.contains("catálogos bibliográficos"))
         assertTrue(catalogError.contains("Tente um novo pedido mais tarde"))
+    }
+
+    @Test fun geminiDestinationUpdatesFailureGuidanceAndInvalidatesChangedPreview() = runTest {
+        val provider = StubProvider()
+        val confirmation = StubConfirmation()
+        val store = InMemoryStore()
+        var currentDestination = ActiveDestination.gemini(GeminiModel.NEON)
+        val recommendations = Recommendations(
+            store,
+            provider,
+            confirmation,
+            KnownWorks { emptyList<WorkIdentity>() },
+            limitGuidance = { "os limites e créditos no Google AI Studio" },
+        )
+        val model = RecommendationViewModel(
+            recommendations,
+            destination = { currentDestination },
+        )
+
+        provider.failure = GenerationProblem.LIMIT
+        model.prepare()
+        assertEquals("Google Gemini API (AI Studio) · Gemini 4 Neon", model.state.value.destination.label)
+        model.send(confirmAboveLimit = false)
+        val limitError = model.state.value.error.orEmpty()
+        assertTrue(limitError.contains("Google AI Studio"))
+        assertFalse(limitError.contains("ChatGPT"))
+
+        provider.failure = GenerationProblem.UNAVAILABLE
+        model.prepare()
+        model.send(confirmAboveLimit = false)
+        val providerError = model.state.value.error.orEmpty()
+        assertTrue(providerError.contains("Gemini"))
+        assertTrue(providerError.contains("Perfil"))
+        assertFalse(providerError.contains("catálogos bibliográficos"))
+
+        // Switching provider after prepare must discard stale preview before sending.
+        provider.failure = null
+        model.prepare()
+        assertNotNull(model.state.value.preview)
+        currentDestination = ActiveDestination.CHATGPT_DEFAULT
+        model.send(confirmAboveLimit = false)
+        assertNull(model.state.value.preview)
+        assertEquals(ActiveDestination.CHATGPT_DEFAULT, model.state.value.destination)
+        assertTrue(model.state.value.error.orEmpty().contains("prévia mudou"))
     }
 
     private class StubProvider : RecommendationGenerationProvider {

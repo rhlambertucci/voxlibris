@@ -96,7 +96,7 @@ private fun SendPreview(state: RecommendationState, model: RecommendationViewMod
     Text("Contexto pontual", style = MaterialTheme.typography.titleMedium)
     Text(preview.input.context.ifBlank { "Nenhum contexto adicional será enviado." })
     Text("Foco: ${focusLabel(preview.input.focus)}")
-    Text("Destino: OpenAI via seu acesso SIWC · GPT-6-Luna. Arquivos, trechos e histórico completo ficam fora deste envio.",
+    Text("Destino: ${state.destination.label}. Arquivos, trechos e histórico completo ficam fora deste envio.",
         style = MaterialTheme.typography.bodySmall)
     Text(preview.estimatedCost?.let { "Custo estimado deste pedido: US$ ${it.toPlainString()}" }
         ?: "Sem estimativa confiável de custo para este pedido. O uso pode consumir seu plano ou créditos conforme sua conta.",
